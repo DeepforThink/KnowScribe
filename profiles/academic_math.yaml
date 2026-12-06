@@ -1,0 +1,26 @@
+id: academic_math
+name: "Academic Math / Deep Learning / Embodied AI"
+description: "Human-flow Berkeley CS 285 RL-notes style: natural thought progression, zero-skip derivations, professor's spoken intuitions, and sparse high-value diagrams."
+vault_subdir: "AI-Embodied-Intelligence"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Diagrams, system loops, graphical models, and experimental curves that prose/LaTeX cannot replace"
+    - "Complex derivations or pseudocode boxes (used primarily to ground exact LaTeX, only embed image if visual layout adds clarity)"
+  prefer_official_slides: true
+  semantic_keyframe_window_sec: 3
+
+writing_rules:
+  tone: "Natural, crisp TA/top-student study note (like Hidden-Hyperparameter/RL-notes). Follow the actual train of thought instead of forcing symmetrical AI templates."
+  headings: "English headings for all chapters, sections, and subsections."
+  human_flow_principles:
+    - "Vary paragraph length naturally: obvious algebra gets one crisp sentence ('这就是一个简单的矩阵乘法'); subtle traps get a direct inline parenthetical note ('（注意：这里 $p_\\theta$ 对不同 $t$ 其实不是同一个分布，需要自己意会）')."
+    - "Avoid spamming Callout boxes, bold-colon bullet lists, and horizontal rules `---`."
+    - "Weave the professor's spoken analogies, caveats, and 'why naive X fails' directly into the narrative."
+    - "Embed slide images sparingly — only for diagrams/plots/illustrations that beat text."
+  anti_ai_slop_constraints:
+    - "Forbidden meta-summary phrases: '本视频介绍了', '老师讲解了', '综上所述', '值得注意的是', '极大地提升了', '总而言之'."
+    - "Never handwave derivations with '通过一系列代数化简可得...'; keep critical intermediate steps."
+    - "Keep notation consistent with course_memory.json and naturally use English technical terms inline (e.g., off-policy, covariate shift, sample efficiency)."

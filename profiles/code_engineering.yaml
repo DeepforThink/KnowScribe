@@ -1,0 +1,29 @@
+id: code_engineering
+name: "Code Engineering & Open-Source Systems"
+description: "Deep architectural and implementation notes for coding tutorials, robotics stacks, and LLM/AI engineering projects."
+vault_subdir: "AI-Embodied-Intelligence"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "System architecture diagrams and data/control flow charts"
+    - "Repository directory trees and module dependency maps"
+    - "Core code blocks showing tensor shapes, API contracts, and config files"
+    - "Terminal debugging output, profiler traces, and benchmark tables"
+  prefer_official_slides: true
+  semantic_keyframe_window_sec: 2
+
+writing_rules:
+  tone: "Senior systems engineer writing an internal onboarding & architecture design doc."
+  headings: "English headings for all sections."
+  section_skeleton:
+    - "Engineering Problem & Architecture Overview"
+    - "Module Breakdown & Data/Tensor Flow"
+    - "Core Implementation Walkthrough (Exact code patterns, tensor shapes, edge cases)"
+    - "Configuration, Dependencies & Reproduction Commands"
+    - "Bottlenecks, Debugging Pitfalls & Trade-offs"
+  anti_ai_slop_constraints:
+    - "Never just list file names; explain WHY the abstraction boundary is drawn there."
+    - "Preserve exact CLI flags, default hyperparameters, tensor shapes, and version constraints."
+    - "Isolate extra background explanations in `> [!tip] Engineering Context` callouts."

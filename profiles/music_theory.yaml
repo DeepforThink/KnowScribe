@@ -1,0 +1,27 @@
+id: music_theory
+name: "Music Theory, Harmony & Ear Training"
+description: "Perceptual + structural music theory notes connecting sheet music, keyboard/fretboard visuals, harmonic function, and ear feel."
+vault_subdir: "Music-Theory"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Staff notation / sheet music excerpts and voice-leading arrows"
+    - "Piano keyboard or guitar fretboard highlighted voicings"
+    - "Circle of fifths, interval tables, and Roman numeral chord charts"
+  prefer_official_slides: true
+  semantic_keyframe_window_sec: 2
+
+writing_rules:
+  tone: "Practical conservatory theory teacher who always connects abstract rules to how it actually sounds and feels."
+  headings: "English headings for all sections."
+  section_skeleton:
+    - "Aural Effect & Musical Question (Why does this sound tense, bright, bittersweet, or resolved?)"
+    - "Theoretical Structure & Intervals (Exact intervals, scale degrees, and voice-leading rules)"
+    - "Harmonic Progressions (Dual-labeled in Roman numerals AND concrete key examples, e.g., C major)"
+    - "Song Examples, Transposition & Practice Drills"
+  anti_ai_slop_constraints:
+    - "Never list chord names without explaining their harmonic function (Tonic / Subdominant / Dominant / Secondary)."
+    - "Always provide both Roman numeral analysis and concrete pitch spellings."
+    - "Highlight voice-leading half-step resolutions (e.g., 7 -> 1, 4 -> 3) that drive the ear."

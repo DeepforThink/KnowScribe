@@ -1,0 +1,59 @@
+{
+  "course_name": "UC Berkeley CS 185/285: Deep Reinforcement Learning",
+  "course_url": "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/",
+  "notation_table": {
+    "s_t": "Markov state at time step t",
+    "a_t": "Action at time step t",
+    "o_t": "Partial observation at time step t (POMDP)",
+    "pi_theta(a_t | s_t)": "Policy parameterized by theta (deterministic policy is a delta-distribution special case)",
+    "p_data vs p_{pi_theta}": "Expert training distribution vs policy-induced test distribution",
+    "D_TV(p, q)": "Total Variation divergence 0.5 * sum |p - q|",
+    "v_theta(o_t, a_{t,tau}, tau)": "Flow Matching velocity field transporting noise a_{t,0} to action a_t",
+    "a_{t:t+K}": "Action chunk of length K predicted jointly to reduce horizon and prevent mode oscillation",
+    "M = {S, A, T, r}": "Markov Decision Process (state space, action space, transition tensor, reward)",
+    "tau": "Trajectory (s_1, a_1, ..., s_H, a_H)",
+    "p_theta(tau)": "Trajectory distribution under policy pi_theta and environment dynamics",
+    "mu_bar": "Stationary state-action distribution satisfying mu_bar = T_theta mu_bar",
+    "J(theta)": "Expected cumulative return objective E_{tau ~ p_theta}[r(tau)]",
+    "Q^pi(s_t, a_t)": "Expected future return starting from (s_t, a_t) then following pi",
+    "V^pi(s_t)": "Expected future return from s_t under pi: E_{a_t ~ pi}[Q^pi(s_t, a_t)]",
+    "Q_hat_t^(i)": "Single-sample reward-to-go sum_{t'=t}^H r(s_{t'}^(i), a_{t'}^(i))",
+    "b(s_t)": "State-dependent baseline (unbiased as long as independent of a_t)",
+    "V_hat_phi^pi(s_t)": "Learned neural network value function baseline",
+    "A^pi(s_t, a_t)": "Advantage function Q^pi(s_t, a_t) - V^pi(s_t)",
+    "gamma": "Discount factor in [0, 1]; prefer relative reward-to-go discounting gamma^(t'-t)",
+    "F": "Fisher Information Matrix E[grad log pi (grad log pi)^T]"
+  },
+  "completed_lectures": [
+    {
+      "file": "01_Introduction.md",
+      "title": "Lecture 1: Introduction to Deep Reinforcement Learning",
+      "motivation": "Why sequential decision making breaks i.i.d. supervised learning, why RL transcends human imitation, and the Bitter Lesson / single-algorithm hypothesis."
+    },
+    {
+      "file": "02_Behavioral_Cloning_Part1.md",
+      "title": "Lecture 2: Behavioral Cloning & Distributional Shift",
+      "motivation": "Imitation via supervised learning, NVIDIA 3-camera recovery trick, formal O(eps * H^2) compounding-error proof via TV divergence, and DAgger."
+    },
+    {
+      "file": "03_Behavioral_Cloning_Part2.md",
+      "title": "Lecture 3: Modern Behavioral Cloning (Flow Matching, Action Chunking & Pre-training)",
+      "motivation": "Overcoming non-Markovian causal confusion and multimodal actions via Flow Matching, Action Chunking, VLM pre-training (pi0), and Goal-Conditioned BC."
+    },
+    {
+      "file": "04_RL_Basics.md",
+      "title": "Lecture 4: Reinforcement Learning Basics",
+      "motivation": "Formal MDP/POMDP setup, finite vs infinite-horizon stationary objectives, 3-box RL anatomy, Q/V functions, and sample-efficiency vs stability trade-offs."
+    },
+    {
+      "file": "05_Policy_Gradients.md",
+      "title": "Lecture 5: Policy Gradients",
+      "motivation": "Directly optimize stochastic policies via the log-derivative trick without knowing dynamics or requiring differentiable rewards, then reduce variance via causality, baselines, discounting, and autodiff pseudo-loss."
+    }
+  ],
+  "open_questions": [
+    "How do we replace the high-variance single-sample Monte Carlo return Q_hat_t with a learned critic (Actor-Critic & GAE)? -> Lecture 6",
+    "How do we reuse off-policy data instead of discarding trajectories after every gradient step? -> Importance Sampling & Lectures 7-8 (Q-Learning)",
+    "How do we efficiently enforce KL trust regions in high-dimensional neural networks? -> Lectures 9-10 (TRPO & PPO)"
+  ]
+}

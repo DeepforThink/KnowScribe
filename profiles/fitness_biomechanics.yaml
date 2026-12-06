@@ -1,0 +1,29 @@
+id: fitness_biomechanics
+name: "Fitness Biomechanics & Movement Coaching"
+description: "Anatomical and biomechanical breakdowns (e.g., Tan Chengyi / evidence-based hypertrophy coaching) with right-vs-wrong form visual comparisons."
+vault_subdir: "Fitness"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Target muscle anatomy overlays and line-of-pull diagrams"
+    - "Joint angle annotations (shoulder abduction, scapular plane, hip/knee hinge)"
+    - "Start position, peak contraction, and eccentric stretch keyframes"
+    - "Side-by-side Wrong vs Right form demonstrations and compensation cues"
+  prefer_official_slides: false
+  semantic_keyframe_window_sec: 2
+
+writing_rules:
+  tone: "Evidence-based biomechanics coach writing an actionable movement manual. Concrete anatomical cues only—no generic fitness cliches."
+  headings: "English headings for all sections (include standard anatomical/exercise names)."
+  section_skeleton:
+    - "Target Musculature & Biomechanical Principle (Resistance profile, moment arm, fiber direction)"
+    - "Step-by-Step Execution (Setup, Bar/Handle Path, Tempo, Breathing & Bracing)"
+    - "Internal & External Coaching Cues (Concrete sensations that trigger target activation)"
+    - "Common Compensations: Wrong vs Right Comparison (Paired visual keyframes + injury risk)"
+    - "Anatomical Variations & Programming (Limb-length adjustments, rep ranges, fatigue management)"
+  anti_ai_slop_constraints:
+    - "Forbidden vague cliches unless mechanistically explained: '核心收紧', '感受发力', '保持稳定'."
+    - "Always explain WHY a compensation happens biomechanically (e.g., shoulder impingement, lumbar shear)."
+    - "Clearly distinguish universal principles vs individual anatomy adjustments."

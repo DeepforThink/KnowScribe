@@ -1,0 +1,8 @@
+{
+  "attachmentFolderPath": "./assets",
+  "newLinkFormat": "relative",
+  "useMarkdownLinks": false,
+  "strictLineBreaks": false,
+  "readableLineLength": true,
+  "showLineNumber": true
+}

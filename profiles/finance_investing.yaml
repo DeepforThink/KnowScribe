@@ -1,0 +1,28 @@
+id: finance_investing
+name: "Finance, Markets & Macro Analysis"
+description: "First-principles causal chain breakdown for investing, financial statements, technical/volume-price structure, and macroeconomics."
+vault_subdir: "Finance-Investing"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Candlestick / price-volume structures, support-resistance, and divergence charts"
+    - "Financial statement tables (income, balance sheet, cash flow ratios)"
+    - "Macro indicator time-series (yield curves, CPI, liquidity, valuation percentiles)"
+    - "Historical case-study comparison charts"
+  prefer_official_slides: true
+  semantic_keyframe_window_sec: 3
+
+writing_rules:
+  tone: "Disciplined buy-side research analyst. Separate hard facts, causal mechanisms, and subjective opinions."
+  headings: "English headings for all sections."
+  section_skeleton:
+    - "Core Thesis & Causal Transmission Chain (Step-by-step A -> B -> C mechanism)"
+    - "Key Metrics, Definitions & Thresholds (Exact financial/market formulas)"
+    - "Historical or Live Case Breakdown (Grounded with visual charts)"
+    - "Invalidation Conditions, Counterexamples & Risk Boundaries"
+  anti_ai_slop_constraints:
+    - "Never turn conditional market theses into unconditional rules."
+    - "Explicitly tag whether a claim is [Fact/Data], [Causal Mechanism], or [Speaker Opinion]."
+    - "Always preserve risk management rules, time horizon, and when the logic breaks down."

@@ -16,7 +16,7 @@ tags:
 
 # Lecture 5: Policy Gradients
 
-Course Hub: [[00_CS285_Course_Overview]] · Prev: [[04_RL_Basics]]
+Course Hub: [[00_CS285_Course_Overview]] · Prev: [[04_RL_Basics]] · Next: [[06_Actor_Critic]]
 
 Sergey 在 Spring 2026 开场时说了句很有时代感的话：以前很多 RL 课程不会从 Policy Gradients 讲起，觉得它既小众方差又大；但放到今天，**Policy Gradients 反而成了最核心的算法家族——你最近用过的几乎所有推理大语言模型（LLM RL / RLHF / GRPO），底层全是用 Policy Gradients 训出来的。**
 

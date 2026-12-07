@@ -43,7 +43,7 @@ Course Hub: [[00_CS285_Course_Overview]] · Prev: [[02_Behavioral_Cloning_Part1]
 
 离散动作空间（左/右/直）完全不怕多峰，Softmax 轻轻松松输出 50% 左、50% 右、0% 直；但连续动作如果用单峰高斯分布（等价于 MSE 回归），模型为了最小化平方误差，会把左右平均一下——**一头撞上树**。主流解法分两条路线：
 
-### 1. Autoregressive Discretization（高维动作的自回归离散化）
+### 1. Autoregressive Discretization
 
 既然 Softmax 能表达任意多峰，能不能把连续动作直接切桶（discretize）？1D 动作切 10 个桶极其好用，但到了 56 自由度的人形机器人，联合切桶是 $10^{56}$ 个格子，显存直接炸掉。
 

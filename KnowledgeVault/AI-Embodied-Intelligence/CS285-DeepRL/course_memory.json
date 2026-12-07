@@ -1,59 +1,53 @@
 {
-  "course_name": "UC Berkeley CS 185/285: Deep Reinforcement Learning",
+  "course_name": "UC Berkeley CS 185/285: Deep Reinforcement Learning (Spring 2026)",
   "course_url": "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/",
+  "playlist_url": "https://www.youtube.com/playlist?list=PLKq1TCpsv3Y4",
   "notation_table": {
-    "s_t": "Markov state at time step t",
-    "a_t": "Action at time step t",
-    "o_t": "Partial observation at time step t (POMDP)",
-    "pi_theta(a_t | s_t)": "Policy parameterized by theta (deterministic policy is a delta-distribution special case)",
-    "p_data vs p_{pi_theta}": "Expert training distribution vs policy-induced test distribution",
-    "D_TV(p, q)": "Total Variation divergence 0.5 * sum |p - q|",
-    "v_theta(o_t, a_{t,tau}, tau)": "Flow Matching velocity field transporting noise a_{t,0} to action a_t",
-    "a_{t:t+K}": "Action chunk of length K predicted jointly to reduce horizon and prevent mode oscillation",
-    "M = {S, A, T, r}": "Markov Decision Process (state space, action space, transition tensor, reward)",
-    "tau": "Trajectory (s_1, a_1, ..., s_H, a_H)",
-    "p_theta(tau)": "Trajectory distribution under policy pi_theta and environment dynamics",
-    "mu_bar": "Stationary state-action distribution satisfying mu_bar = T_theta mu_bar",
-    "J(theta)": "Expected cumulative return objective E_{tau ~ p_theta}[r(tau)]",
-    "Q^pi(s_t, a_t)": "Expected future return starting from (s_t, a_t) then following pi",
-    "V^pi(s_t)": "Expected future return from s_t under pi: E_{a_t ~ pi}[Q^pi(s_t, a_t)]",
-    "Q_hat_t^(i)": "Single-sample reward-to-go sum_{t'=t}^H r(s_{t'}^(i), a_{t'}^(i))",
-    "b(s_t)": "State-dependent baseline (unbiased as long as independent of a_t)",
-    "V_hat_phi^pi(s_t)": "Learned neural network value function baseline",
-    "A^pi(s_t, a_t)": "Advantage function Q^pi(s_t, a_t) - V^pi(s_t)",
-    "gamma": "Discount factor in [0, 1]; prefer relative reward-to-go discounting gamma^(t'-t)",
-    "F": "Fisher Information Matrix E[grad log pi (grad log pi)^T]"
+    "s_t, a_t, o_t": "Markov state, action, and partial observation at time step t",
+    "pi_theta, pi_beta": "Learned policy and behavior/data-collection policy",
+    "D_TV(p, q), D_KL(p||q)": "Total Variation divergence and KL divergence (Pinsker: D_TV <= sqrt(0.5 D_KL))",
+    "v_theta, a_{t:t+K}": "Flow Matching velocity field and action chunk of length K",
+    "M = {S, A, T, r}, tau, mu_bar": "MDP tuple, finite trajectory, and stationary distribution",
+    "Q^pi, V^pi, A^pi": "Action-value, state-value, and advantage Q^pi - V^pi",
+    "delta_t, A_GAE, lambda": "1-step TD error and Generalized Advantage Estimation parameter",
+    "B, Pi B": "Bellman optimality contraction operator and projected deep Bellman operator",
+    "F(theta), r_t(theta)": "Fisher Information Matrix and PPO probability ratio",
+    "L_ELBO, q_phi(z|x)": "Evidence Lower Bound and amortized variational encoder",
+    "O_t, beta_t, alpha_t, H(pi)": "Optimality variable, backward/forward messages, and policy entropy",
+    "pi_ref, k_3, A_{i,j}": "Reference LLM policy, Schulman k_3 KL estimator, and GRPO group advantage",
+    "f_phi, K_t, V_t": "Learned dynamics model and LQR backward Riccati feedback gains / value matrices",
+    "ell_2^tau, R_CQL": "IQL expectile regression loss and CQL conservative OOD Q-value penalty",
+    "Reg(H), N_hat(s), I(s; z)": "Bandit regret, pseudo-count, and DIAYN mutual information objective",
+    "mu^pi(s), psi^pi(s, a)": "Successor Representation and Successor Features"
   },
   "completed_lectures": [
-    {
-      "file": "01_Introduction.md",
-      "title": "Lecture 1: Introduction to Deep Reinforcement Learning",
-      "motivation": "Why sequential decision making breaks i.i.d. supervised learning, why RL transcends human imitation, and the Bitter Lesson / single-algorithm hypothesis."
-    },
-    {
-      "file": "02_Behavioral_Cloning_Part1.md",
-      "title": "Lecture 2: Behavioral Cloning & Distributional Shift",
-      "motivation": "Imitation via supervised learning, NVIDIA 3-camera recovery trick, formal O(eps * H^2) compounding-error proof via TV divergence, and DAgger."
-    },
-    {
-      "file": "03_Behavioral_Cloning_Part2.md",
-      "title": "Lecture 3: Modern Behavioral Cloning (Flow Matching, Action Chunking & Pre-training)",
-      "motivation": "Overcoming non-Markovian causal confusion and multimodal actions via Flow Matching, Action Chunking, VLM pre-training (pi0), and Goal-Conditioned BC."
-    },
-    {
-      "file": "04_RL_Basics.md",
-      "title": "Lecture 4: Reinforcement Learning Basics",
-      "motivation": "Formal MDP/POMDP setup, finite vs infinite-horizon stationary objectives, 3-box RL anatomy, Q/V functions, and sample-efficiency vs stability trade-offs."
-    },
-    {
-      "file": "05_Policy_Gradients.md",
-      "title": "Lecture 5: Policy Gradients",
-      "motivation": "Directly optimize stochastic policies via the log-derivative trick without knowing dynamics or requiring differentiable rewards, then reduce variance via causality, baselines, discounting, and autodiff pseudo-loss."
-    }
+    {"file": "01_Introduction.md", "title": "Lecture 1: Introduction to Deep RL"},
+    {"file": "02_Behavioral_Cloning_Part1.md", "title": "Lecture 2: Behavioral Cloning & Distributional Shift"},
+    {"file": "03_Behavioral_Cloning_Part2.md", "title": "Lecture 3: Modern BC (Flow Matching, Action Chunking & pi0)"},
+    {"file": "04_RL_Basics.md", "title": "Lecture 4: RL Basics (MDPs, Q/V & Taxonomy)"},
+    {"file": "05_Policy_Gradients.md", "title": "Lecture 5: Policy Gradients"},
+    {"file": "06_Actor_Critic.md", "title": "Lecture 6: Actor-Critic & GAE"},
+    {"file": "07_Value_Based_RL.md", "title": "Lecture 7: Value-Based RL"},
+    {"file": "08_Q_Learning_in_Practice.md", "title": "Lecture 8: Q-Learning in Practice"},
+    {"file": "09_Off_Policy_Policy_Gradients.md", "title": "Lecture 9: Off-Policy Policy Gradients"},
+    {"file": "10_Advanced_Policy_Gradients_TRPO_PPO.md", "title": "Lecture 10: Advanced Policy Gradients (TRPO & PPO)"},
+    {"file": "11_Variational_Inference.md", "title": "Lecture 11: Variational Inference"},
+    {"file": "12_Variational_Inference_in_RL.md", "title": "Lecture 12: Variational Inference in RL"},
+    {"file": "13_Control_as_Inference.md", "title": "Lecture 13: Control as Inference"},
+    {"file": "14_LLM_RL.md", "title": "Lecture 14: RL with Sequences & LLMs"},
+    {"file": "15_Model_Based_RL_Part1.md", "title": "Lecture 15: Model-Based RL Part 1"},
+    {"file": "16_Model_Based_RL_Part2.md", "title": "Lecture 16: Model-Based RL Part 2"},
+    {"file": "17_Offline_RL_Part1.md", "title": "Lecture 17: Offline RL Part 1"},
+    {"file": "18_Offline_RL_Part2.md", "title": "Lecture 18: Offline RL Part 2"},
+    {"file": "19_Exploration.md", "title": "Lecture 19: Exploration"},
+    {"file": "20_RL_Theory.md", "title": "Lecture 20: RL Theory"},
+    {"file": "21_Midterm_Review_Part1.md", "title": "Lecture 21: Midterm Review Part 1"},
+    {"file": "22_Midterm_Review_Part2.md", "title": "Lecture 22: Midterm Review Part 2"},
+    {"file": "23_Advanced_Exploration_and_Skills.md", "title": "Lecture 23: Advanced Exploration & Skill Learning"},
+    {"file": "24_Multi_Task_and_Hierarchical_RL.md", "title": "Lecture 24: Multi-Task, Hierarchical & Meta-RL"},
+    {"file": "25_Challenges_and_Open_Problems.md", "title": "Lecture 25: Challenges and Open Problems"}
   ],
   "open_questions": [
-    "How do we replace the high-variance single-sample Monte Carlo return Q_hat_t with a learned critic (Actor-Critic & GAE)? -> Lecture 6",
-    "How do we reuse off-policy data instead of discarding trajectories after every gradient step? -> Importance Sampling & Lectures 7-8 (Q-Learning)",
-    "How do we efficiently enforce KL trust regions in high-dimensional neural networks? -> Lectures 9-10 (TRPO & PPO)"
+    "Refresh Spring 2026 YouTube spoken transcripts for Lectures 6-25 once YouTube anonymous rate limit cools down or via --cookies-from-browser."
   ]
 }

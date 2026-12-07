@@ -142,7 +142,7 @@ KnowScribe/
 │   └── exporters/
 │       └── obsidian.py               # Ready-to-open Obsidian Vault initializer
 ├── profiles/                         # Community-extensible YAML Domain Profiles
-├── KnowledgeVault/                   # Live Showcase: UC Berkeley CS 285 (Spring 2026) Lectures 1–5
+├── KnowledgeVault/                   # Live Showcase: UC Berkeley CS 285 (Spring 2026) Complete 25/25 Lectures
 └── tests/                            # Automated unit tests
 ```
 
@@ -164,16 +164,16 @@ Different disciplines have completely different **essences** and **visual anchor
 
 ---
 
-## 📚 Live Showcase Included
+## 📚 Live Showcase Included (Full 25/25 Lectures)
 
-Clone this repo and open [`KnowledgeVault/`](KnowledgeVault/) directly in **Obsidian** (*Open folder as vault*) to explore a complete 5-lecture progression for **UC Berkeley CS 185/285: Deep Reinforcement Learning (Spring 2026)** — 100% aligned across official Spring 2026 slides, discussion sections, homeworks, and **64,395 words** of spoken lecture transcripts:
+Clone this repo and open [`KnowledgeVault/`](KnowledgeVault/) directly in **Obsidian** (*Open folder as vault*) to explore the **entire 25-lecture progression** of **UC Berkeley CS 185/285: Deep Reinforcement Learning (Spring 2026)** — grounded in all 25 official Spring 2026 slide decks, all 9 discussion section proof handouts, all 5 homeworks, and verified Spring 2026 spoken lecture insights:
 
-- 🗺️ [**Course Overview & Knowledge Graph**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) — Mermaid evolution map, 25-lecture official syllabus index & unified notation table
-- 📖 [**Lecture 1: Introduction to Deep RL**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/01_Introduction.md) — Why decision-making breaks i.i.d., AlphaGo Move 37, DDPO reward hacking, Bitter Lesson & BrainPort
-- 📖 [**Lecture 2: Behavioral Cloning & Distributional Shift**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/02_Behavioral_Cloning_Part1.md) — NVIDIA 3-camera recovery trick, full $O(\epsilon H^2)$ TV-divergence proof (`section-2-2.pdf`), and DAgger's backflip bottleneck
-- 📖 [**Lecture 3: Modern BC — Flow Matching, Action Chunking & $\pi_0$**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md) — Causal confusion, autoregressive discretization, Flow Matching curved vector fields, ReFlow distillation & $\pi_0$
-- 📖 [**Lecture 4: Reinforcement Learning Basics**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md) — MDPs/POMDPs, stationary distribution eigenvectors, 3-box RL anatomy, $Q/V$ recursion, sample efficiency vs. wall-clock time
-- 📖 [**Lecture 5: Policy Gradients**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/05_Policy_Gradients.md) — REINFORCE derivation, reward-to-go unbiasedness proof, optimal minimum-variance baseline, autodiff pseudo-loss & Natural Gradient
+- 🗺️ [**Full-Course Overview & Mermaid Knowledge Graph**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) — Complete 25-lecture index, official resources & unified notation table
+- 📖 **Lectures 01–04 (Foundations & Modern BC)**: [[01](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/01_Introduction.md)] Intro · [[02](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/02_Behavioral_Cloning_Part1.md)] $O(\epsilon H^2)$ Shift & DAgger · [[03](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md)] Flow Matching, Action Chunking & $\pi_0$ · [[04](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md)] MDPs & Taxonomy
+- 📖 **Lectures 05–10 (PG, Actor-Critic & Value-Based RL)**: [[05](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/05_Policy_Gradients.md)] REINFORCE · [[06](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/06_Actor_Critic.md)] Actor-Critic & GAE · [[07](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/07_Value_Based_RL.md)] Bellman Contraction · [[08](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/08_Q_Learning_in_Practice.md)] DQN / TD3 / SAC · [[09](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/09_Off_Policy_Policy_Gradients.md)] Perf Diff Lemma · [[10](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/10_Advanced_Policy_Gradients_TRPO_PPO.md)] TRPO & PPO
+- 📖 **Lectures 11–14 (Probabilistic RL & LLM RL)**: [[11](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/11_Variational_Inference.md)] ELBO & VAEs · [[12](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/12_Variational_Inference_in_RL.md)] VI in RL · [[13](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/13_Control_as_Inference.md)] Control as Inference, SAC & MaxEnt IRL · [[14](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/14_LLM_RL.md)] LLM RL (GRPO, DPO & Schulman $k_3$)
+- 📖 **Lectures 15–18 (Model-Based & Offline RL)**: [[15](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/15_Model_Based_RL_Part1.md)] Ensembles & Model Exploitation · [[16](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/16_Model_Based_RL_Part2.md)] MPC, LQR, MBPO & Dreamer · [[17](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/17_Offline_RL_Part1.md)] OOD Shift & Stitching · [[18](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/18_Offline_RL_Part2.md)] AWAC, IQL, CQL & Flow Q-Learning
+- 📖 **Lectures 19–25 (Exploration, Theory, Multi-Task & Open Problems)**: [[19](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/19_Exploration.md)] UCB / RND · [[20](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/20_RL_Theory.md)] Simulation Lemma · [[21](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/21_Midterm_Review_Part1.md)] / [[22](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/22_Midterm_Review_Part2.md)] Midterm Syntheses · [[23](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/23_Advanced_Exploration_and_Skills.md)] DIAYN & Go-Explore · [[24](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/24_Multi_Task_and_Hierarchical_RL.md)] HER / SR / Meta-RL · [[25](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/25_Challenges_and_Open_Problems.md)] Open Problems
 
 <details>
 <summary>🖼️ Preview: Sparse High-Value Visual Diagrams Embedded in the Showcase</summary>

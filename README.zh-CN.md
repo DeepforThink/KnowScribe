@@ -142,7 +142,7 @@ KnowScribe/
 │   └── exporters/
 │       └── obsidian.py               # 一键初始化 Obsidian Vault
 ├── profiles/                         # 社区可扩展 YAML 领域专家模板库
-├── KnowledgeVault/                   # 内置实测 Showcase：CS 285 Spring 2026 第 1～5 讲
+├── KnowledgeVault/                   # 内置实测 Showcase：CS 285 Spring 2026 完整 25/25 讲全套教材
 └── tests/                            # 自动化单元测试
 ```
 
@@ -164,16 +164,16 @@ KnowScribe/
 
 ---
 
-## 📚 内置真实 Showcase
+## 📚 内置真实 Showcase（完整 25/25 讲全课）
 
-克隆仓库后，直接在 **Obsidian** 中选择「打开本地仓库（Open folder as vault）」打开 [`KnowledgeVault/`](KnowledgeVault/)，即可直接体验 **UC Berkeley CS 185/285（Spring 2026）深度强化学习**前 5 讲完整成品——严格对齐 2026 官方 Slides、习题课讲义、作业以及 **64,395 词**课堂原声：
+克隆仓库后，直接在 **Obsidian** 中选择「打开本地仓库（Open folder as vault）」打开 [`KnowledgeVault/`](KnowledgeVault/)，即可直接体验 **UC Berkeley CS 185/285（Spring 2026）深度强化学习**完整 25 讲全套教材级笔记——覆盖全部 25 份 Spring 2026 官方 Slides、9 份官方习题课严格证明、5 份作业实现细节与 2026 原声洞察：
 
-- 🗺️ [**课程总览与知识演化图**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) — Mermaid 全局演化图、25 讲官方资源索引与统一符号表
-- 📖 [**Lecture 1: Introduction to Deep RL**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/01_Introduction.md) — 决策为何打破 i.i.d.、AlphaGo 第 37 手、DDPO Reward Hacking、Bitter Lesson 与 BrainPort
-- 📖 [**Lecture 2: Behavioral Cloning & Distributional Shift**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/02_Behavioral_Cloning_Part1.md) — NVIDIA 三相机纠偏、`section-2-2.pdf` 完整 $O(\epsilon H^2)$ 证明与 DAgger 后空翻标注困局
-- 📖 [**Lecture 3: Modern BC — Flow Matching, Action Chunking & $\pi_0$**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md) — 因果混淆、自回归离散化、Flow Matching 弯曲向量场直觉、ReFlow 蒸馏与 $\pi_0$
-- 📖 [**Lecture 4: Reinforcement Learning Basics**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md) — MDP/POMDP、平稳分布特征向量、RL 三步解剖图、$Q/V$ 递推与样本效率 vs. Wall-Clock Time 权衡
-- 📖 [**Lecture 5: Policy Gradients**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/05_Policy_Gradients.md) — REINFORCE 推导、Reward-to-Go 无偏证明、最小方差最优基线、自动微分伪损失与自然策略梯度
+- 🗺️ [**全课总览与 Mermaid 知识演化图**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) — 完整 25 讲索引、官方资源与全课统一符号表
+- 📖 **Lectures 01–04（基础与现代模仿学习）**：[[01](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/01_Introduction.md)] 导论 · [[02](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/02_Behavioral_Cloning_Part1.md)] $O(\epsilon H^2)$ 证明与 DAgger · [[03](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md)] Flow Matching / Action Chunking / $\pi_0$ · [[04](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md)] MDP 与算法全景
+- 📖 **Lectures 05–10（策略梯度、Actor-Critic 与值函数方法）**：[[05](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/05_Policy_Gradients.md)] REINFORCE · [[06](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/06_Actor_Critic.md)] Actor-Critic & GAE · [[07](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/07_Value_Based_RL.md)] Bellman 压缩映射 · [[08](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/08_Q_Learning_in_Practice.md)] DQN / TD3 / SAC · [[09](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/09_Off_Policy_Policy_Gradients.md)] 性能差分引理 · [[10](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/10_Advanced_Policy_Gradients_TRPO_PPO.md)] TRPO & PPO
+- 📖 **Lectures 11–14（概率推断视角与大模型 RL）**：[[11](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/11_Variational_Inference.md)] ELBO 与 VAE · [[12](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/12_Variational_Inference_in_RL.md)] VI in RL · [[13](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/13_Control_as_Inference.md)] Control as Inference / SAC / MaxEnt IRL · [[14](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/14_LLM_RL.md)] LLM RL（GRPO、DPO 与 Schulman $k_3$）
+- 📖 **Lectures 15–18（Model-Based 与 Offline RL）**：[[15](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/15_Model_Based_RL_Part1.md)] 集成不确定性与模型利用 · [[16](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/16_Model_Based_RL_Part2.md)] MPC / LQR / MBPO / Dreamer · [[17](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/17_Offline_RL_Part1.md)] OOD 偏移与轨迹拼接 · [[18](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/18_Offline_RL_Part2.md)] AWAC / IQL / CQL / Flow Q-Learning
+- 📖 **Lectures 19–25（探索、理论、多任务与开放前沿）**：[[19](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/19_Exploration.md)] UCB / RND · [[20](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/20_RL_Theory.md)] Simulation Lemma · [[21](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/21_Midterm_Review_Part1.md)] / [[22](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/22_Midterm_Review_Part2.md)] 期中综合复盘 · [[23](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/23_Advanced_Exploration_and_Skills.md)] DIAYN & Go-Explore · [[24](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/24_Multi_Task_and_Hierarchical_RL.md)] HER / SR / Meta-RL · [[25](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/25_Challenges_and_Open_Problems.md)] 前沿开放问题
 
 <details>
 <summary>🖼️ 预览：Showcase 中克制嵌入的高价值原课图解</summary>

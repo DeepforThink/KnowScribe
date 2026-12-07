@@ -1,78 +1,257 @@
+<div align="center">
+
 # KnowScribe
 
-> **Not another TL;DR video summarizer.**
-> **KnowScribe** is a local-first, multimodal, anti-AI-slop **Course-to-Textbook engine** for Obsidian — turning lecture series, official slides/handouts, and coaching videos into human-flow, deep study notes.
+### Turn Video Courses & Coaching Series into Textbook-Grade Obsidian Knowledge Bases
 
-## Why KnowScribe?
+<p align="center">
+  <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-Most AI video summarizers optimize for **speed ("TL;DR so I don't have to watch")**. For real learning — whether it's Deep RL math derivations, embodied AI architectures, biomechanics coaching, financial causal chains, or music theory — generic summaries destroy the exact derivations, caveats, and spoken intuitions a beginner needs to truly understand the subject.
+<p align="center">
+  <a href="https://github.com/DeepforThink/KnowScribe/stargazers"><img src="https://img.shields.io/github/stars/DeepforThink/KnowScribe?style=flat-square&color=f59e0b" alt="GitHub Stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/DeepforThink/KnowScribe?style=flat-square&color=3b82f6" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Obsidian-Native%20Vault-7c3aed?style=flat-square&logo=obsidian&logoColor=white" alt="Obsidian Native">
+  <img src="https://img.shields.io/badge/Domain%20Profiles-5%20Built--in-10b981?style=flat-square" alt="5 Domain Profiles">
+  <img src="https://img.shields.io/badge/Zero-Docker%20%2F%20Homebrew-64748b?style=flat-square" alt="Zero Docker">
+</p>
 
-**KnowScribe** is built around five core principles:
+<p align="center">
+  <em>Not another "TL;DR" video summarizer.</em><br/>
+  <strong>KnowScribe</strong> is a local-first, multimodal, anti-AI-slop <strong>Course-to-Textbook</strong> engine inspired by classic university lecture scribes (like Berkeley CS 285 <code>RL-notes</code>).
+</p>
 
-1. **Resource-First Discovery (`knowscribe crawl`)**
-   Before touching a video, crawl the official course webpage to discover official PDF slides, discussion section proofs, homeworks, and playlists.
-2. **Guaranteed 100% Spoken Lecture Coverage (`knowscribe fetch-transcript`)**
-   Great teachers shine in their spontaneous spoken explanations. KnowScribe uses a resilient **3-tier audio/transcript pipeline** to never drop parts under rate limits:
-   - *Tier 1*: `youtube-transcript-api` (fast, polite timedtext API — avoids `yt-dlp` HTTP 429s)
-   - *Tier 2*: Throttled `yt-dlp` subtitle extraction with optional browser cookies
-   - *Tier 3*: Audio-only stream download + OpenAI-compatible ASR fallback (e.g., SiliconFlow free `FunAudioLLM/SenseVoiceSmall` or Whisper)
-3. **True Multimodal Grounding (`knowscribe extract-slides` & `knowscribe keyframe`)**
-   - Renders official PDF slides via `pypdfium2` (catching vector/image equations invisible to text parsers).
-   - Extracts sharpest non-blurred video keyframes around semantic timestamps via bundled `imageio-ffmpeg` (no Homebrew or Docker needed) — ideal for fitness right-vs-wrong form comparisons, sheet music, live coding, and K-line charts.
-4. **Human-Flow, Anti-Template Synthesis (`knowscribe synthesize`)**
-   - Mines high-signal teacher spoken insights around core concepts (`insight_miner.py`).
-   - Runs a two-stage section-by-section writer modeled after top human lecture notes (e.g., [Hidden-Hyperparameter/RL-notes](https://github.com/Hidden-Hyperparameter/RL-notes)): natural paragraph cadence, crisp inline remarks, zero skipped derivations, and sparse high-value diagrams.
-   - Maintains cross-lecture `course_memory.json` (unified notation table + Obsidian wiki-links).
-5. **Extensible YAML Domain Profiles (`profiles/*.yaml`)**
-   Built-in expert profiles for **Academic Math / Embodied AI**, **Code Engineering**, **Fitness Biomechanics**, **Finance & Investing**, and **Music Theory** — contributions via PR welcome!
+<p align="center">
+  <a href="#-why-knowscribe">Why KnowScribe</a> •
+  <a href="#-before-vs-after-real-cs-285-comparison">Before vs. After</a> •
+  <a href="#-architecture">Architecture</a> •
+  <a href="#-domain-profiles">Domain Profiles</a> •
+  <a href="#-live-showcase-included">Live Showcase</a> •
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="#-roadmap">Roadmap</a>
+</p>
 
-## Architecture
+</div>
+
+---
+
+## 💡 Why KnowScribe?
+
+Most AI video summarizers optimize for **speed** (*"give me a 3-bullet TL;DR so I can skip watching"*).
+
+That works for casual browsing—but **fails catastrophically for genuine learning**. When you are actually trying to master **Deep RL / Embodied AI math**, **systems codebases**, **biomechanics & fitness coaching**, **financial causal analysis**, or **music theory**, generic AI summaries destroy the exact derivations, caveats, visual demonstrations, and spontaneous spoken insights a first-time learner needs to understand *why* something works.
+
+**KnowScribe** fixes this at the pipeline level—not just with a prompt:
+
+| Dimension | Generic AI Video Summarizers | **KnowScribe** |
+| :--- | :--- | :--- |
+| **Core Goal** | Quick TL;DR ("skip the video") | **Deep Mastery ("build a personal textbook")** |
+| **Source Materials** | Single video URL only | **Official course site crawler**: auto-fuses PDF slides, discussion proofs, homeworks & playlists |
+| **Version Alignment** | Blindly summarizes whatever link is pasted | **Built-in `verify-alignment`**: catches semester/edition mismatches (e.g., *Spring 2026 slides vs. Fall 2023 video*) |
+| **Spoken Teacher Gold** | Uniformly compresses transcript into generic bullets | **3-Tier resilient audio/transcript fetcher** + **Concept-Anchored Insight Miner** capturing live analogies & Q&A |
+| **Visual Understanding** | Text-only subtitles or decorative random screenshots | Renders vector/image slide formulas (`pypdfium2`) + extracts sharpest semantic video keyframes (`imageio-ffmpeg`) |
+| **Writing Style** | Robotic AI templates (*"In this video..."*, repetitive Callout spam) | **Human-Flow 2-Stage Synthesis**: natural cadence, zero skipped algebra, sparse high-value diagrams |
+| **Series Continuity** | Every episode is an isolated island | **Cross-lecture `course_memory.json`**: unified notation table, wiki-links & global Mermaid knowledge graph |
+| **Output Format** | Locked inside a SaaS web viewer | **100% Local-First Obsidian Vault** (pure Markdown + offline assets) |
+
+---
+
+## 🔍 Before vs. After: Real CS 285 Comparison
+
+Tested directly on **UC Berkeley CS 185/285 (Spring 2026) — Lecture 3 (*Flow Matching, Action Chunking & $\pi_0$*)**:
+
+<table>
+<thead>
+<tr>
+<th width="42%">❌ Generic AI Video Summarizer</th>
+<th width="58%">✅ KnowScribe Output (<a href="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md">Read Full Note</a>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td valign="top">
+<ul>
+<li><em>"In this video, the professor introduces imitation learning, discusses causal confusion, and explains how Flow Matching and Action Chunking improve performance."</em></li>
+<li>Skips every equation on <code>lec-3.pdf</code> because formulas are embedded as vector graphics.</li>
+<li>Silently pairs outdated Fall 2023 videos with Spring 2026 slides.</li>
+<li>Repeats the same rigid <em>Motivation → Summary → Takeaways</em> template in every section.</li>
+<li>Misses every live classroom Q&A.</li>
+</ul>
+</td>
+<td valign="top">
+<ul>
+<li><strong>Auto-verifies</strong> <code>spring_2026 == spring_2026</code> alignment and catches that Lecture 3 video ends at Slide 15 while Slides 16–32 spill into the first 25 mins of Lecture 4.</li>
+<li><strong>Preserves real classroom insights</strong>: why closing your eyes eliminates distributional shift, real self-driving "hood-tilting detectors", and why autoregressive discretization <em>must pass the sampled action, not probabilities</em>.</li>
+<li><strong>Explains the core math intuition</strong>: how random noise-action pairing in Flow Matching averages contradictory straight lines into a smooth curved bifurcating vector field (plus catches a sign typo on Slide 15!).</li>
+<li><strong>Embeds visuals only where diagrams beat text</strong> (e.g., $\pi_0$ VLM + Action Expert architecture & Action Chunking).</li>
+</ul>
+</td>
+</tr>
+</tbody>
+</table>
+
+---
+
+## 🏗 Architecture
+
+```mermaid
+flowchart LR
+    subgraph Ingest["1. Resource-First Ingestion"]
+        A["Course Website / Syllabus"] --> C["course_crawler.py"]
+        B["YouTube / Bilibili / Local Video"] --> D["media_fetcher.py<br/>(3-Tier Audio/Sub Fallback)"]
+    end
+
+    subgraph Percept["2. Multimodal Perception & Alignment"]
+        C --> E["slide_processor.py<br/>(PDF Text + High-DPI PNG)"]
+        D --> F["alignment.py<br/>(Term & Keyword Check)"]
+        E --> F
+        B --> G["keyframe_extractor.py<br/>(Sharpness-Filtered Frames)"]
+    end
+
+    subgraph Synth["3. Human-Flow Synthesis"]
+        F --> H["insight_miner.py<br/>(Teacher Analogies & Q&A)"]
+        H --> I["note_writer.py<br/>(2-Stage Anti-Template Writer)"]
+        G --> I
+        P["profiles/*.yaml<br/>(Domain Expert Rules)"] --> I
+        M["course_memory.json<br/>(Notation & Concept Graph)"] <--> I
+    end
+
+    subgraph Export["4. Local-First Export"]
+        I --> V["Obsidian Vault<br/>(Markdown + Local Assets + Mermaid)"]
+    end
+```
+
+### Repository Structure
 
 ```text
 KnowScribe/
 ├── knowscribe/
-│   ├── cli.py                        # Unified CLI: init-vault | crawl | extract-slides | fetch-transcript | verify-alignment | keyframe | synthesize
+│   ├── cli.py                        # Unified CLI (7 subcommands)
 │   ├── ingestors/
 │   │   ├── course_crawler.py         # Official course webpage -> slides, sections, HWs, playlists
 │   │   ├── media_fetcher.py          # 3-Tier resilient transcript & audio-only ASR fallback
-│   │   └── alignment.py              # Slide-to-Video term & keyword overlap alignment checker
+│   │   └── alignment.py              # Slide-to-Video term & topic overlap alignment checker
 │   ├── perception/
-│   │   ├── slide_processor.py        # PDF text + high-DPI PNG rendering (pypdfium2)
-│   │   └── keyframe_extractor.py     # Sharpness-filtered semantic video frame extraction (imageio-ffmpeg)
+│   │   ├── slide_processor.py        # PDF text + high-DPI PNG rendering (pypdfium2, no Poppler)
+│   │   └── keyframe_extractor.py     # Sharpness-filtered semantic video frames (bundled imageio-ffmpeg)
 │   ├── synthesis/
-│   │   ├── insight_miner.py          # Concept-anchored teacher spoken-insight extractor
-│   │   ├── note_writer.py            # Human-flow two-stage anti-AI-slop writer
-│   │   └── course_memory.py          # Cross-lecture notation table & concept graph
+│   │   ├── insight_miner.py          # Concept-anchored spoken pedagogical insight extractor
+│   │   ├── note_writer.py            # Two-stage human-flow, anti-template note synthesizer
+│   │   └── course_memory.py          # Cross-lecture notation table & prerequisite memory
 │   └── exporters/
-│       └── obsidian.py               # Ready-to-open Obsidian Vault generator
-├── profiles/                         # Community-extensible YAML domain profiles
-├── KnowledgeVault/                   # Live Showcase: UC Berkeley CS 285 Lectures 1–5
+│       └── obsidian.py               # Ready-to-open Obsidian Vault initializer
+├── profiles/                         # Community-extensible YAML Domain Profiles
+├── KnowledgeVault/                   # Live Showcase: UC Berkeley CS 285 (Spring 2026) Lectures 1–5
 └── tests/                            # Automated unit tests
 ```
 
-## Live Showcase Included
+---
 
-Open `KnowledgeVault/` directly in **Obsidian** (*Open folder as vault*) to inspect a complete 5-lecture progression for **UC Berkeley CS 185/285: Deep Reinforcement Learning** (Lectures 1–5: Introduction, Behavioral Cloning & $O(\epsilon H^2)$ proof, Flow Matching / Action Chunking / $\pi_0$, RL Basics, and Policy Gradients), grounded in official Spring 2026 slides, discussion sections, homeworks, and spoken lecture transcripts.
+## 🧩 Domain Profiles
 
-## Quick Start
+Different disciplines have completely different **essences** and **visual anchors**. KnowScribe uses pluggable YAML profiles in [`profiles/`](profiles/) so one engine adapts cleanly across fields—no code changes required:
+
+| Profile | Target Domain | Visual Focus | What It Refuses to Skip |
+| :--- | :--- | :--- | :--- |
+| [`academic_math.yaml`](profiles/academic_math.yaml) | AI / Embodied RL / Math | Diagrams, proofs, architectures | Zero-skip derivations, notation consistency, subtle assumptions |
+| [`code_engineering.yaml`](profiles/code_engineering.yaml) | Codebases & Systems | Architecture, tensor shapes, debug logs | Abstraction boundaries, CLI flags, edge cases, exact shapes |
+| [`fitness_biomechanics.yaml`](profiles/fitness_biomechanics.yaml) | Strength & Hypertrophy Coaching | Anatomy, joint angles, **Wrong vs. Right frames** | Moment arms, coaching cues, compensation mechanics, injury risks |
+| [`finance_investing.yaml`](profiles/finance_investing.yaml) | Markets, Macro & Valuation | K-line structures, financial tables, curves | Causal transmission chains, `[Fact]` vs `[Opinion]`, invalidation bounds |
+| [`music_theory.yaml`](profiles/music_theory.yaml) | Harmony & Ear Training | Staff notation, keyboard/fretboard, circle of 5ths | Dual Roman numeral + pitch spellings, voice-leading, ear tension/resolution |
+
+> Want to add **Medicine**, **Law**, **Photography**, or **Language Learning**? Drop a YAML file into `profiles/` and open a PR — see [CONTRIBUTING.md](CONTRIBUTING.md)!
+
+---
+
+## 📚 Live Showcase Included
+
+Clone this repo and open [`KnowledgeVault/`](KnowledgeVault/) directly in **Obsidian** (*Open folder as vault*) to explore a complete 5-lecture progression for **UC Berkeley CS 185/285: Deep Reinforcement Learning (Spring 2026)** — 100% aligned across official Spring 2026 slides, discussion sections, homeworks, and **64,395 words** of spoken lecture transcripts:
+
+- 🗺️ [**Course Overview & Knowledge Graph**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) — Mermaid evolution map, 25-lecture official syllabus index & unified notation table
+- 📖 [**Lecture 1: Introduction to Deep RL**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/01_Introduction.md) — Why decision-making breaks i.i.d., AlphaGo Move 37, DDPO reward hacking, Bitter Lesson & BrainPort
+- 📖 [**Lecture 2: Behavioral Cloning & Distributional Shift**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/02_Behavioral_Cloning_Part1.md) — NVIDIA 3-camera recovery trick, full $O(\epsilon H^2)$ TV-divergence proof (`section-2-2.pdf`), and DAgger's backflip bottleneck
+- 📖 [**Lecture 3: Modern BC — Flow Matching, Action Chunking & $\pi_0$**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md) — Causal confusion, autoregressive discretization, Flow Matching curved vector fields, ReFlow distillation & $\pi_0$
+- 📖 [**Lecture 4: Reinforcement Learning Basics**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md) — MDPs/POMDPs, stationary distribution eigenvectors, 3-box RL anatomy, $Q/V$ recursion, sample efficiency vs. wall-clock time
+- 📖 [**Lecture 5: Policy Gradients**](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/05_Policy_Gradients.md) — REINFORCE derivation, reward-to-go unbiasedness proof, optimal minimum-variance baseline, autodiff pseudo-loss & Natural Gradient
+
+<details>
+<summary>🖼️ Preview: Sparse High-Value Visual Diagrams Embedded in the Showcase</summary>
+<br/>
+<table>
+<tr>
+<td align="center" width="50%">
+<img src="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/assets/lec03/slide_18.png" alt="pi0 Architecture" /><br/>
+<sub>Lecture 3: π₀ VLM + Flow Matching Action Expert</sub>
+</td>
+<td align="center" width="50%">
+<img src="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/assets/lec04/slide_36.png" alt="RL Sample Efficiency Spectrum" /><br/>
+<sub>Lecture 4: Off-Policy vs. On-Policy Sample Efficiency Spectrum</sub>
+</td>
+</tr>
+</table>
+</details>
+
+---
+
+## 🚀 Quick Start
+
+Zero Docker, zero Homebrew, zero Poppler required — pure Python 3.10+ with bundled `pypdfium2` and `imageio-ffmpeg`.
+
+### 1. Install
 
 ```bash
-# 1. Install in a local virtual environment (Python 3.10+, zero Docker/Homebrew required)
+git clone https://github.com/DeepforThink/KnowScribe.git
+cd KnowScribe
+
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
+```
 
-# 2. Configure your OpenAI-compatible LLM (Gemini / DeepSeek / Qwen / OpenAI / Ollama)
+### 2. Configure Your Model (Free or Low-Cost OpenAI-Compatible APIs)
+
+```bash
 cp .env.example .env
+```
 
-# 3. Crawl an official course page
-knowscribe crawl --url "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" --out data/manifest.json
+Edit `.env` to plug in any OpenAI-compatible provider:
 
-# 4. Extract slides + resilient spoken transcript
-knowscribe extract-slides --pdf data/lec-4.pdf --out-json data/lec4_slides.json --render-dir KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/assets/lec04
-knowscribe fetch-transcript --url "https://www.youtube.com/watch?v=jds0Wh9jTvE" --work-dir data/lec4_audio --out-json data/lec4_transcript.json
+| Provider | Cost | `LLM_BASE_URL` Example |
+| :--- | :--- | :--- |
+| **Google Gemini** (OpenAI-compat) | Free tier available | `https://generativelanguage.googleapis.com/v1beta/openai/` |
+| **DeepSeek** | Ultra-low cost | `https://api.deepseek.com/v1` |
+| **Qwen (DashScope)** | Free tier / low cost | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| **Local Ollama** | 100% Free & Offline | `http://localhost:11434/v1` |
+| **SiliconFlow ASR** (`SenseVoiceSmall`) | Free Tier-3 audio fallback | `https://api.siliconflow.cn/v1` |
 
-# 5. Generate human-flow study notes directly into Obsidian
+### 3. Run the End-to-End Workflow
+
+```bash
+# Step 1: Discover official course slides, handouts & playlists
+knowscribe crawl \
+  --url "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" \
+  --out data/manifest.json
+
+# Step 2: Extract PDF slide text & high-DPI PNGs
+knowscribe extract-slides \
+  --pdf data/lec-4.pdf \
+  --out-json data/lec4_slides.json \
+  --render-dir KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/assets/lec04
+
+# Step 3: Fetch full spoken transcript (3-tier resilient fallback)
+knowscribe fetch-transcript \
+  --url "https://www.youtube.com/watch?v=FcpIul7rAEE" \
+  --work-dir data/lec4_audio \
+  --out-json data/lec4_transcript.json
+
+# Step 4: Verify slides and video belong to the exact same term & lecture!
+knowscribe verify-alignment \
+  --slides-json data/lec4_slides.json \
+  --transcript-json data/lec4_transcript.json \
+  --slides-hint "deeprlcourse-sp26/lec-4.pdf"
+
+# Step 5: Generate human-flow study notes directly into Obsidian
 knowscribe synthesize \
   --profile profiles/academic_math.yaml \
   --slides-json data/lec4_slides.json \
@@ -82,10 +261,44 @@ knowscribe synthesize \
   --assets-prefix assets/lec04
 ```
 
-## Contributing
+<details>
+<summary>📋 Full CLI Command Reference</summary>
 
-Want to add a new domain profile (e.g. Medicine, Law, Photography, Language Learning)? See [CONTRIBUTING.md](CONTRIBUTING.md).
+| Command | Purpose |
+| :--- | :--- |
+| `knowscribe init-vault --vault <dir>` | Create a pre-configured Obsidian Vault with English domain folders |
+| `knowscribe crawl --url <url> --out <json>` | Scrape official course website for slides, sections, homeworks & videos |
+| `knowscribe extract-slides --pdf <pdf> --out-json <json> --render-dir <dir>` | Extract PDF text + render crisp PNGs (`pypdfium2`) |
+| `knowscribe fetch-transcript --url <url> --work-dir <dir> --out-json <json>` | 3-Tier transcript & audio-ASR fetcher (supports `--cookies-from-browser`) |
+| `knowscribe verify-alignment --slides-json <json> --transcript-json <json>` | Check semester/edition consistency & keyword overlap before synthesis |
+| `knowscribe keyframe --video <mp4> --timestamp <sec> --out <png>` | Extract sharpest non-blurred frame around a semantic demonstration moment |
+| `knowscribe synthesize --profile <yaml> ...` | Run two-stage human-flow writer + update `course_memory.json` |
 
-## License
+</details>
 
-MIT
+### 4. Run Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+---
+
+## 🗺 Roadmap
+
+- [x] **v0.1.0** — Core modular pipeline (`crawl`, `extract-slides`, 3-tier `fetch-transcript`, `verify-alignment`, `keyframe`, 2-stage human-flow `synthesize`, `course_memory`) + 5 Domain Profiles + CS 285 Spring 2026 Showcase (Lectures 1–5)
+- [ ] **v0.2.0** — Automated multimodal VLM slide/keyframe reader (feed rendered formulas & fitness form frames directly into Vision LLMs before Stage 2 writing)
+- [ ] **v0.3.0** — Playlist / Bilibili multi-P batch runner & auto-generated cross-lecture Course Overview aggregator
+- [ ] **v0.4.0** — Lightweight local Web UI (pick profile, drop course URL/video, monitor progress) + Agent Skill / MCP Server integration
+- [ ] **Community Showcases** — Non-slide real-video showcases for Fitness Biomechanics (Wrong vs. Right frames), Finance K-line causal breakdowns, and Music Theory sheet-music notes
+
+---
+
+## 🤝 Contributing & Acknowledgements
+
+- Inspired by the clarity and pedagogical rigor of [Hidden-Hyperparameter/RL-notes](https://github.com/Hidden-Hyperparameter/RL-notes) and UC Berkeley CS 185/285 taught by Prof. Sergey Levine.
+- Contributions—especially new **Domain Profiles (`profiles/*.yaml`)**, ingestors, and multi-domain showcases—are warmly welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 📄 License
+
+Released under the [MIT License](LICENSE). If KnowScribe helps you genuinely master a tough course, consider giving it a ⭐!

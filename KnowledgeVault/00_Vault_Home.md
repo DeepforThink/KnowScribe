@@ -22,7 +22,8 @@ tags:
   - **Module 5 — Exploration, Theory, Multi-Task & Frontier**: [[AI-Embodied-Intelligence/CS285-DeepRL/19_Exploration|19 Exploration]] · [[AI-Embodied-Intelligence/CS285-DeepRL/20_RL_Theory|20 RL Theory]] · [[AI-Embodied-Intelligence/CS285-DeepRL/21_Midterm_Review_Part1|21 Midterm Review 1]] · [[AI-Embodied-Intelligence/CS285-DeepRL/22_Midterm_Review_Part2|22 Midterm Review 2]] · [[AI-Embodied-Intelligence/CS285-DeepRL/23_Advanced_Exploration_and_Skills|23 Skills & Exploration]] · [[AI-Embodied-Intelligence/CS285-DeepRL/24_Multi_Task_and_Hierarchical_RL|24 Multi-Task & Meta-RL]] · [[AI-Embodied-Intelligence/CS285-DeepRL/25_Challenges_and_Open_Problems|25 Open Problems]]
 
 ### 2. Fitness & Biomechanics (`Fitness/`)
-- Profile: `profiles/fitness_biomechanics.yaml` (e.g., Tan Chengyi movement & hypertrophy biomechanics)
+- **Tan Chengyi (谭成义) — Hypertrophy & Movement Biomechanics** (Profile: `profiles/fitness_biomechanics.yaml`)
+  - [[Fitness/Tan-Chengyi-Biomechanics/01_Lat_Pulldown_Biomechanics|01 Lat Pulldown Biomechanics: Grip Spectrum, Shoulder Mechanics & Priority Firing]]
 
 ### 3. Finance & Investing (`Finance-Investing/`)
 - Profile: `profiles/finance_investing.yaml` (Market structure, valuation & macro causal chains)

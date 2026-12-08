@@ -27,3 +27,5 @@ writing_rules:
     - "Forbidden vague cliches unless mechanistically explained: '核心收紧', '感受发力', '保持稳定'."
     - "Always explain WHY a compensation happens biomechanically (e.g., shoulder impingement, lumbar shear)."
     - "Clearly distinguish universal principles vs individual anatomy adjustments."
+    - "Never repeatedly attribute ideas to the creator in body prose (e.g., avoid 'XX强调', 'XX给出', 'UP主说'). Keep source attribution strictly in frontmatter/header and write the body as direct, objective subject-matter prose."
+    - "Every embedded video keyframe MUST include a clickable timestamp jump link (e.g., `[▶ 03:02](https://www.bilibili.com/video/BV...?t=182)`) directly beneath the image so readers can jump straight to that demonstration."

@@ -27,8 +27,10 @@ tags:
   - **Module I — Training Fundamentals**: [[Fitness/Haoren-Songsong-Fitness/01_Training_Overview_Split_Selection_Loading|01 Training Overview]] · [[Fitness/Haoren-Songsong-Fitness/02_Beginner_Training_Complete_Handbook|02 Training Handbook]] · [[Fitness/Haoren-Songsong-Fitness/03_Lifestyle_Diet_and_Training_Toolkit|03 Excel Toolkit]]
   - **Module II — Fat Loss & Nutrition**: [[Fitness/Haoren-Songsong-Fitness/04_Beginner_Fat_Loss_Complete_Handbook|04 Fat Loss Handbook]] · [[Fitness/Haoren-Songsong-Fitness/05_Beginner_Nutrition_Complete_Handbook|05 Nutrition Handbook]] · [[Fitness/Haoren-Songsong-Fitness/06_Lifestyle_Fat_Loss_Canteen_and_Takeout|06 Canteen & Takeout]] · [[Fitness/Haoren-Songsong-Fitness/07_Fat_Loss_Plateau_9_Root_Causes|07 Plateau 9 Causes]]
   - **Module III — Fitness Anatomy Masterclass**: [[Fitness/Haoren-Songsong-Fitness/08_Anatomy_Ep1_Joint_Mechanics|08 Joint Mechanics]] · [[Fitness/Haoren-Songsong-Fitness/09_Anatomy_Ep2_Chest_Training|09 Chest]] · [[Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training|10 Shoulder]] · [[Fitness/Haoren-Songsong-Fitness/11_Anatomy_Ep4_Back_Training|11 Back]] · [[Fitness/Haoren-Songsong-Fitness/12_Anatomy_Ep5_Arms_and_Abs|12 Arms & Abs]]
-- **Tan Chengyi (谭成义) — Hypertrophy & Movement Biomechanics** (Profile: `profiles/fitness_biomechanics.yaml`)
-  - [[Fitness/Tan-Chengyi-Biomechanics/01_Lat_Pulldown_Biomechanics|01 Lat Pulldown Biomechanics: Grip Spectrum, Shoulder Mechanics & Priority Firing]]
+- **Tan Chengyi (谭成义) — Hypertrophy, Movement Biomechanics & Joint Rehab (Complete 56 Core Tutorials · ~15h)**
+  - Course Hub & Learning Roadmap: [[Fitness/Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview|Tan Chengyi Training Overview]]
+  - **Body-Part Mastery**: [[Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery|01 Back]] · [[Fitness/Tan-Chengyi-Biomechanics/02_Chest_Training_Mastery|02 Chest]] · [[Fitness/Tan-Chengyi-Biomechanics/03_Shoulder_Training_Mastery|03 Shoulder]] · [[Fitness/Tan-Chengyi-Biomechanics/04_Legs_and_Glutes_Mastery|04 Legs & Glutes]] · [[Fitness/Tan-Chengyi-Biomechanics/05_Arms_and_Abs_Mastery|05 Arms & Abs]]
+  - **Rehab & Programming**: [[Fitness/Tan-Chengyi-Biomechanics/06_Joint_Rehab_Posture_and_Recovery|06 Joint Rehab & Posture]] · [[Fitness/Tan-Chengyi-Biomechanics/07_Training_Splits_and_Programming_Logic|07 Splits & Logic]]
 
 ### 3. Finance & Investing (`Finance-Investing/`)
 - Profile: `profiles/finance_investing.yaml` (Market structure, valuation & macro causal chains)

@@ -86,4 +86,4 @@ flowchart LR
 2. **动作名称只是表象，关节运动与阻力力臂才是本质**（`Ep 02` / `Ep 08`–`Ep 12`）
    - 一切器械与自由重量动作都可以还原为**“哪个关节在哪个解剖面做什么运动 + 阻力线相对于转轴的力臂在何处最大”**；
    - 当外部阻力曲线与目标肌群的**关节角度–力矩曲线**及**长度–张力工作区间**匹配时（例如龙门架侧平举补齐底部力臂、过顶臂屈伸拉长肱三头长头、蝴蝶机圆盘凸轮提供恒定力臂），单位容量增肌效率最高、关节磨损风险最低。
-3. **关联阅读**：可结合 [[../Tan-Chengyi-Biomechanics/01_Lat_Pulldown_Biomechanics|Tan Chengyi: Lat Pulldown Biomechanics]] 对照阅读高位下拉三种握法的裸背实拍细节与「目标肌群优先发力」实战原则。
+3. **关联阅读**：可结合 [[../Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview|Tan Chengyi Complete Hypertrophy & Biomechanics Handbook]]（尤其是 [[../Tan-Chengyi-Biomechanics/01_Back_Training_Mastery|01 Back Training Mastery]]）对照阅读自然健美实拍动作细节、呼吸体态纠偏与「目标肌群优先发力」实战体系。

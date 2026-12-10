@@ -16,7 +16,7 @@ tags:
 
 # Lecture 3: Modern Behavioral Cloning (Flow Matching, Action Chunking & Pre-training)
 
-Course Hub: [[00_CS285_Course_Overview]] · Prev: [[02_Behavioral_Cloning_Part1]] · Next: [[04_RL_Basics]]
+Vault Home: [[00_Vault_Home]] · Series: UC Berkeley CS 185/285 (Spring 2026 — Lecture 3)
 
 上一讲我们证明了朴素 Behavioral Cloning 的最坏误差是 $O(\epsilon H^2)$。虽然理论上只有 DAgger 这类在线交互算法才能可证明地消除分布偏移，但实战中人们还是极度偏爱纯离线 BC——因为它简单、可扩展。退一步想，只要把前面的分布内误差 $\epsilon$ 压到极小，哪怕乘上 $H^2$ 也未必灾难。这一讲的核心就是：**为什么我们常常连专家数据本身都拟合不好（$\epsilon$ 很大）？以及现代具身智能究竟靠哪些建模与数据手法把 BC 做成了主力范式。**
 
@@ -106,4 +106,4 @@ $$\mathbf{a}_{t:t+K} \sim \pi_\theta(\mathbf{a}_{t:t+K} \mid \mathbf{o}_t)$$
 
 如果再进一步把目标也作为条件输入（**Multi-Task / Goal-Conditioned BC**, $\pi_\theta(\mathbf{a}_t \mid \mathbf{o}_t, \mathbf{g})$），好处不只是“能用更多数据”，更深层的原因在于：**开往不同目的地的多任务示范天然拥有宽得多的状态覆盖面（state coverage）**，模型因此见过了各种偏离路径后的状态，纠偏能力会显著强于单任务 BC；甚至还能从随机策略瞎逛采出来的失败轨迹里，把最终到达的状态事后重标记成目标 $\mathbf{g}$ 来学习（如 GNM 通用导航模型）。
 
-不过无论模型多强、数据多宽，只要停留在模仿学习里，策略就依然受限于数据里出现过的行为上限。要让智能体自己通过试错去主动最大化长期回报，下一讲 [[04_RL_Basics]] 正式进入强化学习的形式化框架。
+不过无论模型多强、数据多宽，只要停留在模仿学习里，策略就依然受限于数据里出现过的行为上限。要让智能体自己通过试错去主动最大化长期回报，下一讲（Lecture 4: RL Basics）正式进入强化学习的形式化框架。

@@ -8,13 +8,13 @@ if [ ! -x "$PYTHON" ]; then
   PYTHON="python3"
 fi
 
-echo "[1/3] CLI version check"
+echo "[1/4] CLI version check"
 "$PYTHON" -m knowscribe.cli --version
 
-echo "[2/3] Unit tests"
+echo "[2/4] Unit tests"
 "$PYTHON" -m unittest discover -s tests -v
 
-echo "[3/3] KnowledgeVault integrity audit"
+echo "[3/4] KnowledgeVault integrity audit"
 "$PYTHON" -c '
 import pathlib, re, sys
 vault = pathlib.Path("KnowledgeVault")
@@ -43,3 +43,6 @@ if errors:
         print("  [ERR]", e)
     sys.exit(1)
 '
+
+echo "[4/4] Whole-vault LLM-Wiki lint"
+"$PYTHON" -m knowscribe.cli lint KnowledgeVault

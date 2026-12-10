@@ -20,7 +20,7 @@ tags:
 
 # Fitness Anatomy Masterclass Ep3: Shoulder Training Biomechanics
 
-Vault Home: [[00_Vault_Home]] · Series Index: [[00_Haoren_Songsong_Course_Overview]] · Source: [Bilibili BV167LAzaE14 (01:05:55)](https://www.bilibili.com/video/BV167LAzaE14/)
+Vault Home: [[00_Vault_Home]] · Source: [Bilibili BV167LAzaE14 (01:05:55)](https://www.bilibili.com/video/BV167LAzaE14/)
 
 三角肌横跨锁骨外端、肩峰与肩胛冈，止于肱骨中段外侧的三角肌粗隆。由于肱骨内外旋会整体翻转三角肌肌腹相对运动平面的空间位置，同一关节活动在不同旋转角度或活动幅度下，实际主导发力的肌纤维会发生显著切换。系统掌握三角肌起止点、主次关节活动、外在阻力力臂与肌肉内部力臂的动态适配，以及肩峰下撞击的生物力学预防机制，即可完整构建前、中、后三束的精准训练体系。
 

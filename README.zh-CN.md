@@ -32,19 +32,19 @@
 
 ---
 
-## 仓库内置案例
+## 仓库内置成品展示
 
-克隆后可直接用 Obsidian 打开 [`KnowledgeVault/`](KnowledgeVault/)，或运行 `knowscribe serve` 在浏览器中浏览与一键导出。
+为了保持仓库轻量、克隆即开，[`KnowledgeVault/`](KnowledgeVault/) 按 **3 种典型视频形态各精选 1 篇完整标杆成品**（共 3 篇 · 33 张精选配图），附带 [Vault 首页](KnowledgeVault/00_Vault_Home.md) 与 [知识关系图](KnowledgeVault/00_Knowledge_Graph.md)。克隆后可直接用 Obsidian 打开，或运行 `knowscribe serve` 在浏览器中查看、提交新任务与导出 ZIP。
 
-| 系列 | 数据形态 | 收录规模 | 入口 |
+| 视频形态 | 数据来源 | 展示成品 | 视觉与跳转 |
 | :--- | :--- | :--- | :--- |
-| **UC Berkeley CS 185/285 (Spring 2026)** | 官方 PDF 讲义 + 字幕（零视频下载） | 全 25 讲 · 63 张图解 | [总览](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) · [关系图](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_Knowledge_Graph.md) · [白板](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_Knowledge_Graph.canvas) |
-| **好人松松（B站全频道）** | 16:9 无外挂字幕长视频（全量音频 + 抽帧） | 全部 12 集（约 12h）· 88 张图 · 134 处跳转 | [总览](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Haoren_Songsong_Course_Overview.md) · [关系图](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Knowledge_Graph.md) · [白板](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Knowledge_Graph.canvas) |
-| **谭成义（核心训练教学）** | 9:16 健身房实拍（剔除 Vlog，按部位合并去重） | 56 期 → 7 篇手册（约 15h）· 84 张图 · 174 处跳转 | [总览](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview.md) · [关系图](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Knowledge_Graph.md) · [白板](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Knowledge_Graph.canvas) |
+| **官网讲义型课程** | 官方 PDF 讲义 + 字幕（零视频下载） | [CS 285 Lec 03 — Flow Matching、Action Chunking 与 π₀](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md) | 3 张矢量渲染讲义图 |
+| **16:9 无外挂字幕长课** | B 站功能解剖长课（全量离线 ASR + 抽帧） | [好人松松 Ep 10 — 肩部生物力学](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training.md) | 11 张关键帧 · 11 处 `?t=` 跳转 |
+| **9:16 健身房实拍教学** | 多期同主题视频去重融合手册（剔除 Vlog） | [谭成义 Ch 01 — 背部训练完全手册](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md) | 19 张实拍图 · 19 处 `?t=` 跳转 |
 
 ### 实测生成效果（取自 `KnowledgeVault/`）
 
-**官网讲义型课程（CS 285）：**
+**官网讲义型课程（CS 285 Lecture 3）：**
 
 <table>
 <tr>
@@ -53,13 +53,13 @@
 <sub><a href="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md">Lecture 3</a> — π₀ VLM + Flow Matching Action Expert</sub>
 </td>
 <td align="center" width="50%">
-<img src="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/assets/lec04/slide_36.png" alt="RL 样本效率" /><br/>
-<sub><a href="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md">Lecture 4</a> — 样本效率光谱</sub>
+<img src="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/assets/lec03/slide_15.png" alt="Flow Matching ODE" /><br/>
+<sub><a href="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md">Lecture 3</a> — Flow Matching 向量场与 ODE 积分轨迹</sub>
 </td>
 </tr>
 </table>
 
-**16:9 无外挂字幕长课（好人松松）：**
+**16:9 无外挂字幕长课（好人松松 Ep 10）：**
 
 <table>
 <tr>
@@ -68,17 +68,17 @@
 <sub><a href="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training.md">Ep 10</a> · <a href="https://www.bilibili.com/video/BV167LAzaE14/?t=2032">33:52</a> 龙门架 vs. 哑铃力臂</sub>
 </td>
 <td align="center" width="33%">
-<img src="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/assets/ep12/elbow_angle_torque_curve.png" alt="力矩曲线" /><br/>
-<sub><a href="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/12_Anatomy_Ep5_Arms_and_Abs.md">Ep 12</a> · <a href="https://www.bilibili.com/video/BV1X1Lj66ENe/?t=2560">42:40</a> 关节角度–肌群力矩</sub>
+<img src="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/assets/ep10/mid_delt_vs_supraspinatus.png" alt="中束与冈上肌力臂" /><br/>
+<sub><a href="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training.md">Ep 10</a> · <a href="https://www.bilibili.com/video/BV167LAzaE14/?t=2238">37:18</a> 肩中束 vs. 冈上肌力臂</sub>
 </td>
 <td align="center" width="33%">
-<img src="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/assets/ep05/02_macro_quota_table.png" alt="碳蛋脂配额表" /><br/>
-<sub><a href="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/05_Beginner_Nutrition_Complete_Handbook.md">Ep 05</a> · <a href="https://www.bilibili.com/video/BV1yX4y1q7LP/?t=6564">1:49:24</a> 增减脂碳蛋脂配额</sub>
+<img src="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/assets/ep10/impingement_angle_curve.png" alt="肩峰撞击角度曲线" /><br/>
+<sub><a href="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training.md">Ep 10</a> · <a href="https://www.bilibili.com/video/BV167LAzaE14/?t=2848">47:28</a> 肩峰下空隙–角度曲线</sub>
 </td>
 </tr>
 </table>
 
-**9:16 健身房实拍动作对比（谭成义）：**
+**9:16 健身房实拍动作对比（谭成义 Ch 01）：**
 
 <table>
 <tr>
@@ -91,24 +91,15 @@
 <sub>✅ <a href="https://www.bilibili.com/video/BV14QKF6FEkP/?t=382">06:22</a> 拉至嘴/下巴高度</sub>
 </td>
 <td align="center" width="25%">
-<img src="KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/assets/ch02_chest/pecdeck_wrong_elbow_bend.png" width="200" alt="错误蝴蝶机" /><br/>
-<sub>❌ <a href="https://www.bilibili.com/video/BV1PcNQ6AE3f/?t=415">06:55</a> 夹胸屈肘角度塌陷</sub>
+<img src="KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/assets/lat_pulldown/lean_back_becomes_row.png" width="200" alt="后仰过度变划船" /><br/>
+<sub>❌ <a href="https://www.bilibili.com/video/BV14QKF6FEkP/?t=612">10:12</a> 后仰过大沦为水平划船</sub>
 </td>
 <td align="center" width="25%">
-<img src="KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/assets/ch02_chest/pecdeck_right_form.png" width="200" alt="正确蝴蝶机" /><br/>
-<sub>✅ <a href="https://www.bilibili.com/video/BV1PcNQ6AE3f/?t=335">05:35</a> 锁肘角、肘窝朝前</sub>
+<img src="KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/assets/lat_pulldown/trunk_right_chest_up_neutral_lumbar.png" width="200" alt="腰椎中立挺胸" /><br/>
+<sub>✅ <a href="https://www.bilibili.com/video/BV14QKF6FEkP/?t=322">05:22</a> 腰椎中立、吸气撑胸</sub>
 </td>
 </tr>
 </table>
-
-<details>
-<summary>展开查看仓库内全部 44 篇笔记</summary>
-
-- **CS 285（25/25）**：[总览](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) · [01](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/01_Introduction.md) [02](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/02_Behavioral_Cloning_Part1.md) [03](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md) [04](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md) [05](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/05_Policy_Gradients.md) [06](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/06_Actor_Critic.md) [07](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/07_Value_Based_RL.md) [08](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/08_Q_Learning_in_Practice.md) [09](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/09_Off_Policy_Policy_Gradients.md) [10](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/10_Advanced_Policy_Gradients_TRPO_PPO.md) [11](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/11_Variational_Inference.md) [12](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/12_Variational_Inference_in_RL.md) [13](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/13_Control_as_Inference.md) [14](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/14_LLM_RL.md) [15](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/15_Model_Based_RL_Part1.md) [16](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/16_Model_Based_RL_Part2.md) [17](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/17_Offline_RL_Part1.md) [18](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/18_Offline_RL_Part2.md) [19](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/19_Exploration.md) [20](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/20_RL_Theory.md) [21](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/21_Midterm_Review_Part1.md) [22](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/22_Midterm_Review_Part2.md) [23](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/23_Advanced_Exploration_and_Skills.md) [24](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/24_Multi_Task_and_Hierarchical_RL.md) [25](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/25_Challenges_and_Open_Problems.md)
-- **好人松松（12/12）**：[总览](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Haoren_Songsong_Course_Overview.md) · [01](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/01_Training_Overview_Split_Selection_Loading.md) [02](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/02_Beginner_Training_Complete_Handbook.md) [03](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/03_Lifestyle_Diet_and_Training_Toolkit.md) [04](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/04_Beginner_Fat_Loss_Complete_Handbook.md) [05](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/05_Beginner_Nutrition_Complete_Handbook.md) [06](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/06_Lifestyle_Fat_Loss_Canteen_and_Takeout.md) [07](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/07_Fat_Loss_Plateau_9_Root_Causes.md) [08](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/08_Anatomy_Ep1_Joint_Mechanics.md) [09](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/09_Anatomy_Ep2_Chest_Training.md) [10](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training.md) [11](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/11_Anatomy_Ep4_Back_Training.md) [12](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/12_Anatomy_Ep5_Arms_and_Abs.md)
-- **谭成义（56 期 → 7 篇）**：[总览](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview.md) · [01 背](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md) · [02 胸](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/02_Chest_Training_Mastery.md) · [03 肩](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/03_Shoulder_Training_Mastery.md) · [04 腿臀](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/04_Legs_and_Glutes_Mastery.md) · [05 臂腹](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/05_Arms_and_Abs_Mastery.md) · [06 康复](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/06_Joint_Rehab_Posture_and_Recovery.md) · [07 分化](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/07_Training_Splits_and_Programming_Logic.md)
-
-</details>
 
 ---
 
@@ -123,8 +114,11 @@ git clone https://github.com/DeepforThink/KnowScribe.git
 cd KnowScribe
 bash scripts/install.sh
 
-# 启动本地 Web 界面（http://127.0.0.1:8765）：浏览笔记、查看模板、打包导出 ZIP
+# 一键体检依赖、离线 ASR 模型缓存与 .env 配置
 source .venv/bin/activate
+knowscribe doctor
+
+# 启动本地 Web 控制台（http://127.0.0.1:8765）：网页贴链接跑任务并看实时进度、交互图谱与打包导出 ZIP
 knowscribe serve
 ```
 
@@ -141,18 +135,30 @@ docker compose up -d
 
 仓库包含 [`render.yaml`](render.yaml)，可直接部署 Web 控制台、课程爬虫与多软件 ZIP 导出服务。
 
-### 独立命令行一键全流程（`knowscribe run`，无需 AI Agent）
+### 独立命令行一键全流程（`knowscribe run` 与 `knowscribe run-course`，无需 AI Agent）
 
-安装可选离线语音转写扩展（`sherpa-onnx` + 量化 `SenseVoiceSmall`，本地 CPU 直接跑，不依赖云端 Whisper 接口），一条命令完成无字幕视频总结：
+安装可选离线语音转写扩展（`sherpa-onnx` + 量化 `SenseVoiceSmall`，内置多镜像源自动回退，本地 CPU 直接跑），一条命令搞定单集视频、整套合集/播放列表或官网 PDF 课程：
 
 ```bash
 pip install -e ".[asr]"
 cp .env.example .env   # 配置 LLM_API_KEY、LLM_BASE_URL、LLM_MODEL（及可选 VLM_MODEL）
+knowscribe doctor
 
+# 1. 单条视频
 knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" \
   --profile profiles/fitness_biomechanics.yaml \
   --out KnowledgeVault/Fitness/07_Plateau.md \
   --export all
+
+# 2. 整套播放列表 / B 站合集（自动断点续跑并生成总览 + 知识图谱 + Obsidian .canvas）
+knowscribe run "https://www.youtube.com/playlist?list=..." \
+  --profile profiles/code_engineering.yaml \
+  --out KnowledgeVault/Code/MySeries --max-videos 12
+
+# 3. 官网 PDF 课程一键全流程（抓取 PDF -> 矢量渲染 -> 字幕对齐 -> 批量成稿 + 知识图谱）
+knowscribe run-course "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" \
+  --profile profiles/academic_math.yaml \
+  --out-dir KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --max-lectures 10
 ```
 
 `knowscribe run` 内置断点续传状态机（`job_state.json`），自动串联：视频/音轨提取 → 平台字幕或本地离线 SenseVoiceSmall 转写 → Stage 1 大纲与关键画面时间点规划 → 视觉模型（VLM）审图与去废帧（`visual_judge.py`）→ Stage 2 写作与 `?t=秒数` 跳转链接生成 → 文末概念关系图（`## Concept Relationship Graph` Mermaid，可用 `--no-graph` 关闭）→ 自动质检与自修复（`knowscribe audit`）。
@@ -248,9 +254,11 @@ knowscribe/
 ├── synthesis/     # insight_miner、note_writer（两阶段写作 + 4 模式）、course_memory
 ├── quality/       # auditor（`knowscribe audit`：中文标题/孤立图/跳转链接/套话质检）
 ├── exporters/     # obsidian、notion、logseq、siyuan、anki、mindmap、graph（Mermaid/Canvas/HTML）、converters、registry
-├── pipeline.py    # 独立断点续传编排器（`knowscribe run`）
-├── web.py         # 标准库 Web 控制台（`knowscribe serve`，笔记/图谱/导出）
-└── cli.py         # 13 个 CLI 子命令
+├── pipeline.py    # 独立断点续传单集编排器（`knowscribe run`）
+├── batch.py       # 播放列表/合集批量跑与官网课程一键编排（`knowscribe run-course`）
+├── diagnostics.py # 环境体检（`knowscribe doctor`）与一行报错修复指引
+├── web.py         # 标准库 Web 控制台（`knowscribe serve`：网页跑任务 + 笔记/图谱/导出）
+└── cli.py         # 15 个 CLI 子命令
 ```
 
 ### 写作模式（`--mode`）
@@ -294,7 +302,9 @@ knowscribe synthesize --profile profiles/academic_math.yaml --mode textbook --sl
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out exports/all
 knowscribe graph KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --canvas-prefix AI-Embodied-Intelligence/CS285-DeepRL --no-html
 knowscribe sync --note KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md --to notion
+knowscribe doctor
 knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" --profile profiles/fitness_biomechanics.yaml --out KnowledgeVault/07_Plateau.md --export all
+knowscribe run-course "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" --profile profiles/academic_math.yaml --out-dir KnowledgeVault/CS285
 knowscribe audit KnowledgeVault/07_Plateau.md --assets-dir KnowledgeVault/assets/07_plateau --prune-orphans
 knowscribe serve --vault KnowledgeVault --port 8765
 ```

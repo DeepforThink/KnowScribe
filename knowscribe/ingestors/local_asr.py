@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import array
+import os
 import subprocess
+import sys
 import tarfile
 import wave
 from pathlib import Path
@@ -19,6 +21,28 @@ SENSEVOICE_URL = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/"
     f"{SENSEVOICE_MODEL_NAME}.tar.bz2"
 )
+SENSEVOICE_MIRROR_PREFIXES = (
+    "",
+    "https://ghfast.top/",
+    "https://gh-proxy.com/",
+)
+
+
+def get_sensevoice_candidate_urls() -> list[str]:
+    """Build ordered download URL list with env override and China-friendly GitHub mirrors."""
+    urls: list[str] = []
+    explicit_url = os.getenv("KNOWSCRIBE_ASR_MODEL_URL", "").strip()
+    if explicit_url:
+        urls.append(explicit_url)
+    custom_mirror = os.getenv("KNOWSCRIBE_ASR_MIRROR", "").strip()
+    if custom_mirror:
+        prefix = custom_mirror.rstrip("/") + "/"
+        urls.append(f"{prefix}{SENSEVOICE_URL}")
+    for prefix in SENSEVOICE_MIRROR_PREFIXES:
+        candidate = f"{prefix}{SENSEVOICE_URL}" if prefix else SENSEVOICE_URL
+        if candidate not in urls:
+            urls.append(candidate)
+    return urls
 
 
 def is_local_asr_available() -> bool:
@@ -42,13 +66,29 @@ def ensure_sensevoice_model(cache_root: Path | None = None) -> Path:
     archive = base / f"{SENSEVOICE_MODEL_NAME}.tar.bz2"
     if not archive.is_file():
         tmp_archive = archive.with_suffix(".part")
-        with requests.get(SENSEVOICE_URL, stream=True, timeout=60) as resp:
-            resp.raise_for_status()
-            with tmp_archive.open("wb") as f:
-                for chunk in resp.iter_content(chunk_size=1024 * 512):
-                    if chunk:
-                        f.write(chunk)
-        tmp_archive.replace(archive)
+        errors: list[str] = []
+        downloaded = False
+        for idx, url in enumerate(get_sensevoice_candidate_urls(), 1):
+            try:
+                print(f"[KnowScribe ASR] Downloading SenseVoiceSmall ({idx}) from {url}", file=sys.stderr, flush=True)
+                with requests.get(url, stream=True, timeout=(15, 60)) as resp:
+                    resp.raise_for_status()
+                    with tmp_archive.open("wb") as f:
+                        for chunk in resp.iter_content(chunk_size=1024 * 512):
+                            if chunk:
+                                f.write(chunk)
+                tmp_archive.replace(archive)
+                downloaded = True
+                break
+            except Exception as exc:
+                errors.append(f"{url}: {exc}")
+                tmp_archive.unlink(missing_ok=True)
+        if not downloaded:
+            raise RuntimeError(
+                f"Failed to download {SENSEVOICE_MODEL_NAME} from all mirrors.\n"
+                + "\n".join(f"  - {e}" for e in errors)
+                + f"\nFix: manually download {SENSEVOICE_URL} into {base} or set KNOWSCRIBE_ASR_MODEL_URL / ASR_API_KEY in .env."
+            )
 
     with tarfile.open(archive, "r:bz2") as tf:
         tf.extractall(base)

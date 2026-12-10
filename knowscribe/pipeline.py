@@ -11,10 +11,11 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from openai import OpenAI
 
+from knowscribe.diagnostics import format_actionable_error
 from knowscribe.exporters import export_vault
 from knowscribe.exporters.graph import sanitize_mermaid_label
 from knowscribe.ingestors.local_asr import is_local_asr_available, transcribe_video_local_asr
@@ -98,7 +99,7 @@ def download_video_and_info(video_url: str, work_dir: Path, cookies_from_browser
         cmd.append(video_url)
         res = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if res.returncode != 0 or not video_path.exists():
-            raise RuntimeError(f"Video download failed: {(res.stderr or res.stdout)[-400:]}")
+            raise RuntimeError(format_actionable_error(f"Video download failed: {(res.stderr or res.stdout)[-400:]}"))
 
     info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else {}
     return video_path, info
@@ -370,9 +371,11 @@ def run_standalone_pipeline(
     local_video: Path | None = None,
     llm_client: OpenAI | None = None,
     vlm_client: OpenAI | None = None,
+    progress_cb: Callable[[str, str], None] | None = None,
 ) -> dict[str, Any]:
     """Execute full agent-free pipeline: ingest -> transcribe -> plan -> VLM frame gate -> write -> audit -> export."""
     load_dotenv_file()
+    emit = progress_cb or (lambda _stage, _msg: None)
     if mode not in SYNTHESIS_MODES:
         raise ValueError(f"Unsupported mode {mode!r}. Choose from: {', '.join(SYNTHESIS_MODES)}")
 
@@ -397,7 +400,7 @@ def run_standalone_pipeline(
 
     if llm_client is None:
         if not api_key:
-            raise RuntimeError("Missing LLM_API_KEY. Copy .env.example to .env and configure your provider key.")
+            raise RuntimeError(format_actionable_error("Missing LLM_API_KEY."))
         llm_client = OpenAI(api_key=api_key, base_url=base_url)
     if vlm_client is None:
         vlm_key = os.getenv("VLM_API_KEY") or api_key
@@ -405,6 +408,7 @@ def run_standalone_pipeline(
         vlm_client = OpenAI(api_key=vlm_key, base_url=vlm_base)
 
     # 1. Media ingestion
+    emit("downloading", f"Preparing video {source_url}")
     if local_video and local_video.exists():
         video_path = local_video
         info_path = local_video.with_suffix(".info.json")
@@ -420,6 +424,7 @@ def run_standalone_pipeline(
     _save_state(state_path, state)
 
     # 2. Transcription
+    emit("transcribing", "Fetching subtitles or running offline ASR")
     transcript = transcribe_video_resilient(
         source_url,
         video_path,
@@ -435,6 +440,7 @@ def run_standalone_pipeline(
     _save_state(state_path, state)
 
     # 3. Stage 1 Planning (Outline + Visual Moment Anchors)
+    emit("planning", f"Planning outline & visual anchors ({len(segments)} transcript segments)")
     plan_path = work_dir / "stage1_plan.json"
     full_tr_text = "\n".join(f"[{s.get('start', '')} / t={s.get('start_sec', 0)}s] {s.get('text', '')}" for s in segments)
     anchors_text = "\n".join(f"[{a['start']}-{a['end']}] {a['excerpt']}" for a in anchors)
@@ -498,6 +504,7 @@ Output STRICT JSON:
     _save_state(state_path, state)
 
     # 4. VLM Keyframe Extraction & Visual Gate
+    emit("verifying_frames", "Extracting sharpness-ranked frames & verifying visuals")
     verified_by_section: dict[int, list[dict[str, Any]]] = {}
     domain_targets = profile.get("visual_extraction", {}).get("priority_targets", [])
     budget = max_keyframes
@@ -529,6 +536,7 @@ Output STRICT JSON:
     _save_state(state_path, state)
 
     # 5. Stage 2 Human-Flow Section Writing
+    emit("writing", f"Writing {len(plan.get('sections', []))} structured sections ({mode} mode)")
     dur_str = format_jump_label(duration_sec) if duration_sec else "unknown"
     frontmatter = (
         f"---\n"
@@ -591,6 +599,7 @@ PRE-VERIFIED VISUAL BLOCKS (if non-empty, embed these EXACT Markdown tables verb
 
     draft_md = normalize_obsidian_latex("\n\n".join(parts).rstrip())
     if include_concept_graph:
+        emit("concept_graph", "Generating per-note Concept Relationship Graph")
         try:
             graph_sec = generate_concept_graph_section(draft_md, client=llm_client, model=llm_model)
             if graph_sec:
@@ -603,6 +612,7 @@ PRE-VERIFIED VISUAL BLOCKS (if non-empty, embed these EXACT Markdown tables verb
     _save_state(state_path, state)
 
     # 6. Automated Quality Audit + 1 Self-Repair Pass if needed
+    emit("auditing", "Running automated quality audit & orphan check")
     extra_names = [uploader] if uploader else []
     report = audit_note(
         out_md,
@@ -661,6 +671,7 @@ Return the full repaired Markdown only (no code fences):
         state["stages"].append("audited")
     state["audit"] = report
     _save_state(state_path, state)
+    emit("done", f"Saved verified note -> {out_md}")
 
     return {
         "note": str(out_md),

@@ -34,17 +34,17 @@ Most video summarizers optimize for **brevity**: compress an hour-long lecture i
 
 ## Included Examples
 
-Clone the repository and open [`KnowledgeVault/`](KnowledgeVault/) in Obsidian, or run `knowscribe serve` to browse and export them from a browser.
+To keep repository clones lightweight, [`KnowledgeVault/`](KnowledgeVault/) ships **1 flagship showcase note per video modality** (3 notes · 33 verified visuals) plus a [Vault Home](KnowledgeVault/00_Vault_Home.md) and [Knowledge Graph](KnowledgeVault/00_Knowledge_Graph.md). Open [`KnowledgeVault/`](KnowledgeVault/) in Obsidian or run `knowscribe serve` to browse, inspect graphs, run new jobs, and export ZIPs.
 
-| Series | Source Type | Scale | Index |
+| Modality | Source Type | Showcase Sample | Visuals |
 | :--- | :--- | :--- | :--- |
-| **UC Berkeley CS 185/285 (Spring 2026)** | Official PDF slides + transcripts (0 video downloads) | 25/25 lectures · 63 figures | [Overview](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) · [Graph](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_Knowledge_Graph.md) · [Canvas](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_Knowledge_Graph.canvas) |
-| **Haoren Songsong (好人松松)** | Bilibili 16:9 long-form (no CC subtitles; full audio + frames) | 12/12 videos (~12h) · 88 frames · 134 jump links | [Overview](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Haoren_Songsong_Course_Overview.md) · [Graph](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Knowledge_Graph.md) · [Canvas](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Knowledge_Graph.canvas) |
-| **Tan Chengyi (谭成义)** | Bilibili 9:16 coaching (vlogs filtered, merged by topic) | 56 tutorials → 7 guides (~15h) · 84 frames · 174 jump links | [Overview](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview.md) · [Graph](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Knowledge_Graph.md) · [Canvas](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Knowledge_Graph.canvas) |
+| **University Course (Slides + Transcript)** | Official PDF slides + transcript (0 video downloads) | [CS 285 Lec 03 — Flow Matching, Action Chunking & π₀](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md) | 3 vector slide figures |
+| **16:9 No-Subtitle Long-Form** | Bilibili anatomy lecture (full offline ASR + keyframes) | [Haoren Songsong Ep 10 — Shoulder Biomechanics](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training.md) | 11 frames · 11 `?t=` jump links |
+| **9:16 Real-Gym Coaching** | Multi-video deduplicated mastery guide (vlogs filtered) | [Tan Chengyi Ch 01 — Back Training Mastery](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md) | 19 frames · 19 `?t=` jump links |
 
 ### Sample Outputs from `KnowledgeVault/`
 
-**Slide-backed university course (CS 285):**
+**Slide-backed university course (CS 285 Lecture 3):**
 
 <table>
 <tr>
@@ -53,13 +53,13 @@ Clone the repository and open [`KnowledgeVault/`](KnowledgeVault/) in Obsidian, 
 <sub><a href="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md">Lecture 3</a> — π₀ VLM + Flow Matching Action Expert</sub>
 </td>
 <td align="center" width="50%">
-<img src="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/assets/lec04/slide_36.png" alt="RL sample efficiency" /><br/>
-<sub><a href="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md">Lecture 4</a> — Sample efficiency spectrum</sub>
+<img src="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/assets/lec03/slide_15.png" alt="Flow Matching ODE" /><br/>
+<sub><a href="KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md">Lecture 3</a> — Flow Matching Vector Field &amp; ODE Integration</sub>
 </td>
 </tr>
 </table>
 
-**16:9 no-subtitle anatomy and nutrition series (Haoren Songsong):**
+**16:9 no-subtitle anatomy lecture (Haoren Songsong Ep 10):**
 
 <table>
 <tr>
@@ -68,17 +68,17 @@ Clone the repository and open [`KnowledgeVault/`](KnowledgeVault/) in Obsidian, 
 <sub><a href="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training.md">Ep 10</a> · <a href="https://www.bilibili.com/video/BV167LAzaE14/?t=2032">33:52</a> Cable vs. DB moment arm</sub>
 </td>
 <td align="center" width="33%">
-<img src="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/assets/ep12/elbow_angle_torque_curve.png" alt="Elbow torque curve" /><br/>
-<sub><a href="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/12_Anatomy_Ep5_Arms_and_Abs.md">Ep 12</a> · <a href="https://www.bilibili.com/video/BV1X1Lj66ENe/?t=2560">42:40</a> Joint-angle vs. torque curve</sub>
+<img src="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/assets/ep10/mid_delt_vs_supraspinatus.png" alt="Mid delt vs supraspinatus" /><br/>
+<sub><a href="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training.md">Ep 10</a> · <a href="https://www.bilibili.com/video/BV167LAzaE14/?t=2238">37:18</a> Mid-delt vs. supraspinatus lever</sub>
 </td>
 <td align="center" width="33%">
-<img src="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/assets/ep05/02_macro_quota_table.png" alt="Macro quota table" /><br/>
-<sub><a href="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/05_Beginner_Nutrition_Complete_Handbook.md">Ep 05</a> · <a href="https://www.bilibili.com/video/BV1yX4y1q7LP/?t=6564">1:49:24</a> Bulk/cut macro table</sub>
+<img src="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/assets/ep10/impingement_angle_curve.png" alt="Impingement angle curve" /><br/>
+<sub><a href="KnowledgeVault/Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training.md">Ep 10</a> · <a href="https://www.bilibili.com/video/BV167LAzaE14/?t=2848">47:28</a> Subacromial clearance curve</sub>
 </td>
 </tr>
 </table>
 
-**9:16 real-gym form comparisons (Tan Chengyi):**
+**9:16 real-gym form comparisons (Tan Chengyi Ch 01):**
 
 <table>
 <tr>
@@ -91,24 +91,15 @@ Clone the repository and open [`KnowledgeVault/`](KnowledgeVault/) in Obsidian, 
 <sub>✅ <a href="https://www.bilibili.com/video/BV14QKF6FEkP/?t=382">06:22</a> Chin-level stop → outer lat</sub>
 </td>
 <td align="center" width="25%">
-<img src="KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/assets/ch02_chest/pecdeck_wrong_elbow_bend.png" width="200" alt="Wrong pec deck" /><br/>
-<sub>❌ <a href="https://www.bilibili.com/video/BV1PcNQ6AE3f/?t=415">06:55</a> Collapsing elbow angle</sub>
+<img src="KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/assets/lat_pulldown/lean_back_becomes_row.png" width="200" alt="Excessive lean back" /><br/>
+<sub>❌ <a href="https://www.bilibili.com/video/BV14QKF6FEkP/?t=612">10:12</a> Excess lean → becomes a row</sub>
 </td>
 <td align="center" width="25%">
-<img src="KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/assets/ch02_chest/pecdeck_right_form.png" width="200" alt="Right pec deck" /><br/>
-<sub>✅ <a href="https://www.bilibili.com/video/BV1PcNQ6AE3f/?t=335">05:35</a> Locked angle, elbow pits forward</sub>
+<img src="KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/assets/lat_pulldown/trunk_right_chest_up_neutral_lumbar.png" width="200" alt="Neutral lumbar brace" /><br/>
+<sub>✅ <a href="https://www.bilibili.com/video/BV14QKF6FEkP/?t=322">05:22</a> Neutral lumbar, chest up</sub>
 </td>
 </tr>
 </table>
-
-<details>
-<summary>All 44 notes in this repository</summary>
-
-- **CS 285 (25/25)**: [Overview](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) · [01](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/01_Introduction.md) [02](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/02_Behavioral_Cloning_Part1.md) [03](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md) [04](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md) [05](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/05_Policy_Gradients.md) [06](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/06_Actor_Critic.md) [07](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/07_Value_Based_RL.md) [08](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/08_Q_Learning_in_Practice.md) [09](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/09_Off_Policy_Policy_Gradients.md) [10](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/10_Advanced_Policy_Gradients_TRPO_PPO.md) [11](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/11_Variational_Inference.md) [12](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/12_Variational_Inference_in_RL.md) [13](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/13_Control_as_Inference.md) [14](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/14_LLM_RL.md) [15](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/15_Model_Based_RL_Part1.md) [16](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/16_Model_Based_RL_Part2.md) [17](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/17_Offline_RL_Part1.md) [18](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/18_Offline_RL_Part2.md) [19](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/19_Exploration.md) [20](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/20_RL_Theory.md) [21](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/21_Midterm_Review_Part1.md) [22](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/22_Midterm_Review_Part2.md) [23](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/23_Advanced_Exploration_and_Skills.md) [24](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/24_Multi_Task_and_Hierarchical_RL.md) [25](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/25_Challenges_and_Open_Problems.md)
-- **Haoren Songsong (12/12)**: [Overview](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Haoren_Songsong_Course_Overview.md) · [01](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/01_Training_Overview_Split_Selection_Loading.md) [02](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/02_Beginner_Training_Complete_Handbook.md) [03](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/03_Lifestyle_Diet_and_Training_Toolkit.md) [04](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/04_Beginner_Fat_Loss_Complete_Handbook.md) [05](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/05_Beginner_Nutrition_Complete_Handbook.md) [06](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/06_Lifestyle_Fat_Loss_Canteen_and_Takeout.md) [07](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/07_Fat_Loss_Plateau_9_Root_Causes.md) [08](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/08_Anatomy_Ep1_Joint_Mechanics.md) [09](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/09_Anatomy_Ep2_Chest_Training.md) [10](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/10_Anatomy_Ep3_Shoulder_Training.md) [11](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/11_Anatomy_Ep4_Back_Training.md) [12](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/12_Anatomy_Ep5_Arms_and_Abs.md)
-- **Tan Chengyi (56 → 7 guides)**: [Overview](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview.md) · [01 Back](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md) · [02 Chest](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/02_Chest_Training_Mastery.md) · [03 Shoulder](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/03_Shoulder_Training_Mastery.md) · [04 Legs](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/04_Legs_and_Glutes_Mastery.md) · [05 Arms & Abs](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/05_Arms_and_Abs_Mastery.md) · [06 Rehab](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/06_Joint_Rehab_Posture_and_Recovery.md) · [07 Splits](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/07_Training_Splits_and_Programming_Logic.md)
-
-</details>
 
 ---
 
@@ -123,8 +114,11 @@ git clone https://github.com/DeepforThink/KnowScribe.git
 cd KnowScribe
 bash scripts/install.sh
 
-# Open local Web Studio at http://127.0.0.1:8765 (browse notes, inspect profiles, export ZIPs)
+# Check dependencies, offline ASR cache, and .env configuration
 source .venv/bin/activate
+knowscribe doctor
+
+# Open local Web Studio at http://127.0.0.1:8765 (paste URL to run jobs with live progress, view graphs, export ZIPs)
 knowscribe serve
 ```
 
@@ -141,18 +135,30 @@ docker compose up -d
 
 Uses [`render.yaml`](render.yaml) to deploy the Web Studio (vault browser, course crawler, and multi-app ZIP exporter).
 
-### Standalone One-Command CLI (`knowscribe run`, No Agent Needed)
+### Standalone One-Command CLI (`knowscribe run` & `knowscribe run-course`, No Agent Needed)
 
-Install with optional offline ASR (`sherpa-onnx` + `SenseVoiceSmall` int8, runs locally without a cloud Whisper key) and run any Bilibili or YouTube video end-to-end:
+Install with optional offline ASR (`sherpa-onnx` + `SenseVoiceSmall` int8, automatic multi-mirror download fallback, runs locally without a cloud Whisper key) and run a single video, a full playlist/collection, or an official PDF course website end-to-end:
 
 ```bash
 pip install -e ".[asr]"
 cp .env.example .env   # set LLM_API_KEY, LLM_BASE_URL, LLM_MODEL (plus optional VLM_MODEL)
+knowscribe doctor
 
+# 1. Single video
 knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" \
   --profile profiles/fitness_biomechanics.yaml \
   --out KnowledgeVault/Fitness/07_Plateau.md \
   --export all
+
+# 2. Full playlist / Bilibili collection (auto-builds Overview + Knowledge Graph + Obsidian .canvas)
+knowscribe run "https://www.youtube.com/playlist?list=..." \
+  --profile profiles/code_engineering.yaml \
+  --out KnowledgeVault/Code/MySeries --max-videos 12
+
+# 3. Official PDF course website (crawls PDFs -> renders slides -> aligns transcripts -> builds Graph)
+knowscribe run-course "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" \
+  --profile profiles/academic_math.yaml \
+  --out-dir KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --max-lectures 10
 ```
 
 `knowscribe run` executes a checkpointed pipeline (`job_state.json`): download/audio extraction → platform captions or local offline SenseVoiceSmall ASR → Stage 1 outline & timestamp planning → Vision LLM frame verification (`visual_judge.py`, auto-rejects talking heads/blur and prunes orphans) → Stage 2 note writing with clickable `?t=` links → per-note `## Concept Relationship Graph` (Mermaid `flowchart LR`, disable via `--no-graph`) → automated quality audit & self-repair (`knowscribe audit`).
@@ -248,9 +254,11 @@ knowscribe/
 ├── synthesis/     # insight_miner, note_writer (2-stage writer + 4 modes), course_memory
 ├── quality/       # auditor (`knowscribe audit`: CJK headings, orphans, ?t= links, slop check)
 ├── exporters/     # obsidian, notion, logseq, siyuan, anki, mindmap, graph (Mermaid/Canvas/HTML), converters, registry
-├── pipeline.py    # standalone checkpointed orchestrator (`knowscribe run`)
-├── web.py         # stdlib HTTP Web Studio (`knowscribe serve`, Vault + Graph + Export)
-└── cli.py         # 13 CLI subcommands
+├── pipeline.py    # standalone checkpointed single-video orchestrator (`knowscribe run`)
+├── batch.py       # playlist/collection batch runner & official course orchestrator (`knowscribe run-course`)
+├── diagnostics.py # `knowscribe doctor` environment check & 1-line actionable error hints
+├── web.py         # stdlib HTTP Web Studio (`knowscribe serve`: Run Pipeline + Vault + Graph + Export)
+└── cli.py         # 15 CLI subcommands
 ```
 
 ### Synthesis Modes (`--mode`)
@@ -294,7 +302,9 @@ knowscribe synthesize --profile profiles/academic_math.yaml --mode textbook --sl
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out exports/all
 knowscribe graph KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --canvas-prefix AI-Embodied-Intelligence/CS285-DeepRL --no-html
 knowscribe sync --note KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md --to notion
+knowscribe doctor
 knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" --profile profiles/fitness_biomechanics.yaml --out KnowledgeVault/07_Plateau.md --export all
+knowscribe run-course "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" --profile profiles/academic_math.yaml --out-dir KnowledgeVault/CS285
 knowscribe audit KnowledgeVault/07_Plateau.md --assets-dir KnowledgeVault/assets/07_plateau --prune-orphans
 knowscribe serve --vault KnowledgeVault --port 8765
 ```

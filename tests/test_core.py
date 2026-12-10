@@ -13,18 +13,21 @@ from unittest.mock import MagicMock, patch
 import yaml
 from PIL import Image
 
+from knowscribe.batch import is_playlist_url, run_batch_pipeline, run_course_pipeline
+from knowscribe.diagnostics import format_actionable_error, run_doctor
 from knowscribe.exporters import SUPPORTED_TARGETS, export_vault, init_obsidian_vault
 from knowscribe.exporters.graph import build_knowledge_graph, render_graph_html, render_obsidian_canvas
 from knowscribe.exporters.notion import markdown_to_notion_blocks
 from knowscribe.ingestors.alignment import check_material_video_alignment
 from knowscribe.ingestors.course_crawler import crawl_course_page
+from knowscribe.ingestors.local_asr import get_sensevoice_candidate_urls
 from knowscribe.ingestors.media_fetcher import extract_youtube_id, format_timestamp
 from knowscribe.pipeline import build_video_jump_url, generate_concept_graph_section, run_standalone_pipeline
 from knowscribe.quality.auditor import audit_note
 from knowscribe.synthesis.course_memory import load_course_memory, update_course_memory
 from knowscribe.synthesis.insight_miner import extract_spoken_anchors
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES, append_wiki_log
-from knowscribe.web import _safe_resolve, build_export_zip_bytes, build_vault_summary
+from knowscribe.web import JobManager, _safe_resolve, build_export_zip_bytes, build_vault_summary
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -213,7 +216,7 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
 
     def test_web_studio_helpers_and_path_safety(self) -> None:
         info = build_vault_summary(ROOT / "KnowledgeVault", ROOT / "profiles")
-        self.assertGreaterEqual(info["note_count"], 40)
+        self.assertGreaterEqual(info["note_count"], 3)
         self.assertGreaterEqual(len(info["profiles"]), 12)
         with self.assertRaises(PermissionError):
             _safe_resolve(ROOT / "KnowledgeVault", "../../etc/passwd")
@@ -223,7 +226,7 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
         self.assertTrue(zip_name.endswith("_notion_knowscribe.zip"))
         with zipfile.ZipFile(io.BytesIO(payload), "r") as zf:
             names = zf.namelist()
-            self.assertIn("00_Tan_Chengyi_Training_Overview.md", names)
+            self.assertIn("01_Back_Training_Mastery.md", names)
             self.assertTrue(any(n.endswith(".png") for n in names))
 
     def test_auditor_detects_violations_and_prunes_orphans(self) -> None:
@@ -402,6 +405,99 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
             bad_resp.choices = [MagicMock(message=MagicMock(content="not valid json"))]
             bad_client.chat.completions.create.return_value = bad_resp
             self.assertEqual(generate_concept_graph_section("# Note", client=bad_client, model="mock-model"), "")
+
+    def test_diagnostics_doctor_and_asr_mirrors(self) -> None:
+        urls = get_sensevoice_candidate_urls()
+        self.assertGreaterEqual(len(urls), 2)
+        self.assertIn("github.com/k2-fsa/sherpa-onnx", urls[0])
+        self.assertIn("--cookies-from-browser", format_actionable_error("Sign in to confirm you're not a bot"))
+        self.assertIn("LLM_API_KEY", format_actionable_error("Missing LLM_API_KEY"))
+        doc = run_doctor(ROOT)
+        self.assertIn("checks", doc)
+        self.assertTrue(any(c["name"] == "python" and c["ok"] for c in doc["checks"]))
+
+    def test_batch_playlist_and_course_orchestrators(self) -> None:
+        self.assertTrue(is_playlist_url("https://www.youtube.com/playlist?list=PL123"))
+        self.assertTrue(is_playlist_url("https://space.bilibili.com/2078781964/lists/123"))
+        self.assertFalse(is_playlist_url("https://www.bilibili.com/video/BV1ww4m1q7vU/"))
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            out_dir = root / "Series"
+            work_dir = root / "work"
+
+            def _fake_single(**kwargs: object) -> dict[str, object]:
+                out_md = kwargs["out_md"]
+                assert isinstance(out_md, Path)
+                out_md.parent.mkdir(parents=True, exist_ok=True)
+                out_md.write_text("---\ntitle: Demo Ep\ntags:\n  - torque\n---\n\n# Demo Ep\n\n## Core Mechanics\n\nBody text.\n", encoding="utf-8")
+                return {"note": str(out_md), "audit": {"passed": True}}
+
+            entries = [
+                {"id": "BV1", "title": "Episode One", "url": "https://www.bilibili.com/video/BV1111111111/"},
+                {"id": "BV2", "title": "Episode Two", "url": "https://www.bilibili.com/video/BV2222222222/"},
+            ]
+            with patch("knowscribe.batch.run_standalone_pipeline", side_effect=_fake_single):
+                rep = run_batch_pipeline(
+                    "https://space.bilibili.com/2078781964/lists/123",
+                    profile_path=ROOT / "profiles" / "fitness_biomechanics.yaml",
+                    out_dir=out_dir,
+                    work_dir=work_dir,
+                    video_entries=entries,
+                )
+            self.assertEqual(rep["notes_count"], 2)
+            self.assertTrue((out_dir / "00_Series_Overview.md").is_file())
+            self.assertTrue((out_dir / "00_Knowledge_Graph.md").is_file())
+            self.assertTrue((out_dir / "00_Knowledge_Graph.canvas").is_file())
+
+            # Course runner with local HTML snapshot and mocked PDF/synthesis
+            course_html = root / "course.html"
+            course_html.write_text(
+                '<html><head><title>Mini RL</title></head><body><a href="https://example.edu/lec-1.pdf">Lec 1</a></body></html>',
+                encoding="utf-8",
+            )
+            c_out = root / "CourseOut"
+
+            def _fake_pdf(url: str, dest: Path) -> Path:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"%PDF-1.4 mock")
+                return dest
+
+            def _fake_slides(pdf: Path, out_json: Path, render_dir: Path | None = None) -> list[dict[str, object]]:
+                out_json.parent.mkdir(parents=True, exist_ok=True)
+                out_json.write_text("[]", encoding="utf-8")
+                return []
+
+            def _fake_syn(**kwargs: object) -> Path:
+                p = kwargs["out_md"]
+                assert isinstance(p, Path)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("---\ntitle: Lec 1\ntags:\n  - mdp\n---\n\n# Lec 1\n\n## Basics\n\nContent.\n", encoding="utf-8")
+                return p
+
+            with (
+                patch("knowscribe.batch._download_pdf", side_effect=_fake_pdf),
+                patch("knowscribe.batch.extract_pdf_slides", side_effect=_fake_slides),
+                patch("knowscribe.batch.run_two_stage_synthesis", side_effect=_fake_syn),
+            ):
+                crep = run_course_pipeline(
+                    "https://example.edu/rl/",
+                    profile_path=ROOT / "profiles" / "academic_math.yaml",
+                    out_dir=c_out,
+                    work_dir=root / "cwork",
+                    html_path=course_html,
+                )
+            self.assertEqual(crep["notes_count"], 1)
+            self.assertTrue((c_out / "00_Series_Overview.md").is_file())
+            self.assertTrue((c_out / "00_Knowledge_Graph.canvas").is_file())
+
+    def test_web_studio_job_manager_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            jm = JobManager(Path(td) / "Vault", ROOT / "profiles", work_root=Path(td) / "jobs")
+            with self.assertRaises(ValueError):
+                jm.submit({"url": "not-a-url"})
+            with self.assertRaises(PermissionError):
+                jm.submit({"url": "https://youtu.be/abc12345678", "out": "../../etc/passwd"})
 
 
 if __name__ == "__main__":

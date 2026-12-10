@@ -18,7 +18,10 @@ import io
 import json
 import os
 import tempfile
+import threading
+import time
 import urllib.parse
+import uuid
 import zipfile
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -28,9 +31,12 @@ from typing import Any
 import yaml
 
 from knowscribe import __version__
+from knowscribe.batch import is_playlist_url, run_batch_pipeline, run_course_pipeline
+from knowscribe.diagnostics import format_actionable_error, run_doctor
 from knowscribe.exporters import SUPPORTED_TARGETS, build_knowledge_graph, export_vault
 from knowscribe.exporters.graph import render_graph_html
 from knowscribe.ingestors.course_crawler import crawl_course_page
+from knowscribe.pipeline import run_standalone_pipeline
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES
 
 HTML_PAGE = """<!doctype html>
@@ -71,6 +77,14 @@ HTML_PAGE = """<!doctype html>
     @media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
     .status-ok { color: var(--accent2); font-size: 13px; margin-top: 10px; }
     .status-err { color: #f87171; font-size: 13px; margin-top: 10px; }
+    .job-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 12px; }
+    .job-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .stage-pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; font-weight: 600; background: rgba(99,102,241,0.2); color: #a5b4fc; }
+    .stage-pill.done { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .stage-pill.failed { background: rgba(248,113,113,0.2); color: #fca5a5; }
+    .check-row { display: flex; gap: 14px; align-items: center; margin: 10px 0 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+    .check-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+    .check-row input[type=checkbox] { width: auto; }
   </style>
 </head>
 <body>
@@ -80,14 +94,73 @@ HTML_PAGE = """<!doctype html>
   </header>
   <main>
     <div class="tabs">
-      <button class="tab active" onclick="showTab('export', this)">1. Multi-App Export</button>
-      <button class="tab" onclick="showTab('vault', this)">2. Vault Explorer</button>
-      <button class="tab" onclick="showTab('profiles', this)">3. Domain Profiles (12)</button>
+      <button class="tab active" onclick="showTab('run', this)">1. Run Pipeline</button>
+      <button class="tab" onclick="showTab('export', this)">2. Multi-App Export</button>
+      <button class="tab" onclick="showTab('vault', this)">3. Vault Explorer</button>
       <button class="tab" onclick="showTab('graph', this)">4. Knowledge Graph</button>
-      <button class="tab" onclick="showTab('crawl', this)">5. Course URL Crawler</button>
+      <button class="tab" onclick="showTab('profiles', this)">5. Domain Profiles (12)</button>
+      <button class="tab" onclick="showTab('crawl', this)">6. Course Crawler</button>
     </div>
 
-    <section id="tab-export" class="card">
+    <section id="tab-run" class="card">
+      <h2 style="margin-top:0">Run KnowScribe Pipeline</h2>
+      <p style="color:var(--muted);font-size:14px">Paste a Bilibili/YouTube video, a playlist/collection URL, or an official university course webpage. KnowScribe transcribes, verifies visual frames, writes structured Markdown with clickable timestamps, and builds Knowledge Graphs automatically.</p>
+      <div class="grid" style="margin:14px 0">
+        <div style="grid-column: 1 / -1">
+          <label for="run-url">Video / Playlist / Course Website URL</label>
+          <input id="run-url" placeholder="https://www.bilibili.com/video/BV... or YouTube playlist or course homepage" />
+        </div>
+        <div>
+          <label for="run-kind">Pipeline Mode</label>
+          <select id="run-kind">
+            <option value="auto">Auto-detect (Single Video or Playlist)</option>
+            <option value="video">Single Video (Path B)</option>
+            <option value="playlist">Playlist / Collection Batch (Path B)</option>
+            <option value="course">Official PDF Course Website (Path A)</option>
+          </select>
+        </div>
+        <div>
+          <label for="run-profile">Domain Profile</label>
+          <select id="run-profile"></select>
+        </div>
+        <div>
+          <label for="run-mode">Synthesis Mode</label>
+          <select id="run-mode">
+            <option value="textbook">textbook (zero-skip study guide)</option>
+            <option value="wisdom">wisdom (thesis &amp; habits)</option>
+            <option value="wiki-ingest">wiki-ingest (concept wiki + log)</option>
+            <option value="feynman">feynman (mental models + quiz)</option>
+          </select>
+        </div>
+        <div>
+          <label for="run-out">Output Path Inside KnowledgeVault</label>
+          <input id="run-out" value="Inbox/new_note.md" placeholder="e.g. Inbox/my_note.md or Fitness/MySeries" />
+        </div>
+        <div>
+          <label for="run-cookies">Browser Cookies (optional, for login/429)</label>
+          <select id="run-cookies">
+            <option value="">None</option>
+            <option value="chrome">Chrome</option>
+            <option value="edge">Edge</option>
+            <option value="safari">Safari</option>
+            <option value="firefox">Firefox</option>
+          </select>
+        </div>
+        <div>
+          <label for="run-max">Max Episodes / Lectures (batch/course)</label>
+          <input id="run-max" type="number" min="1" max="50" value="6" />
+        </div>
+      </div>
+      <div class="check-row">
+        <label><input type="checkbox" id="run-vlm" checked /> VLM Frame Verification</label>
+        <label><input type="checkbox" id="run-graph" checked /> Append Concept Relationship Graph</label>
+      </div>
+      <button class="primary" onclick="startJob()">Start Job</button>
+      <div id="run-status"></div>
+      <div id="jobs-list"></div>
+    </section>
+
+    <section id="tab-export" class="card hidden">
       <h2 style="margin-top:0">One-Click Multi-App Export</h2>
       <p style="color:var(--muted);font-size:14px">Convert any KnowScribe Obsidian folder into a ready-to-import ZIP bundle for Notion, Logseq, SiYuan (思源笔记), Yuque / Feishu / GitHub, Anki Flashcards, XMind / Markmap Mind Maps, or ALL formats at once.</p>
       <div class="grid" style="margin:16px 0">
@@ -159,10 +232,17 @@ HTML_PAGE = """<!doctype html>
       btn.classList.add('active');
     }
 
+    let pollTimer = null;
+
     async function boot() {
-      const res = await fetch('/api/info');
-      const data = await res.json();
+      const [infoRes, docRes] = await Promise.all([fetch('/api/info'), fetch('/api/doctor')]);
+      const data = await infoRes.json();
+      const doc = await docRes.json();
+      const docBadge = doc.ready
+        ? `<span style="color:var(--accent2)">● Ready</span>`
+        : `<span style="color:var(--warn)">● Set .env LLM_API_KEY</span>`;
       document.getElementById('stats').innerHTML =
+        `${docBadge}` +
         `<span>Notes: <strong>${data.note_count}</strong></span>` +
         `<span>Visuals: <strong>${data.asset_count}</strong></span>` +
         `<span>Profiles: <strong>${data.profiles.length}</strong></span>`;
@@ -171,6 +251,8 @@ HTML_PAGE = """<!doctype html>
       sel.innerHTML = data.folders.map(f => `<option value="${f}">${f || '(Entire KnowledgeVault)'}</option>`).join('');
       const gsel = document.getElementById('graph-source');
       gsel.innerHTML = sel.innerHTML;
+      const psel = document.getElementById('run-profile');
+      psel.innerHTML = data.profiles.map(p => `<option value="${p.id}">${p.name} (${p.id})</option>`).join('');
 
       const list = document.getElementById('note-list');
       list.innerHTML = data.notes.map(n =>
@@ -188,6 +270,54 @@ HTML_PAGE = """<!doctype html>
         `<p style="font-size:13px;color:var(--muted);margin:8px 0 0">${p.description}</p>` +
         `</div>`
       ).join('');
+      refreshJobs();
+    }
+
+    async function startJob() {
+      const url = document.getElementById('run-url').value.trim();
+      const st = document.getElementById('run-status');
+      if (!url) { st.className = 'status-err'; st.textContent = 'Please paste a valid http(s) URL.'; return; }
+      st.className = 'status-ok';
+      st.textContent = 'Submitting job...';
+      const payload = {
+        url,
+        kind: document.getElementById('run-kind').value,
+        profile: document.getElementById('run-profile').value,
+        mode: document.getElementById('run-mode').value,
+        out: document.getElementById('run-out').value.trim() || 'Inbox/new_note.md',
+        cookies_from_browser: document.getElementById('run-cookies').value || null,
+        max_items: parseInt(document.getElementById('run-max').value || '6', 10),
+        use_vlm: document.getElementById('run-vlm').checked,
+        include_concept_graph: document.getElementById('run-graph').checked,
+      };
+      const res = await fetch('/api/jobs', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) { st.className = 'status-err'; st.textContent = data.error || 'Job start failed'; return; }
+      st.textContent = `Job ${data.id} started (${data.kind}). Streaming stage progress below...`;
+      refreshJobs();
+      if (!pollTimer) pollTimer = setInterval(refreshJobs, 1500);
+    }
+
+    async function refreshJobs() {
+      const res = await fetch('/api/jobs');
+      const data = await res.json();
+      const jobs = data.jobs || [];
+      const anyRunning = jobs.some(j => j.status === 'running' || j.status === 'queued');
+      if (!anyRunning && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      const box = document.getElementById('jobs-list');
+      box.innerHTML = jobs.map(j => {
+        const cls = j.status === 'done' ? 'done' : (j.status === 'failed' ? 'failed' : '');
+        const logs = (j.logs || []).slice(-10).join('\n');
+        const err = j.error ? `<div class="status-err">${j.error}</div>` : '';
+        return `<div class="job-card">` +
+          `<div class="job-head"><strong>${j.url}</strong><span class="stage-pill ${cls}">${j.stage} (${j.status})</span></div>` +
+          `<div style="font-size:12px;color:var(--muted);margin-bottom:6px">Output: <code>${j.out}</code> · Profile: <code>${j.profile}</code> · Mode: <code>${j.mode}</code></div>` +
+          `${err}<pre style="max-height:160px;margin:6px 0 0">${logs || 'Waiting to start...'}</pre></div>`;
+      }).join('');
     }
 
     async function loadNote(encodedPath) {
@@ -293,8 +423,139 @@ def build_export_zip_bytes(source: Path, target: str) -> tuple[str, bytes]:
         return zip_name, buf.getvalue()
 
 
+class JobManager:
+    """Thread-safe background job runner for Web Studio `Run Pipeline` tab."""
+
+    def __init__(self, vault_dir: Path, profiles_dir: Path, work_root: Path | None = None) -> None:
+        self.vault_dir = vault_dir.resolve()
+        self.profiles_dir = profiles_dir.resolve()
+        self.work_root = (work_root or (Path("data") / "web_jobs")).resolve()
+        self._lock = threading.Lock()
+        self._jobs: dict[str, dict[str, Any]] = {}
+
+    def list_jobs(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return [dict(v) for v in sorted(self._jobs.values(), key=lambda x: x["created_at"], reverse=True)[:20]]
+
+    def get_job(self, job_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            j = self._jobs.get(job_id)
+            return dict(j) if j else None
+
+    def submit(self, req: dict[str, Any]) -> dict[str, Any]:
+        url = str(req.get("url") or "").strip()
+        if not url.startswith(("http://", "https://")):
+            raise ValueError("Please provide a valid http(s) URL.")
+        profile_id = str(req.get("profile") or "academic_math").strip().replace(".yaml", "")
+        profile_path = _safe_resolve(self.profiles_dir, f"{profile_id}.yaml")
+        if not profile_path.is_file():
+            raise ValueError(f"Profile not found: {profile_id}.yaml")
+
+        mode = str(req.get("mode") or "textbook")
+        if mode not in SYNTHESIS_MODES:
+            raise ValueError(f"Invalid synthesis mode: {mode}")
+
+        raw_kind = str(req.get("kind") or "auto")
+        if raw_kind == "auto":
+            kind = "playlist" if is_playlist_url(url) else "video"
+        elif raw_kind in ("video", "playlist", "course"):
+            kind = raw_kind
+        else:
+            raise ValueError(f"Invalid pipeline kind: {raw_kind}")
+
+        rel_out = str(req.get("out") or ("Inbox/Series" if kind != "video" else "Inbox/new_note.md")).strip().lstrip("/")
+        target_out = _safe_resolve(self.vault_dir, rel_out)
+        if kind == "video" and target_out.suffix.lower() != ".md":
+            target_out = target_out / "note.md"
+        if kind != "video" and target_out.suffix.lower() == ".md":
+            target_out = target_out.parent
+
+        job_id = uuid.uuid4().hex[:10]
+        record: dict[str, Any] = {
+            "id": job_id,
+            "url": url,
+            "kind": kind,
+            "profile": profile_id,
+            "mode": mode,
+            "out": str(target_out.relative_to(self.vault_dir)).replace("\\", "/"),
+            "status": "queued",
+            "stage": "queued",
+            "logs": [f"[{time.strftime('%H:%M:%S')}] Queued {kind} job"],
+            "result": None,
+            "error": None,
+            "created_at": time.time(),
+        }
+        with self._lock:
+            self._jobs[job_id] = record
+
+        def _log(stage: str, msg: str) -> None:
+            with self._lock:
+                self._jobs[job_id]["stage"] = stage
+                self._jobs[job_id]["logs"].append(f"[{time.strftime('%H:%M:%S')}] [{stage}] {msg}")
+
+        def _worker() -> None:
+            with self._lock:
+                self._jobs[job_id]["status"] = "running"
+            work_dir = self.work_root / job_id
+            try:
+                cookies = req.get("cookies_from_browser") or None
+                max_items = max(1, min(50, int(req.get("max_items") or 6)))
+                if kind == "video":
+                    res = run_standalone_pipeline(
+                        source_url=url,
+                        profile_path=profile_path,
+                        out_md=target_out,
+                        work_dir=work_dir,
+                        mode=mode,
+                        use_vlm=bool(req.get("use_vlm", True)),
+                        include_concept_graph=bool(req.get("include_concept_graph", True)),
+                        cookies_from_browser=cookies,
+                        progress_cb=_log,
+                    )
+                elif kind == "playlist":
+                    res = run_batch_pipeline(
+                        url,
+                        profile_path=profile_path,
+                        out_dir=target_out,
+                        work_dir=work_dir,
+                        mode=mode,
+                        max_videos=max_items,
+                        use_vlm=bool(req.get("use_vlm", True)),
+                        include_concept_graph=bool(req.get("include_concept_graph", True)),
+                        cookies_from_browser=cookies,
+                        progress_cb=_log,
+                    )
+                else:
+                    res = run_course_pipeline(
+                        url,
+                        profile_path=profile_path,
+                        out_dir=target_out,
+                        work_dir=work_dir,
+                        mode=mode,
+                        max_lectures=max_items,
+                        cookies_from_browser=cookies,
+                        progress_cb=_log,
+                    )
+                with self._lock:
+                    self._jobs[job_id]["status"] = "done"
+                    self._jobs[job_id]["stage"] = "done"
+                    self._jobs[job_id]["result"] = res
+            except Exception as exc:
+                friendly = format_actionable_error(exc)
+                with self._lock:
+                    self._jobs[job_id]["status"] = "failed"
+                    self._jobs[job_id]["stage"] = "failed"
+                    self._jobs[job_id]["error"] = friendly
+                    self._jobs[job_id]["logs"].append(f"[{time.strftime('%H:%M:%S')}] [error] {friendly}")
+
+        t = threading.Thread(target=_worker, daemon=True)
+        t.start()
+        return dict(record)
+
+
 def create_server(vault_dir: Path, profiles_dir: Path, host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPServer:
     """Create a configured KnowScribe Web Studio HTTP server."""
+    jobs = JobManager(vault_dir, profiles_dir)
 
     class Handler(BaseHTTPRequestHandler):
         def _send_json(self, payload: dict[str, Any], status: int = HTTPStatus.OK) -> None:
@@ -327,6 +588,23 @@ def create_server(vault_dir: Path, profiles_dir: Path, host: str = "127.0.0.1", 
 
             if parsed.path == "/api/info":
                 self._send_json(build_vault_summary(vault_dir, profiles_dir))
+                return
+
+            if parsed.path == "/api/doctor":
+                self._send_json(run_doctor(vault_dir.resolve().parent))
+                return
+
+            if parsed.path == "/api/jobs":
+                self._send_json({"jobs": jobs.list_jobs()})
+                return
+
+            if parsed.path.startswith("/api/jobs/"):
+                jid = parsed.path.split("/", 3)[-1]
+                job = jobs.get_job(jid)
+                if not job:
+                    self._send_json({"error": "Job not found"}, HTTPStatus.NOT_FOUND)
+                else:
+                    self._send_json(job)
                 return
 
             if parsed.path == "/api/note":
@@ -392,6 +670,19 @@ def create_server(vault_dir: Path, profiles_dir: Path, host: str = "127.0.0.1", 
                     self._send_json({"error": str(exc)}, HTTPStatus.BAD_GATEWAY)
                 return
 
+            self._send_json({"error": "Not found"}, HTTPStatus.NOT_FOUND)
+
+        def do_POST(self) -> None:  # noqa: N802
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path == "/api/jobs":
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                    job = jobs.submit(body)
+                    self._send_json(job, HTTPStatus.ACCEPTED)
+                except Exception as exc:
+                    self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+                return
             self._send_json({"error": "Not found"}, HTTPStatus.NOT_FOUND)
 
     return ThreadingHTTPServer((host, port), Handler)

@@ -1,0 +1,65 @@
+{
+  "nodes": [
+    {
+      "id": "group_0",
+      "type": "group",
+      "x": 0,
+      "y": 0,
+      "width": 448,
+      "height": 299,
+      "color": "4",
+      "label": "AI Embodied Intelligence"
+    },
+    {
+      "id": "card_N01",
+      "type": "text",
+      "text": "### [[03_Behavioral_Cloning_Part2|Lecture 3: Modern Behavioral Clonin…]]\n- Non-Markovian Behavior, History & Causal Confusion\n- Multimodal Action Distributions\n- Action Chunking, $\\pi_0$ & Scaling Data (`lec-3.pdf` Slides 16–32)",
+      "x": 44,
+      "y": 80,
+      "width": 360,
+      "height": 175,
+      "color": "4"
+    },
+    {
+      "id": "group_1",
+      "type": "group",
+      "x": 638,
+      "y": 0,
+      "width": 448,
+      "height": 299,
+      "color": "5",
+      "label": "Module III"
+    },
+    {
+      "id": "card_N02",
+      "type": "text",
+      "text": "### [[10_Anatomy_Ep3_Shoulder_Training|Fitness Anatomy Masterclass Ep3: Sh…]]\n- 1. Functional Anatomy & Joint Actions of the Deltoid\n- 2. Anterior Deltoid Training Mechanics\n- 3. Middle Deltoid Training Mechanics",
+      "x": 682,
+      "y": 80,
+      "width": 360,
+      "height": 175,
+      "color": "5"
+    },
+    {
+      "id": "group_2",
+      "type": "group",
+      "x": 1276,
+      "y": 0,
+      "width": 448,
+      "height": 299,
+      "color": "6",
+      "label": "Body-Part Mastery"
+    },
+    {
+      "id": "card_N03",
+      "type": "text",
+      "text": "### [[01_Back_Training_Mastery|Chapter 01: Back Training Mastery]]\n- Foundational Principles: Joint Function, Neuro-Postural Control & Fascial Coupling\n- Pre-Training Release, Mobility & Neuromuscular Activation\n- Vertical Pulling Mechanics: Lat Pulldown Spectrum & Variations",
+      "x": 1320,
+      "y": 80,
+      "width": 360,
+      "height": 175,
+      "color": "6"
+    }
+  ],
+  "edges": []
+}

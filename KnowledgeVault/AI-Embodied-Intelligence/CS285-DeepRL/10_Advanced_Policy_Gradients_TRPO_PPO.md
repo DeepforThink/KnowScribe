@@ -217,7 +217,7 @@ $$\delta^\star = \underbrace{\sqrt{\frac{2\epsilon}{g^\top \mathbf{F}(\theta)^{-
 
 （注：这里有一个官方 `section-5.pdf` 重点强调的微妙认知——**PPO-Clip 并不是对所有比率的硬约束！** 因为裁剪只是“撤掉继续往外走的奖励”，并不会主动把比率拉回区间内；更新共享神经网络参数去优化其他样本时，照样可能把某些样本的 $r_t$ 挤出 $[1-\epsilon_{\mathrm{clip}}, 1+\epsilon_{\mathrm{clip}}]$，而且裁剪只看采到的动作、不直接约束整个策略分布的 KL 散度。因此工业界高质量 PPO 实现往往会额外监控整批样本的经验 KL 散度，一旦超阈值就触发 **KL Early Stopping** 提前结束当前 $K$ 个 epoch！）
 
-最后把这三种信任域策略梯度方法放进一张对照表，看清它们的本质区别——Sergey 在 Lecture 10 总结得一针见血：**TRPO 是在精确二阶曲率下迈“一大步”，而 PPO 是用廉价一阶梯度在信任域护栏内迈“许多小步”。**
+最后把这三种信任域策略梯度方法放进一张对照表，看清它们的本质区别：**TRPO 是在精确二阶曲率下迈“一大步”，而 PPO 是用廉价一阶梯度在信任域护栏内迈“许多小步”。**
 
 | Algorithm | Trust Region Mechanism | Optimization Type | Pros | Cons |
 | :--- | :--- | :--- | :--- | :--- |

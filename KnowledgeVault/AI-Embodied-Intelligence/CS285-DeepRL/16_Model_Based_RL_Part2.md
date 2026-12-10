@@ -75,7 +75,7 @@ Course Hub: [[00_CS285_Course_Overview]] · Prev: [[15_Model_Based_RL_Part1]] ·
 
 ## Gradient-Based Trajectory Optimization: LQR & iLQR / DDP
 
-在 Slide 11 中 Sergey 也提到了当动作维度高、动力学连续光滑时，无梯度采样会被维度灾难卡死，此时需要**基于梯度的连续轨迹优化（Continuous Trajectory Optimization）**——其中理论基石是 **LQR（Linear Quadratic Regulator）**，以及非线性推广 **iLQR / DDP**。
+当动作维度高、动力学连续光滑时，无梯度采样会被维度灾难卡死，此时需要**基于梯度的连续轨迹优化（Continuous Trajectory Optimization）**——其中理论基石是 **LQR（Linear Quadratic Regulator）**，以及非线性推广 **iLQR / DDP**。
 
 ### Exact Finite-Horizon LQR (Backward Riccati Recursion)
 

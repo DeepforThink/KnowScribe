@@ -3,6 +3,7 @@ title: "Chapter 05: Arms & Abs Mastery — Triceps, Biceps, Brachialis, Core Arc
 chapter: "05"
 coach: "Tan Chengyi (谭成义)"
 profile: "fitness_biomechanics"
+module: "Body-Part Mastery"
 total_duration: "113:28 (8 videos, 100% full audio & visual keyframe analysis)"
 sources:
   - "https://www.bilibili.com/video/BV1GzEg6wEVb/"

@@ -41,7 +41,7 @@ $$p_\theta(\tau) = p(\mathbf{s}_1) \prod_{t=1}^{H} \pi_\theta(\mathbf{a}_t \mid 
 
 ## The Objective of RL: Finite vs. Infinite Horizon
 
-强化学习要优化的不是眼前的单步奖励（Sergey 课上打了个比方：开车时如果只看当前不撞人，等你快撞上行人的那一秒已经彻底来不及刹车了），而是整段轨迹的期望总回报：
+强化学习要优化的不是眼前的单步奖励（开车时如果只看当前不撞人，等快撞上行人的那一秒已经彻底来不及刹车），而是整段轨迹的期望总回报：
 
 $$\theta^\star = \arg\max_\theta \; \mathbb{E}_{\tau \sim p_\theta(\tau)}\!\left[\sum_{t=1}^{H} r(\mathbf{s}_t, \mathbf{a}_t)\right]$$
 
@@ -57,7 +57,7 @@ $$\bar{\mu} = \mathcal{T}_\theta \bar{\mu} \quad\Longrightarrow\quad (\mathcal{T
 
 也就是说，$\bar{\mu}$ 正是转移算子 $\mathcal{T}_\theta$ 对应特征值为 $1$ 的特征向量，无限步长目标瞬间化简成了一个干净的内积 $\bar{\mu}^\top \vec{r}$。实战中我们通常不会真的去解这个特征向量方程，但这个线性代数视角在后面分析算法收敛性和分布偏移时极其好用。
 
-（另外，Sergey 顺带点破了一个常见误解：哪怕环境转移和策略全是确定性的，RL 目标里依然写着期望 $\mathbb{E}$，因为期望本身是关于策略参数 $\theta$ 的**光滑函数**——即使单个事件非黑即白、奖励函数不可微，加了随机性和期望之后，我们就能对它求导了。）
+（另外，一个常见误解是：环境转移和策略全是确定性时不需要写期望。实际上 RL 目标里依然写着期望 $\mathbb{E}$，因为期望本身是关于策略参数 $\theta$ 的**光滑函数**——即使单个事件非黑即白、奖励函数不可微，加了随机性和期望之后，目标函数就能对 $\theta$ 求导。）
 
 ## Anatomy of an RL Algorithm
 
@@ -65,7 +65,7 @@ $$\bar{\mu} = \mathcal{T}_\theta \bar{\mu} \quad\Longrightarrow\quad (\mathcal{T
 
 ![[assets/lec04/slide_18.png]]
 
-1. **Generate samples（橙色框）**：把策略放到环境里跑，收集交互轨迹（Sergey 课上特别补了一句：这里**未必总是用当前最优策略去采样**，后面讲探索 Exploration 时会故意多样化采样，去收集更有信息量的样本）；
+1. **Generate samples（橙色框）**：把策略放到环境里跑，收集交互轨迹（这里**未必总是用当前最优策略去采样**，在探索 Exploration 阶段会刻意多样化采样，去收集更有信息量的样本）；
 2. **Fit a model / estimate the return（绿色框）**：评估当前策略的表现——最简单就是直接把轨迹奖励加起来（如 REINFORCE），复杂一点就是拟合价值函数 $V/Q$，或者直接拟合环境物理动力学模型 $f_\phi(\mathbf{s}_t, \mathbf{a}_t) \to \mathbf{s}_{t+1}$；
 3. **Improve the policy（蓝色框）**：根据绿色框的评估结果更新策略。
 
@@ -108,7 +108,7 @@ $$Q^\pi(\mathbf{s}_t, \mathbf{a}_t) = r(\mathbf{s}_t, \mathbf{a}_t) + \mathbb{E}
 | **Actor-Critic** | 拟合**当前策略**的价值函数 $V^\pi$ 或 $Q^\pi$ | 用 Critic 提供的优势信号更新 Actor 策略梯度 | A2C, SAC, TD3 |
 | **Model-Based** | 拟合环境动力学模型 $p_\phi(\mathbf{s}_{t+1}\mid \mathbf{s}_t,\mathbf{a}_t)$ | 用模型直接规划（MPC），或通过模型反传梯度更新策略，或用模型造假数据喂给无模型算法 | MPC, Dyna, Dreamer |
 
-既然流派这么多，为什么不能只学“最好”的那一种？Sergey 课上专门花了一整节讲清了选型时的三个硬性权衡：
+既然流派这么多，为什么不能只用“最好”的那一种？实际选型由三个硬性权衡决定：
 
 ### 1. Sample Efficiency vs. Wall-Clock Time
 

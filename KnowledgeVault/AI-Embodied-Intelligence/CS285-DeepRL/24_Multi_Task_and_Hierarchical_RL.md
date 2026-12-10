@@ -130,4 +130,4 @@ $$Q(\mathbf{s}_t, \mathbf{o}_t) \leftarrow \sum_{t'=t}^{t+h-1} r(\mathbf{s}_{t'}
 - 所谓“快速学习一个新任务”，本质上就是**从观测-动作-奖励历史序列中在线做隐状态估计（推断后验 $p(z \mid \text{context})$）**；
 - 求解这个增广 POMDP $\tilde{\mathcal{M}}$ 就完全等价于 Meta-RL！带记忆的循环/Transformer 策略就是最直接的 **In-Context Learning** 解法；其他经典流派（如用变分编码器显式推断后验 $q(z\mid\text{context})$ 的 PEARL，或用内环梯度下降快速微调参数的 MAML）都只是在用不同归纳偏置求解同一个隐任务 POMDP。
 
-走到这里，CS 185/285 的全部核心算法版图已经全部拼齐。终章 [[25_Challenges_and_Open_Problems]] 我们将跳出具体公式，跟随 Sergey 一起审视 2026 年深度强化学习真正能做什么、离真实世界的通用智能还差什么，以及下一代 RL 研究真正值得押注的开放前沿。
+走到这里，CS 185/285 的核心算法版图已经全部拼齐。终章 [[25_Challenges_and_Open_Problems]] 跳出具体公式，全面审视深度强化学习在真实世界的能力边界、核心瓶颈以及下一代 RL 研究值得押注的开放前沿。

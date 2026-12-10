@@ -3,6 +3,7 @@ title: "Chapter 03: Shoulder Training Mastery — Warm-Up, Overhead Pressing, La
 chapter: "03"
 coach: "Tan Chengyi (谭成义)"
 profile: "fitness_biomechanics"
+module: "Body-Part Mastery"
 total_duration: "89:02 (6 videos, 100% full audio & visual keyframe analysis)"
 sources:
   - "https://www.bilibili.com/video/BV1csj36CEf9/"

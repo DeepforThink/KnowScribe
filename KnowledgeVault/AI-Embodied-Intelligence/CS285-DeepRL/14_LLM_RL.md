@@ -20,7 +20,7 @@ tags:
 
 Course Hub: [[00_CS285_Course_Overview]] · Prev: [[13_Control_as_Inference]] · Next: [[15_Model_Based_RL_Part1]]
 
-从 [[05_Policy_Gradients]] 到 [[13_Control_as_Inference]]，我们把策略梯度、PPO、KL 约束和奖励学习全部打磨完毕——而到了 Spring 2026，这些技术最震撼的舞台正是**大语言模型后训练（LLM Post-Training）与推理模型（Reasoning Models）**。本讲紧扣官方 `lec-14.pdf`、`section-7.pdf` 与 `hw4.pdf`，系统拆解 LLM 的 MDP 建模、PPO vs **GRPO**、与 Control as Inference 一脉相承的 **KL 正则化（及 HW4 中的无偏非负采样估计器）**、**Bradley-Terry 偏好奖励模型（RLHF）**、**直接偏好优化（DPO）闭式推导**，并在末尾收束课堂 Bonus 的**部分可观测序列决策（POMDP）**。
+从 [[05_Policy_Gradients]] 到 [[13_Control_as_Inference]]，策略梯度、PPO、KL 约束与奖励学习已完整建立——在 Spring 2026，这套方法最核心的应用舞台正是**大语言模型后训练（LLM Post-Training）与推理模型（Reasoning Models）**。本讲紧扣 `lec-14.pdf`、`section-7.pdf` 与 `hw4.pdf`，系统拆解 LLM 的 MDP 建模、PPO vs **GRPO**、与 Control as Inference 一脉相承的 **KL 正则化（及 HW4 中的无偏非负采样估计器）**、**Bradley-Terry 偏好奖励模型（RLHF）**、**直接偏好优化（DPO）闭式推导**，以及末尾补充的**部分可观测序列决策（POMDP）**。
 
 ## Anatomy of LLM Training: Pre-training, SFT & RL Post-training
 
@@ -28,8 +28,8 @@ Course Hub: [[00_CS285_Course_Overview]] · Prev: [[13_Control_as_Inference]] ·
 
 ![[assets/lec14/slide_15.png]]
 
-1. **Pre-training（预训练）**：在海量互联网语料上做下一个词预测（Next-Token Prediction）。Sergey 在课上点破了它的本质：**预训练模型既不是智能体也不是助手，它只是一个“文本补全引擎”**——但为了精准补全任意文本，它被迫吸收了惊人的世界知识。
-2. **Supervised Fine-Tuning / Instruction Tuning（SFT）**：在高质量的问答/代码示范集上继续做监督微调（本质上是 [[02_Behavioral_Cloning_Part1]] 的 Behavioral Cloning）。预训练赋予模型**知识**，后训练教会模型**如何调动和表达这些知识**。（注：课上引用了 Zhang et al. 的有趣发现——哪怕在 SFT 里故意把部分答案改错，只要格式对了，模型有时反而能把原本答不出的题答对，说明 SFT 的核心作用常常是激发和格式化已有能力。）但纯靠人类写高质量示范在编程、数学等高门槛任务上成本极高，而且 SFT 无法让模型超越示范者，也难以控制偏好边界。
+1. **Pre-training（预训练）**：在海量互联网语料上做下一个词预测（Next-Token Prediction）。本质上，**预训练模型既不是智能体也不是助手，它只是一个“文本补全引擎”**——但为了精准补全任意文本，它被迫吸收了惊人的世界知识。
+2. **Supervised Fine-Tuning / Instruction Tuning（SFT）**：在高质量的问答/代码示范集上继续做监督微调（本质上是 [[02_Behavioral_Cloning_Part1]] 的 Behavioral Cloning）。预训练赋予模型**知识**，后训练教会模型**如何调动和表达这些知识**。（注：Zhang et al. 发现，哪怕在 SFT 里故意把部分答案改错，只要格式正确，模型有时反而能把原本答不出的题答对，说明 SFT 的核心作用常常是激发和格式化已有能力。）但纯靠人类写高质量示范在编程、数学等高门槛任务上成本极高，而且 SFT 无法让模型超越示范者，也难以控制偏好边界。
 3. **RL Post-training（强化学习后训练）**：把目标从“模仿数据分布”切换为“直接最大化任务奖励”。按奖励来源主要分成两大阵营：
    - **RL from Human Preferences（RLHF / RLAIF）**：用人类成对偏好数据训练一个奖励模型 $r_\psi$（如 ChatGPT / InstructGPT），擅长对齐开放式对话的有用性与安全性；
    - **RL from Verifiable Rewards（RLVR）**：直接用可自动验证的结果作为奖励——例如“这段代码能否通过单元测试”、“数学题的 `\boxed{NUMBER}` 是否精确匹配标准答案”。模型在纯结果奖励驱动下自发涌现出长链条思考（`<think> ... </think>`）、自我验证与回溯能力（如 DeepSeek-R1）。
@@ -159,7 +159,7 @@ def grpo_step_loss(logp_theta, logp_old, logp_ref, advantages, mask, clip_eps=0.
 
 ### Bradley-Terry Reward Model & Full RLHF Pipeline
 
-让人类直接给一段回复打“7.3 分还是 7.8 分”非常不靠谱，但让人对比两条回复哪个更好（$\tau_w \succ \tau_l$，Sergey 戏称其为“验光师算法”——“1 号清楚还是 2 号清楚？”）既快又一致。假设人类偏好的概率服从 **Bradley-Terry 模型**（与国际象棋 Elo 评分完全同源）：两条轨迹被选中的概率随其累计奖励呈指数增长：
+让人类直接给一段回复打“7.3 分还是 7.8 分”非常不靠谱，但让人对比两条回复哪个更好（$\tau_w \succ \tau_l$，类似验光时的“1 号清楚还是 2 号清楚？”）既快又一致。假设人类偏好的概率服从 **Bradley-Terry 模型**（与国际象棋 Elo 评分完全同源）：两条轨迹被选中的概率随其累计奖励呈指数增长：
 
 $$p(\tau_i \succ \tau_j) = \frac{\exp\!\big(r_\psi(\tau_i)\big)}{\exp\!\big(r_\psi(\tau_i)\big) + \exp\!\big(r_\psi(\tau_j)\big)} = \frac{1}{1 + \exp\!\big(-(r_\psi(\tau_i) - r_\psi(\tau_j))\big)} = \sigma\!\big(r_\psi(\tau_i) - r_\psi(\tau_j)\big)$$
 

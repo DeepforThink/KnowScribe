@@ -2,6 +2,7 @@
 title: "Fitness Anatomy Ep 2: Pectoralis Major Biomechanics & Chest Training"
 creator: "Haoren Songsong (好人松松)"
 profile: "fitness_biomechanics"
+module: "Module III: Fitness Anatomy"
 source: "https://www.bilibili.com/video/BV1YgcdeqE7y/"
 duration: "01:04:47 (100% full audio & visual keyframe analysis)"
 date: "2025-01-18"

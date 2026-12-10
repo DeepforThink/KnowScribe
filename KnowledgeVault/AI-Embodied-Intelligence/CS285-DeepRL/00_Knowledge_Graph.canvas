@@ -5,289 +5,289 @@
       "type": "group",
       "x": 0,
       "y": 0,
-      "width": 420,
-      "height": 722,
+      "width": 448,
+      "height": 998,
       "color": "4",
       "label": "Foundations"
     },
     {
       "id": "card_N01",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/01_Introduction.md",
-      "x": 40,
-      "y": 70,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[01_Introduction|Lecture 1: Introduction to Deep Rei…]]\n- What Makes Reinforcement Learning Fundamentally Different?\n- Why Not Just Scale Up Imitation of Human Data?\n- The Bitter Lesson & The Single-Algorithm Hypothesis",
+      "x": 44,
+      "y": 80,
+      "width": 360,
+      "height": 175,
       "color": "4"
     },
     {
       "id": "card_N02",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/02_Behavioral_Cloning_Part1.md",
-      "x": 40,
-      "y": 234,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[02_Behavioral_Cloning_Part1|Lecture 2: Behavioral Cloning & Dis…]]\n- From Supervised Learning to Behavioral Cloning\n- Does Behavioral Cloning Actually Work?\n- Just How Bad Can Compounding Errors Be? ($O(\\epsilon H^2)$ Proof)",
+      "x": 44,
+      "y": 313,
+      "width": 360,
+      "height": 175,
       "color": "4"
     },
     {
       "id": "card_N03",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md",
-      "x": 40,
-      "y": 398,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[03_Behavioral_Cloning_Part2|Lecture 3: Modern Behavioral Clonin…]]\n- Non-Markovian Behavior, History & Causal Confusion\n- Multimodal Action Distributions\n- Action Chunking, $\\pi_0$ & Scaling Data (`lec-3.pdf` Slides 16–32)",
+      "x": 44,
+      "y": 546,
+      "width": 360,
+      "height": 175,
       "color": "4"
     },
     {
       "id": "card_N04",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md",
-      "x": 40,
-      "y": 562,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[04_RL_Basics|Lecture 4: Reinforcement Learning B…]]\n- Markov Decision Processes (MDPs)\n- The Objective of RL: Finite vs. Infinite Horizon\n- Anatomy of an RL Algorithm",
+      "x": 44,
+      "y": 779,
+      "width": 360,
+      "height": 175,
       "color": "4"
     },
     {
       "id": "group_1",
       "type": "group",
-      "x": 530,
+      "x": 638,
       "y": 0,
-      "width": 820,
-      "height": 558,
+      "width": 892,
+      "height": 765,
       "color": "5",
       "label": "Core Methods"
     },
     {
       "id": "card_N05",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/05_Policy_Gradients.md",
-      "x": 570,
-      "y": 70,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[05_Policy_Gradients|Lecture 5: Policy Gradients]]\n- Direct Policy Differentiation & REINFORCE\n- Understanding Policy Gradients: Weighted MLE, Gaussians & POMDPs\n- Why Vanilla Policy Gradient Breaks: High Variance",
+      "x": 682,
+      "y": 80,
+      "width": 360,
+      "height": 175,
       "color": "5"
     },
     {
       "id": "card_N06",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/06_Actor_Critic.md",
-      "x": 970,
-      "y": 70,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[06_Actor_Critic|Lecture 6: Actor-Critic (Policy Eva…]]\n- Improving Policy Gradients with Value Functions\n- Policy Evaluation: Monte Carlo vs. TD Bootstrapping\n- Batch vs. Online Actor-Critic & Architecture Design",
+      "x": 1126,
+      "y": 80,
+      "width": 360,
+      "height": 175,
       "color": "5"
     },
     {
       "id": "card_N07",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/07_Value_Based_RL.md",
-      "x": 570,
-      "y": 234,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[07_Value_Based_RL|Lecture 7: Value-Based RL (Dynamic…]]\n- Actor-Critic Without the Actor\n- Policy Iteration & Value Iteration\n- Fitted Value Iteration & Why V-Iteration Needs Dynamics",
+      "x": 682,
+      "y": 313,
+      "width": 360,
+      "height": 175,
       "color": "5"
     },
     {
       "id": "card_N08",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/08_Q_Learning_in_Practice.md",
-      "x": 970,
-      "y": 234,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[08_Q_Learning_in_Practice|Lecture 8: Q-Learning in Practice (…]]\n- Stabilizing Deep Q-Learning: Replay Buffer & Target Networks\n- Multi-Step Returns in Q-Learning\n- Overestimation Bias & Double Q-Learning",
+      "x": 1126,
+      "y": 313,
+      "width": 360,
+      "height": 175,
       "color": "5"
     },
     {
       "id": "card_N09",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/09_Off_Policy_Policy_Gradients.md",
-      "x": 570,
-      "y": 398,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[09_Off_Policy_Policy_Gradients|Lecture 9: Off-Policy Policy Gradie…]]\n- Importance Sampling & Exact Off-Policy Policy Gradient\n- First-Order State-Distribution Approximation & Surrogate Objective\n- Exact Proof of the Performance Difference Lemma",
+      "x": 682,
+      "y": 546,
+      "width": 360,
+      "height": 175,
       "color": "5"
     },
     {
       "id": "card_N10",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/10_Advanced_Policy_Gradients_TRPO_PPO.md",
-      "x": 970,
-      "y": 398,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[10_Advanced_Policy_Gradients_TRPO_PPO|Lecture 10: Advanced Policy Gradien…]]\n- Policy Improvement Lower Bound: From TV Divergence to KL Constraint\n- Enforcing the KL Constraint: Dual Gradient Descent & PPO-Penalty\n- Natural Policy Gradient & The Fisher Information Matrix",
+      "x": 1126,
+      "y": 546,
+      "width": 360,
+      "height": 175,
       "color": "5"
     },
     {
       "id": "group_2",
       "type": "group",
-      "x": 1460,
+      "x": 1720,
       "y": 0,
-      "width": 820,
-      "height": 722,
+      "width": 892,
+      "height": 998,
       "color": "6",
       "label": "Advanced Topics"
     },
     {
       "id": "card_N11",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/11_Variational_Inference.md",
-      "x": 1500,
-      "y": 70,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[11_Variational_Inference|Lecture 11: Variational Inference]]\n- Latent Variable Models & Why RL Needs Them\n- Intractability of Maximum Likelihood & Exact Posteriors\n- The Evidence Lower Bound (ELBO): Two Complete Derivations",
+      "x": 1764,
+      "y": 80,
+      "width": 360,
+      "height": 175,
       "color": "6"
     },
     {
       "id": "card_N12",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/12_Variational_Inference_in_RL.md",
-      "x": 1900,
-      "y": 70,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[12_Variational_Inference_in_RL|Lecture 12: Variational Inference i…]]\n- Generative Models in RL: VAEs, Diffusion & State-Space Models\n- Backward Messages & Soft Value Iteration\n- Policy Computation & Boltzmann Exploration",
+      "x": 2208,
+      "y": 80,
+      "width": 360,
+      "height": 175,
       "color": "6"
     },
     {
       "id": "card_N13",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/13_Control_as_Inference.md",
-      "x": 1500,
-      "y": 234,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[13_Control_as_Inference|Lecture 13: Control as Variational…]]\n- The Optimism Problem in Stochastic Dynamics\n- Fixing Optimism via Variational Inference: Deriving MaxEnt RL\n- Maximum Entropy RL Algorithms: Soft Q-Learning, Soft PG & SAC",
+      "x": 1764,
+      "y": 313,
+      "width": 360,
+      "height": 175,
       "color": "6"
     },
     {
       "id": "card_N14",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/14_LLM_RL.md",
-      "x": 1900,
-      "y": 234,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[14_LLM_RL|Lecture 14: RL with Sequences & LLM…]]\n- Anatomy of LLM Training: Pre-training, SFT & RL Post-training\n- Formulating Autoregressive LLMs as MDPs\n- Policy Gradients for LLMs: PPO vs. GRPO",
+      "x": 2208,
+      "y": 313,
+      "width": 360,
+      "height": 175,
       "color": "6"
     },
     {
       "id": "card_N15",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/15_Model_Based_RL_Part1.md",
-      "x": 1500,
-      "y": 398,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[15_Model_Based_RL_Part1|Lecture 15: Model-Based RL (Part 1:…]]\n- Can We Learn a \"Simulator\"? The Notional MBRL Algorithm\n- Distributional Shift & Model Exploitation\n- Two Remedies: Trust Regions & Uncertainty-Aware Optimization",
+      "x": 1764,
+      "y": 546,
+      "width": 360,
+      "height": 175,
       "color": "6"
     },
     {
       "id": "card_N16",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/16_Model_Based_RL_Part2.md",
-      "x": 1900,
-      "y": 398,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[16_Model_Based_RL_Part2|Lecture 16: Model-Based RL (Part 2:…]]\n- Planning with Models: Open-Loop, Closed-Loop & MPC\n- Stochastic Optimization: Random Shooting, CEM, MPPI & PETS\n- Gradient-Based Trajectory Optimization: LQR & iLQR / DDP",
+      "x": 2208,
+      "y": 546,
+      "width": 360,
+      "height": 175,
       "color": "6"
     },
     {
       "id": "card_N17",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/17_Offline_RL_Part1.md",
-      "x": 1500,
-      "y": 562,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[17_Offline_RL_Part1|Lecture 17: Offline Reinforcement L…]]\n- What Is Offline RL, and How Can It Beat the Dataset?\n- The Fundamental Challenge: Counterfactual Queries & Distributional Shift\n- Where Distributional Shift Hits Every Off-Policy RL Method",
+      "x": 1764,
+      "y": 779,
+      "width": 360,
+      "height": 175,
       "color": "6"
     },
     {
       "id": "card_N18",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/18_Offline_RL_Part2.md",
-      "x": 1900,
-      "y": 562,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[18_Offline_RL_Part2|Lecture 18: Offline Reinforcement L…]]\n- Explicit Policy Constraints: BRAC & AC+BC (SAC+BC in HW5)\n- Implicit Policy Constraints: AWR & AWAC (Complete Derivation)\n- Implicit Q-Learning (IQL): Zero OOD Action Queries",
+      "x": 2208,
+      "y": 779,
+      "width": 360,
+      "height": 175,
       "color": "6"
     },
     {
       "id": "group_3",
       "type": "group",
-      "x": 2390,
+      "x": 2802,
       "y": 0,
-      "width": 820,
-      "height": 722,
+      "width": 892,
+      "height": 998,
       "color": "2",
       "label": "Frontier & Synthesis"
     },
     {
       "id": "card_N19",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/19_Exploration.md",
-      "x": 2430,
-      "y": 70,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[19_Exploration|Lecture 19: Exploration]]\n- The Exploration–Exploitation Dilemma & Tractability Spectrum\n- Multi-Armed Bandits: Regret, Optimism & Bayesian Perspectives\n- Scaling Optimism to Deep RL: Exploration Bonuses & Pseudo-Counts",
+      "x": 2846,
+      "y": 80,
+      "width": 360,
+      "height": 175,
       "color": "2"
     },
     {
       "id": "card_N20",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/20_RL_Theory.md",
-      "x": 2830,
-      "y": 70,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[20_RL_Theory|Lecture 20: Reinforcement Learning…]]\n- Core Questions & Linear Algebra Identities\n- Warmup: Contraction Mapping & Convergence of Value Iteration\n- Sample Complexity Without Exploration (Model-Based Analysis)",
+      "x": 3290,
+      "y": 80,
+      "width": 360,
+      "height": 175,
       "color": "2"
     },
     {
       "id": "card_N21",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/21_Midterm_Review_Part1.md",
-      "x": 2430,
-      "y": 234,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[21_Midterm_Review_Part1|Lecture 21: Midterm Review (Part 1:…]]\n- Part 1: Imitation Learning & The $O(\\epsilon H^2)$ Unifying Bound\n- Part 2: Policy Gradients, Importance Sampling & PPO / TRPO\n- Part 3: Actor-Critic, GAE & Off-Policy Reparameterization",
+      "x": 2846,
+      "y": 313,
+      "width": 360,
+      "height": 175,
       "color": "2"
     },
     {
       "id": "card_N22",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/22_Midterm_Review_Part2.md",
-      "x": 2830,
-      "y": 234,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[22_Midterm_Review_Part2|Lecture 22: Midterm Review (Part 2:…]]\n- Part 4: Q-Learning & Why Non-Tabular Value Fitting Diverges\n- Part 5: Variational Inference, VAEs & Diffusion / State-Space Models\n- Part 6: Control as Inference, SAC, Inverse RL & RLHF",
+      "x": 3290,
+      "y": 313,
+      "width": 360,
+      "height": 175,
       "color": "2"
     },
     {
       "id": "card_N23",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/23_Advanced_Exploration_and_Skills.md",
-      "x": 2430,
-      "y": 398,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[23_Advanced_Exploration_and_Skills|Lecture 23: Advanced Exploration an…]]\n- Information Theory in RL: Coverage vs. Control Authority\n- Unsupervised Skill Discovery: DIAYN & Variational Mutual Information\n- Goal Reaching as MI Maximization & Skew-Fit",
+      "x": 2846,
+      "y": 546,
+      "width": 360,
+      "height": 175,
       "color": "2"
     },
     {
       "id": "card_N24",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/24_Multi_Task_and_Hierarchical_RL.md",
-      "x": 2830,
-      "y": 398,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[24_Multi_Task_and_Hierarchical_RL|Lecture 24: Multi-Task, Goal-Condit…]]\n- Multi-Task RL: Joint MDPs, Interference & Relabeling\n- Goal-Conditioned RL, HER & Value Geometry\n- Successor Representations, Successor Features & Contrastive RL",
+      "x": 3290,
+      "y": 546,
+      "width": 360,
+      "height": 175,
       "color": "2"
     },
     {
       "id": "card_N25",
-      "type": "file",
-      "file": "AI-Embodied-Intelligence/CS285-DeepRL/25_Challenges_and_Open_Problems.md",
-      "x": 2430,
-      "y": 562,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[25_Challenges_and_Open_Problems|Lecture 25: Challenges and Open Pro…]]\n- Perspective 1: RL as an Engineering Tool (“Anything You Can Simulate, You Can Control”)\n- Perspective 2: RL and the Real World (Moravec’s Paradox & “Hard” Universes)\n- Perspective 3: RL as “Universal” Learning & Scaling Laws",
+      "x": 2846,
+      "y": 779,
+      "width": 360,
+      "height": 175,
       "color": "2"
     }
   ],
@@ -296,54 +296,48 @@
       "id": "edge_0",
       "fromNode": "card_N01",
       "toNode": "card_N02",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "bottom",
+      "toSide": "top",
       "color": "4"
     },
     {
       "id": "edge_1",
       "fromNode": "card_N02",
       "toNode": "card_N01",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "top",
+      "toSide": "bottom",
       "color": "4"
     },
     {
       "id": "edge_2",
       "fromNode": "card_N02",
       "toNode": "card_N03",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "bottom",
+      "toSide": "top",
       "color": "4"
     },
     {
       "id": "edge_3",
       "fromNode": "card_N03",
       "toNode": "card_N02",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "top",
+      "toSide": "bottom",
       "color": "4"
     },
     {
       "id": "edge_4",
       "fromNode": "card_N03",
       "toNode": "card_N04",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "bottom",
+      "toSide": "top",
       "color": "4"
     },
     {
       "id": "edge_5",
       "fromNode": "card_N04",
       "toNode": "card_N03",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "top",
+      "toSide": "bottom",
       "color": "4"
     },
     {
@@ -352,16 +346,14 @@
       "toNode": "card_N05",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_7",
       "fromNode": "card_N05",
       "toNode": "card_N04",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
@@ -370,25 +362,22 @@
       "toNode": "card_N06",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_9",
       "fromNode": "card_N06",
       "toNode": "card_N05",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_10",
       "fromNode": "card_N06",
       "toNode": "card_N07",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
@@ -397,7 +386,6 @@
       "toNode": "card_N06",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
@@ -406,25 +394,22 @@
       "toNode": "card_N08",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_13",
       "fromNode": "card_N08",
       "toNode": "card_N07",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_14",
       "fromNode": "card_N08",
       "toNode": "card_N09",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
@@ -433,7 +418,6 @@
       "toNode": "card_N08",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
@@ -442,16 +426,14 @@
       "toNode": "card_N10",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_17",
       "fromNode": "card_N10",
       "toNode": "card_N09",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
@@ -460,16 +442,14 @@
       "toNode": "card_N11",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_19",
       "fromNode": "card_N11",
       "toNode": "card_N10",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
@@ -478,61 +458,54 @@
       "toNode": "card_N12",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_21",
       "fromNode": "card_N11",
       "toNode": "card_N05",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_22",
       "fromNode": "card_N11",
       "toNode": "card_N13",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "bottom",
+      "toSide": "top",
       "color": "4"
     },
     {
       "id": "edge_23",
       "fromNode": "card_N12",
       "toNode": "card_N11",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_24",
       "fromNode": "card_N12",
       "toNode": "card_N13",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_25",
       "fromNode": "card_N12",
       "toNode": "card_N03",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_26",
       "fromNode": "card_N12",
       "toNode": "card_N14",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "bottom",
+      "toSide": "top",
       "color": "4"
     },
     {
@@ -541,7 +514,6 @@
       "toNode": "card_N12",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
@@ -550,70 +522,62 @@
       "toNode": "card_N14",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_29",
       "fromNode": "card_N13",
       "toNode": "card_N11",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "top",
+      "toSide": "bottom",
       "color": "4"
     },
     {
       "id": "edge_30",
       "fromNode": "card_N14",
       "toNode": "card_N13",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_31",
       "fromNode": "card_N14",
       "toNode": "card_N15",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_32",
       "fromNode": "card_N14",
       "toNode": "card_N05",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_33",
       "fromNode": "card_N14",
       "toNode": "card_N02",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_34",
       "fromNode": "card_N14",
       "toNode": "card_N10",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_35",
       "fromNode": "card_N14",
       "toNode": "card_N12",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "top",
+      "toSide": "bottom",
       "color": "4"
     },
     {
@@ -622,7 +586,6 @@
       "toNode": "card_N14",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
@@ -631,16 +594,14 @@
       "toNode": "card_N16",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_38",
       "fromNode": "card_N15",
       "toNode": "card_N17",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "bottom",
+      "toSide": "top",
       "color": "4"
     },
     {
@@ -649,34 +610,30 @@
       "toNode": "card_N19",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_40",
       "fromNode": "card_N16",
       "toNode": "card_N15",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_41",
       "fromNode": "card_N16",
       "toNode": "card_N17",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_42",
       "fromNode": "card_N16",
       "toNode": "card_N02",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
@@ -685,7 +642,6 @@
       "toNode": "card_N16",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
@@ -694,25 +650,22 @@
       "toNode": "card_N18",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_45",
       "fromNode": "card_N17",
       "toNode": "card_N15",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "top",
+      "toSide": "bottom",
       "color": "4"
     },
     {
       "id": "edge_46",
       "fromNode": "card_N18",
       "toNode": "card_N17",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
@@ -721,16 +674,14 @@
       "toNode": "card_N19",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_48",
       "fromNode": "card_N19",
       "toNode": "card_N18",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
@@ -739,34 +690,30 @@
       "toNode": "card_N20",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_50",
       "fromNode": "card_N20",
       "toNode": "card_N19",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_51",
       "fromNode": "card_N20",
       "toNode": "card_N21",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_52",
       "fromNode": "card_N20",
       "toNode": "card_N22",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "bottom",
+      "toSide": "top",
       "color": "4"
     },
     {
@@ -775,7 +722,6 @@
       "toNode": "card_N20",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
@@ -784,43 +730,38 @@
       "toNode": "card_N22",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_55",
       "fromNode": "card_N22",
       "toNode": "card_N21",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_56",
       "fromNode": "card_N22",
       "toNode": "card_N23",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_57",
       "fromNode": "card_N22",
       "toNode": "card_N19",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_58",
       "fromNode": "card_N22",
       "toNode": "card_N20",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "top",
+      "toSide": "bottom",
       "color": "4"
     },
     {
@@ -829,7 +770,6 @@
       "toNode": "card_N22",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
@@ -838,25 +778,22 @@
       "toNode": "card_N24",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
       "id": "edge_61",
       "fromNode": "card_N24",
       "toNode": "card_N23",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
       "id": "edge_62",
       "fromNode": "card_N24",
       "toNode": "card_N25",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ref",
+      "fromSide": "left",
+      "toSide": "right",
       "color": "4"
     },
     {
@@ -865,7 +802,6 @@
       "toNode": "card_N24",
       "fromSide": "right",
       "toSide": "left",
-      "label": "ref",
       "color": "4"
     },
     {
@@ -893,148 +829,148 @@
       "id": "edge_67",
       "fromNode": "card_N04",
       "toNode": "card_N05",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_68",
       "fromNode": "card_N05",
       "toNode": "card_N06",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_69",
       "fromNode": "card_N06",
       "toNode": "card_N07",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "left",
+      "toSide": "right"
     },
     {
       "id": "edge_70",
       "fromNode": "card_N07",
       "toNode": "card_N08",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_71",
       "fromNode": "card_N08",
       "toNode": "card_N09",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "left",
+      "toSide": "right"
     },
     {
       "id": "edge_72",
       "fromNode": "card_N09",
       "toNode": "card_N10",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_73",
       "fromNode": "card_N10",
       "toNode": "card_N11",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_74",
       "fromNode": "card_N11",
       "toNode": "card_N12",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_75",
       "fromNode": "card_N12",
       "toNode": "card_N13",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "left",
+      "toSide": "right"
     },
     {
       "id": "edge_76",
       "fromNode": "card_N13",
       "toNode": "card_N14",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_77",
       "fromNode": "card_N14",
       "toNode": "card_N15",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "left",
+      "toSide": "right"
     },
     {
       "id": "edge_78",
       "fromNode": "card_N15",
       "toNode": "card_N16",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_79",
       "fromNode": "card_N16",
       "toNode": "card_N17",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "left",
+      "toSide": "right"
     },
     {
       "id": "edge_80",
       "fromNode": "card_N17",
       "toNode": "card_N18",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_81",
       "fromNode": "card_N18",
       "toNode": "card_N19",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_82",
       "fromNode": "card_N19",
       "toNode": "card_N20",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_83",
       "fromNode": "card_N20",
       "toNode": "card_N21",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "left",
+      "toSide": "right"
     },
     {
       "id": "edge_84",
       "fromNode": "card_N21",
       "toNode": "card_N22",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_85",
       "fromNode": "card_N22",
       "toNode": "card_N23",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "left",
+      "toSide": "right"
     },
     {
       "id": "edge_86",
       "fromNode": "card_N23",
       "toNode": "card_N24",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_87",
       "fromNode": "card_N24",
       "toNode": "card_N25",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "left",
+      "toSide": "right"
     },
     {
       "id": "edge_88",
@@ -1042,304 +978,151 @@
       "toNode": "card_N25",
       "fromSide": "right",
       "toSide": "left",
-      "label": "embodied-ai, learning",
+      "label": "embodied-ai",
       "color": "5"
     },
     {
       "id": "edge_89",
-      "fromNode": "card_N01",
-      "toNode": "card_N12",
+      "fromNode": "card_N02",
+      "toNode": "card_N21",
       "fromSide": "right",
       "toSide": "left",
-      "label": "data, imitation",
+      "label": "imitation-learning",
       "color": "5"
     },
     {
       "id": "edge_90",
-      "fromNode": "card_N02",
-      "toNode": "card_N21",
+      "fromNode": "card_N03",
+      "toNode": "card_N25",
       "fromSide": "right",
       "toSide": "left",
-      "label": "compounding, distributional",
+      "label": "embodied-ai",
       "color": "5"
     },
     {
       "id": "edge_91",
-      "fromNode": "card_N02",
-      "toNode": "card_N18",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "divergence, from",
-      "color": "5"
-    },
-    {
-      "id": "edge_92",
-      "fromNode": "card_N03",
-      "toNode": "card_N18",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "action, flow",
-      "color": "5"
-    },
-    {
-      "id": "edge_93",
-      "fromNode": "card_N04",
-      "toNode": "card_N18",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "algorithm, implicit",
-      "color": "5"
-    },
-    {
-      "id": "edge_94",
-      "fromNode": "card_N04",
-      "toNode": "card_N20",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "convergence, horizon",
-      "color": "5"
-    },
-    {
-      "id": "edge_95",
       "fromNode": "card_N05",
       "toNode": "card_N21",
       "fromSide": "right",
       "toSide": "left",
-      "label": "advantage, baseline",
+      "label": "policy-gradients",
       "color": "5"
     },
     {
-      "id": "edge_96",
+      "id": "edge_92",
       "fromNode": "card_N06",
       "toNode": "card_N21",
       "fromSide": "right",
       "toSide": "left",
-      "label": "actor, actor-critic",
+      "label": "actor-critic, gae",
       "color": "5"
     },
     {
-      "id": "edge_97",
-      "fromNode": "card_N06",
-      "toNode": "card_N08",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "bias, buffer",
-      "color": "5"
-    },
-    {
-      "id": "edge_98",
+      "id": "edge_93",
       "fromNode": "card_N07",
-      "toNode": "card_N20",
+      "toNode": "card_N22",
       "fromSide": "right",
       "toSide": "left",
-      "label": "contraction, convergence",
+      "label": "q-learning",
       "color": "5"
     },
     {
-      "id": "edge_99",
-      "fromNode": "card_N07",
-      "toNode": "card_N13",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "actor, critic",
-      "color": "5"
-    },
-    {
-      "id": "edge_100",
+      "id": "edge_94",
       "fromNode": "card_N08",
       "toNode": "card_N13",
       "fromSide": "right",
       "toSide": "left",
-      "label": "function, gradient",
+      "label": "sac",
       "color": "5"
     },
     {
-      "id": "edge_101",
-      "fromNode": "card_N08",
-      "toNode": "card_N16",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "gradient, learning",
-      "color": "5"
-    },
-    {
-      "id": "edge_102",
+      "id": "edge_95",
       "fromNode": "card_N09",
       "toNode": "card_N21",
       "fromSide": "right",
       "toSide": "left",
-      "label": "importance, policy",
+      "label": "policy-gradients, ppo",
+      "color": "5"
+    },
+    {
+      "id": "edge_96",
+      "fromNode": "card_N10",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ppo",
+      "color": "5"
+    },
+    {
+      "id": "edge_97",
+      "fromNode": "card_N11",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "variational-inference",
+      "color": "5"
+    },
+    {
+      "id": "edge_98",
+      "fromNode": "card_N12",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "control-as-inference, variational-inference",
+      "color": "5"
+    },
+    {
+      "id": "edge_99",
+      "fromNode": "card_N13",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "control-as-inference",
+      "color": "5"
+    },
+    {
+      "id": "edge_100",
+      "fromNode": "card_N15",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "model-based-rl",
+      "color": "5"
+    },
+    {
+      "id": "edge_101",
+      "fromNode": "card_N16",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "model-based-rl",
+      "color": "5"
+    },
+    {
+      "id": "edge_102",
+      "fromNode": "card_N17",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "offline-rl",
       "color": "5"
     },
     {
       "id": "edge_103",
-      "fromNode": "card_N10",
-      "toNode": "card_N18",
+      "fromNode": "card_N18",
+      "toNode": "card_N22",
       "fromSide": "right",
       "toSide": "left",
-      "label": "bound, closed",
+      "label": "offline-rl",
       "color": "5"
     },
     {
       "id": "edge_104",
-      "fromNode": "card_N10",
-      "toNode": "card_N21",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "bound, from",
-      "color": "5"
-    },
-    {
-      "id": "edge_105",
-      "fromNode": "card_N11",
-      "toNode": "card_N14",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "classic, derivation",
-      "color": "5"
-    },
-    {
-      "id": "edge_106",
-      "fromNode": "card_N12",
-      "toNode": "card_N22",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "control, control-as-inference",
-      "color": "5"
-    },
-    {
-      "id": "edge_107",
-      "fromNode": "card_N12",
-      "toNode": "card_N18",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "action, diffusion",
-      "color": "5"
-    },
-    {
-      "id": "edge_108",
-      "fromNode": "card_N13",
-      "toNode": "card_N16",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "backward, exact",
-      "color": "5"
-    },
-    {
-      "id": "edge_109",
-      "fromNode": "card_N13",
-      "toNode": "card_N21",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "actor, critic",
-      "color": "5"
-    },
-    {
-      "id": "edge_110",
-      "fromNode": "card_N14",
-      "toNode": "card_N18",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "baseline, closed",
-      "color": "5"
-    },
-    {
-      "id": "edge_111",
-      "fromNode": "card_N14",
-      "toNode": "card_N16",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "closed, exact",
-      "color": "5"
-    },
-    {
-      "id": "edge_112",
-      "fromNode": "card_N15",
-      "toNode": "card_N18",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "algorithm, mathcal",
-      "color": "5"
-    },
-    {
-      "id": "edge_113",
-      "fromNode": "card_N16",
-      "toNode": "card_N18",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "based, closed",
-      "color": "5"
-    },
-    {
-      "id": "edge_114",
-      "fromNode": "card_N16",
-      "toNode": "card_N22",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "based, learning",
-      "color": "5"
-    },
-    {
-      "id": "edge_115",
-      "fromNode": "card_N17",
-      "toNode": "card_N21",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "actor, critic",
-      "color": "5"
-    },
-    {
-      "id": "edge_116",
-      "fromNode": "card_N18",
-      "toNode": "card_N22",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "based, diffusion",
-      "color": "5"
-    },
-    {
-      "id": "edge_117",
-      "fromNode": "card_N18",
-      "toNode": "card_N21",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "actor, baseline",
-      "color": "5"
-    },
-    {
-      "id": "edge_118",
       "fromNode": "card_N19",
-      "toNode": "card_N21",
+      "toNode": "card_N23",
       "fromSide": "right",
-      "toSide": "left",
-      "label": "error, reinforcement-learning",
-      "color": "5"
-    },
-    {
-      "id": "edge_119",
-      "fromNode": "card_N21",
-      "toNode": "card_N24",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "equiv, from",
-      "color": "5"
-    },
-    {
-      "id": "edge_120",
-      "fromNode": "card_N22",
-      "toNode": "card_N25",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "based, control",
-      "color": "5"
-    },
-    {
-      "id": "edge_121",
-      "fromNode": "card_N23",
-      "toNode": "card_N25",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "control, reinforcement-learning",
+      "toSide": "right",
+      "label": "exploration",
       "color": "5"
     }
   ]

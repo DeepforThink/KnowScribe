@@ -170,7 +170,7 @@ $$\mathcal{L}_{\mathrm{CQL}}(Q) = \alpha\!\left(\underbrace{\mathbb{E}_{\mathbf{
 
 ### Proof of the Expected Value Lower-Bound Property (and $\chi^2$-Divergence Equivalence!)
 
-很多同学看到“加了一个把数据 $Q$ 值往上顶的负项”会疑惑：*“往上顶不会破坏保守下界吗？”* 我们用 4 行表格型推导彻底证明为什么它依然保下界（取 $\mu = \pi$，并令单步数据分布经验密度为 $\hat{\pi}_\beta(\mathbf{a}\mid\mathbf{s})$）：
+一个常见疑问是：*“加了一个把数据 $Q$ 值往上顶的负项，不会破坏保守下界吗？”* 下面用 4 行表格型推导证明为什么它依然保下界（取 $\mu = \pi$，并令单步数据分布经验密度为 $\hat{\pi}_\beta(\mathbf{a}\mid\mathbf{s})$）：
 
 1. 对给定 $(\mathbf{s}, \mathbf{a}) \in \mathcal{D}$，展开期望并令 $\frac{\partial \mathcal{L}_{\mathrm{CQL}}}{\partial Q(\mathbf{s}, \mathbf{a})} = 0$：
    $$\alpha\big(\pi(\mathbf{a}\mid\mathbf{s}) - \hat{\pi}_\beta(\mathbf{a}\mid\mathbf{s})\big) + \hat{\pi}_\beta(\mathbf{a}\mid\mathbf{s})\!\left(\hat{Q}^{k+1}(\mathbf{s}, \mathbf{a}) - \hat{\mathcal{B}}^\pi \hat{Q}^k(\mathbf{s}, \mathbf{a})\right) = 0$$
@@ -209,7 +209,7 @@ $$\max_\mu \Big(\mathbb{E}_{\mathbf{a}\sim\mu}[Q(\mathbf{s},\mathbf{a})] + \math
 
 ### An Embarrassingly Effective Baseline: RLPD
 
-Philip Ball, Laura Smith, Ilya Kostrikov & Sergey Levine (2023) 提出了一个 Sergey 自嘲“令人深感不爽却极难被打败”的基准 **RLPD**：
+Ball, Smith, Kostrikov & Levine (2023) 提出了一个极其简洁但极难被超越的强基准 **RLPD**：
 1. 维护两个独立的缓冲池：离线池 $\mathcal{D}_{\text{offline}}$ 和在线池 $\mathcal{D}_{\text{online}}$；
 2. **彻底不做任何离线预训练**，从零随机初始化 Actor 和 Critic；
 3. 直接跑标准高效在线 Off-Policy RL（高 UTD + LayerNorm + 集成 Critic），只不过**每一个训练 minibatch 都严格 50% 采自离线池、50% 采自在线池**！

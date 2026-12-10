@@ -18,7 +18,7 @@ tags:
 
 Course Hub: [[00_CS285_Course_Overview]] · Prev: [[04_RL_Basics]] · Next: [[06_Actor_Critic]]
 
-Sergey 在 Spring 2026 开场时说了句很有时代感的话：以前很多 RL 课程不会从 Policy Gradients 讲起，觉得它既小众方差又大；但放到今天，**Policy Gradients 反而成了最核心的算法家族——你最近用过的几乎所有推理大语言模型（LLM RL / RLHF / GRPO），底层全是用 Policy Gradients 训出来的。**
+早年很多 RL 课程并不会从 Policy Gradients 讲起，因为它在传统基准上样本效率低、方差大；但在今天，**Policy Gradients 反而成了最核心的算法家族——几乎所有主流推理大语言模型（LLM RL / RLHF / GRPO），底层全是用 Policy Gradients 训出来的。**
 
 ## Direct Policy Differentiation & REINFORCE
 
@@ -28,7 +28,7 @@ $$\theta^\star = \arg\max_\theta \underbrace{\mathbb{E}_{\tau \sim p_\theta(\tau
 
 简记整条轨迹总回报为 $r(\tau) = \sum_{t=1}^{H} r(\mathbf{s}_t, \mathbf{a}_t)$。评估当前策略很简单，跑 $N$ 条轨迹取平均即可：$J(\theta) \approx \frac{1}{N}\sum_{i=1}^N r(\tau^{(i)})$。
 
-但要对 $J(\theta)$ 做梯度上升 $\theta \leftarrow \theta + \alpha \nabla_\theta J(\theta)$，立刻会撞上一堵墙：你不能先采样再求导，因为一旦轨迹采出来，$r(\tau^{(i)})$ 只是环境吐出的固定数字，对 $\theta$ 求导恒为 $0$——真正依赖 $\theta$ 的是采样分布 $p_\theta(\tau)$。另一方面，你把动作丢进物理仿真器或真实世界，PyTorch 根本不知道环境内部怎么算的，也没法直接反传梯度。（Sergey 顺带提了一句：确实有人硬把整个物理仿真器写成可微 PyTorch 代码，但现实世界显然不可微，而且就算仿真器可微，长程展开反传也极易梯度爆炸。）
+但要对 $J(\theta)$ 做梯度上升 $\theta \leftarrow \theta + \alpha \nabla_\theta J(\theta)$，立刻会撞上一堵墙：你不能先采样再求导，因为一旦轨迹采出来，$r(\tau^{(i)})$ 只是环境吐出的固定数字，对 $\theta$ 求导恒为 $0$——真正依赖 $\theta$ 的是采样分布 $p_\theta(\tau)$。另一方面，把动作丢进物理仿真器或真实世界，PyTorch 根本不知道环境内部怎么算的，也没法直接反传梯度。（即使强行把物理仿真器写成可微 PyTorch 代码，现实世界依然不可微，而且长程展开反传极易梯度爆炸。）
 
 破局的关键（官方 `section-3.pdf` 总结得极透彻）是把**“期望的梯度” $\nabla_\theta \mathbb{E}_{\tau \sim p_\theta}[r(\tau)]$** 改写成**“某个量的期望” $\mathbb{E}_{\tau \sim p_\theta}[\,?\,\,]$**，这样就能合法地用采样来估计梯度了。利用恒等式 $p_\theta(\tau)\nabla_\theta \log p_\theta(\tau) = \nabla_\theta p_\theta(\tau)$（Log-Derivative Trick）：
 
@@ -38,7 +38,7 @@ $$\nabla_\theta J(\theta) = \int \nabla_\theta p_\theta(\tau)\, r(\tau)\, d\tau 
 
 $$\nabla_\theta \log p_\theta(\tau) = \underbrace{\nabla_\theta \log p(\mathbf{s}_1)}_{=\,0} + \sum_{t=1}^{H} \nabla_\theta \log \pi_\theta(\mathbf{a}_t \mid \mathbf{s}_t) + \underbrace{\sum_{t=1}^{H} \nabla_\theta \log p(\mathbf{s}_{t+1} \mid \mathbf{s}_t, \mathbf{a}_t)}_{=\,0} = \sum_{t=1}^{H} \nabla_\theta \log \pi_\theta(\mathbf{a}_t \mid \mathbf{s}_t)$$
 
-最后唯一留下的恰好就是我们自己知道的策略 $\pi_\theta$！用 $N$ 条采样轨迹做蒙特卡洛估计，即得 **REINFORCE**（Williams, 1992；Sergey 吐槽它其实是个极其拗口的缩写，不用背全称）：
+最后唯一留下的恰好就是我们自己知道的策略 $\pi_\theta$！用 $N$ 条采样轨迹做蒙特卡洛估计，即得 **REINFORCE**（Williams, 1992）：
 
 $$\nabla_\theta J(\theta) \approx \frac{1}{N} \sum_{i=1}^{N} \left(\sum_{t=1}^{H} \nabla_\theta \log \pi_\theta(\mathbf{a}_t^{(i)} \mid \mathbf{s}_t^{(i)})\right)\left(\sum_{t=1}^{H} r(\mathbf{s}_t^{(i)}, \mathbf{a}_t^{(i)})\right)$$
 
@@ -60,7 +60,7 @@ MLE 假设数据里全是专家示范，所以一视同仁地拉高所有动作�
 
 $$\log \pi_\theta(\mathbf{a}_t \mid \mathbf{s}_t) = -\frac{1}{2}\|f_\theta(\mathbf{s}_t) - \mathbf{a}_t\|_\Sigma^2 + \text{const} \quad\Longrightarrow\quad \nabla_\theta \log \pi_\theta(\mathbf{a}_t \mid \mathbf{s}_t) = -\left(\frac{\partial f_\theta(\mathbf{s}_t)}{\partial \theta}\right)^\top \Sigma^{-1}\!\left(f_\theta(\mathbf{s}_t) - \mathbf{a}_t\right)$$
 
-（注：`lec-5.pdf` Slide 11 的导数前多保留了一个常数系数 $\frac{1}{2}$，课上也有同学当场问起常数因子的问题；严格对二次型求导时 $2$ 与 $\frac{1}{2}$ 抵消，工程中直接靠自动微分对 $-\frac{1}{2}\|f_\theta(\mathbf{s}_t)-\mathbf{a}_t\|_\Sigma^2$ 反传即可。）
+（注：`lec-5.pdf` Slide 11 的导数前多保留了一个常数系数 $\frac{1}{2}$；严格对二次型求导时 $2$ 与 $\frac{1}{2}$ 抵消，工程中直接靠自动微分对 $-\frac{1}{2}\|f_\theta(\mathbf{s}_t)-\mathbf{a}_t\|_\Sigma^2$ 反传即可。）
 
 此外，回看上面的推导过程：**我们从头到尾没有用过一次马尔可夫性质！** 把状态 $\mathbf{s}_t$ 换成部分观测 $\mathbf{o}_t$，对隐状态边缘化后公式形式完全不变：
 
@@ -72,7 +72,7 @@ $$\nabla_\theta J(\theta) \approx \frac{1}{N} \sum_{i=1}^{N} \left(\sum_{t=1}^{H
 
 ## Why Vanilla Policy Gradient Breaks: High Variance
 
-课上有同学立刻敏锐地追问了一个直击要害的问题：*“上面说正回报拉高、负回报压低，那如果我把奖励函数整体加上 $+1000000$ 呢？”*
+一个直击要害的问题是：*“上面说正回报拉高、负回报压低，那如果把奖励函数整体加上 $+1000000$ 呢？”*
 
 加常数显然不改变最优策略（$\arg\max f(x) = \arg\max (f(x)+10^6)$），但在有限样本的 REINFORCE 里却会引发灾难：原本差轨迹是 $-10$、好轨迹是 $+1$ 和 $+2$，整体平移后全部变成巨大的正数——策略会同时拼命拉高所有轨迹（包括最差那条！）的概率，只是好轨迹多拉了百万分之一，更新方向几乎全被噪声淹没。
 

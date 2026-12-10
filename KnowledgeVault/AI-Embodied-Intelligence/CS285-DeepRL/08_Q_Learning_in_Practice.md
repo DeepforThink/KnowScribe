@@ -20,7 +20,7 @@ tags:
 
 Course Hub: [[00_CS285_Course_Overview]] · Prev: [[07_Value_Based_RL]] · Next: [[09_Off_Policy_Policy_Gradients]]
 
-上一讲我们从理论上得到了极其优雅的 Online Q-Learning，但最后 Sergey 泼了一盆冷水：如果直接拿深度神经网络照着 Online Q-Learning 的三行公式写代码，几乎肯定会训崩。这一讲把深度 Q-Learning 从“纸面公式”变成“能打通 Atari 游戏和连续控制任务”的实战系统，逐一拆解 **Replay Buffer、Target Networks、Multi-Step Returns、Double Q-Learning**，以及连续动作空间下的 **NAF、DDPG、TD3 与 SAC**（也是 HW3 的核心实现内容）。
+上一讲从理论上得到了简洁的 Online Q-Learning，但如果直接拿深度神经网络照着 Online Q-Learning 的三行公式写代码，几乎肯定会训崩。这一讲把深度 Q-Learning 从“纸面公式”变成“能打通 Atari 游戏和连续控制任务”的实战系统，逐一拆解 **Replay Buffer、Target Networks、Multi-Step Returns、Double Q-Learning**，以及连续动作空间下的 **NAF、DDPG、TD3 与 SAC**（也是 HW3 的核心实现内容）。
 
 ## Stabilizing Deep Q-Learning: Replay Buffer & Target Networks
 
@@ -170,7 +170,7 @@ $$J(\pi) = \sum_{t} \mathbb{E}_{(\mathbf{s}_t, \mathbf{a}_t) \sim \rho_\pi}\!\Bi
 4. **Automatic Temperature Tuning（自动温度调节）**：把温度 $\alpha > 0$ 看作拉格朗日乘子（优化 $\log \alpha$ 保证正性），约束策略平均熵不低于目标熵 $\mathcal{H}_{\mathrm{tgt}}$（连续动作空间常取 $-\dim(\mathcal{A})$），通过双梯度下降最小化：
    $$\mathcal{L}(\alpha) = \mathbb{E}_{\mathbf{s} \sim \mathcal{D},\, \mathbf{a} \sim \pi_\phi(\cdot \mid \mathbf{s})}\!\Big[-\alpha\big(\log \pi_\phi(\mathbf{a} \mid \mathbf{s}) + \mathcal{H}_{\mathrm{tgt}}\big)\Big]$$
 
-（注：HW3 提供了一个极妙的 debug 检验标准——在 `InvertedPendulum-v4` 上只开熵奖励、关掉 Q 优化时，1 维 tanh 压缩动作空间上的均匀分布最大熵恰好是 $\log 2 \approx 0.693$，如果日志里的熵远偏离这个值，一定是 `log_prob` 雅可比修正或熵实现写错了。）
+（注：HW3 提供了一个实用的 debug 检验标准——在 `InvertedPendulum-v4` 上只开熵奖励、关掉 Q 优化时，1 维 tanh 压缩动作空间上的均匀分布最大熵恰好是 $\log 2 \approx 0.693$，如果日志里的熵远偏离这个值，一定是 `log_prob` 雅可比修正或熵实现写错了。）
 
 ## Back to Theory: Why These Tricks Matter
 

@@ -374,13 +374,17 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
             self.assertIn("sequence", edge_kinds)
             self.assertIn("shared_concept", edge_kinds)
 
-            canvas = render_obsidian_canvas(graph, path_prefix="Demo/MiniCourse")
-            file_nodes = [n for n in canvas["nodes"] if n["type"] == "file"]
+            canvas = render_obsidian_canvas(graph)
+            text_nodes = [n for n in canvas["nodes"] if n["type"] == "text"]
             group_nodes = [n for n in canvas["nodes"] if n["type"] == "group"]
-            self.assertEqual(len(file_nodes), 3)
+            self.assertEqual(len(text_nodes), 3)
             self.assertGreaterEqual(len(group_nodes), 2)
-            self.assertEqual(file_nodes[0]["file"], "Demo/MiniCourse/01_Foundations.md")
+            self.assertIn("[[01_Foundations|", text_nodes[0]["text"])
             self.assertGreaterEqual(len(canvas["edges"]), 2)
+
+            file_canvas = render_obsidian_canvas(graph, path_prefix="Demo/MiniCourse", card_mode="file")
+            file_nodes = [n for n in file_canvas["nodes"] if n["type"] == "file"]
+            self.assertEqual(file_nodes[0]["file"], "Demo/MiniCourse/01_Foundations.md")
 
             html_doc = render_graph_html(graph)
             self.assertTrue(html_doc.lower().startswith("<!doctype html>"))

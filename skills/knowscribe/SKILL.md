@@ -52,7 +52,7 @@ KnowScribe fuses the strongest patterns from modern open-source PKM & summarizat
 ## Step 3: Enforce Non-Negotiable Quality Standards
 
 1. **English headings (`#`–`####`), natural target-language prose** (e.g., crisp Chinese with inline English technical terms).
-2. **Zero AI speaker-attribution slop**: NEVER repeatedly write `"XX说 / XX强调 / XX给出 / UP主认为 / 本视频介绍了"` in body prose. Keep creator/source attribution strictly in YAML frontmatter and top source tables.
+2. **Zero AI speaker-attribution or classroom meta-talk**: NEVER write `"XX说 / XX强调 / XX特意说明 / 课上举了个例子 / 课上有同学问 / 老师指出 / UP主认为 / 本视频介绍了"` in body prose. State insights, edge cases, counterexamples, and Q&A directly as first-class textbook knowledge (keep instructor/creator attribution strictly in YAML frontmatter and top source tables, and keep standard academic paper citations like `(Smith et al., 2023)`).
 3. **Clickable video deep links under EVERY real-video keyframe**:
    - Bilibili: `[▶ MM:SS](https://www.bilibili.com/video/BV.../?t=<seconds>) <concise explanation>`
    - YouTube: `[▶ MM:SS](https://youtu.be/<id>?t=<seconds>) <concise explanation>`

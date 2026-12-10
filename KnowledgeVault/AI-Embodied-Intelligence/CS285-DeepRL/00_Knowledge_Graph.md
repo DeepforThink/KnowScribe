@@ -8,7 +8,7 @@ tags:
 
 # CS285 DeepRL Knowledge Relationship Graph
 
-Auto-generated cross-note knowledge graph (**25 notes**, **122 relationships**). Solid arrows (`-->`) denote curriculum order, bold arrows (`==>`) denote explicit cross-references, and dashed links (`-.-`) connect notes sharing core domain concepts. In Obsidian, open [[00_Knowledge_Graph.canvas]] for the draggable visual whiteboard.
+Auto-generated cross-note knowledge graph (**25 notes**, **105 relationships**). Solid arrows (`-->`) denote curriculum order, bold arrows (`==>`) denote explicit cross-references, and dashed links (`-.-`) connect notes sharing core domain concepts. In Obsidian, open [[00_Knowledge_Graph.canvas]] for the draggable visual whiteboard.
 
 ## Concept & Curriculum Graph
 
@@ -135,40 +135,23 @@ flowchart LR
     N22 --> N23
     N23 --> N24
     N24 --> N25
-    N01 -. "embodied-ai, learning" .- N25
-    N01 -. "data, imitation" .- N12
-    N02 -. "compounding, distributi…" .- N21
-    N02 -. "divergence, from" .- N18
-    N03 -. "action, flow" .- N18
-    N04 -. "algorithm, implicit" .- N18
-    N04 -. "convergence, horizon" .- N20
-    N05 -. "advantage, baseline" .- N21
-    N06 -. "actor, actor-critic" .- N21
-    N06 -. "bias, buffer" .- N08
-    N07 -. "contraction, convergence" .- N20
-    N07 -. "actor, critic" .- N13
-    N08 -. "function, gradient" .- N13
-    N08 -. "gradient, learning" .- N16
-    N09 -. "importance, policy" .- N21
-    N10 -. "bound, closed" .- N18
-    N10 -. "bound, from" .- N21
-    N11 -. "classic, derivation" .- N14
-    N12 -. "control, control-as-inf…" .- N22
-    N12 -. "action, diffusion" .- N18
-    N13 -. "backward, exact" .- N16
-    N13 -. "actor, critic" .- N21
-    N14 -. "baseline, closed" .- N18
-    N14 -. "closed, exact" .- N16
-    N15 -. "algorithm, mathcal" .- N18
-    N16 -. "based, closed" .- N18
-    N16 -. "based, learning" .- N22
-    N17 -. "actor, critic" .- N21
-    N18 -. "based, diffusion" .- N22
-    N18 -. "actor, baseline" .- N21
-    N19 -. "error, reinforcement-le…" .- N21
-    N21 -. "equiv, from" .- N24
-    N22 -. "based, control" .- N25
-    N23 -. "control, reinforcement-…" .- N25
+    N01 -. "embodied-ai" .- N25
+    N02 -. "imitation-learning" .- N21
+    N03 -. "embodied-ai" .- N25
+    N05 -. "policy-gradients" .- N21
+    N06 -. "actor-critic, gae" .- N21
+    N07 -. "q-learning" .- N22
+    N08 -. "sac" .- N13
+    N09 -. "policy-gradients, ppo" .- N21
+    N10 -. "ppo" .- N21
+    N11 -. "variational-inference" .- N22
+    N12 -. "control-as-inference, v…" .- N22
+    N13 -. "control-as-inference" .- N22
+    N15 -. "model-based-rl" .- N22
+    N16 -. "model-based-rl" .- N22
+    N17 -. "offline-rl" .- N22
+    N18 -. "offline-rl" .- N22
+    N19 -. "exploration" .- N23
 ```
 
 ## Node Directory

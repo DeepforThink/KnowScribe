@@ -3,6 +3,7 @@ title: "Chapter 02: Chest Training Mastery — Thoracic Expansion, Pressing Mech
 chapter: "02"
 coach: "Tan Chengyi (谭成义)"
 profile: "fitness_biomechanics"
+module: "Body-Part Mastery"
 total_duration: "150:18 (7 videos, 100% full audio & visual keyframe analysis)"
 sources:
   - "https://www.bilibili.com/video/BV1ZxEk6cEv1/"

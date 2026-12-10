@@ -5,89 +5,89 @@
       "type": "group",
       "x": 0,
       "y": 0,
-      "width": 420,
-      "height": 722,
+      "width": 448,
+      "height": 1231,
       "color": "4",
-      "label": "Foundations"
+      "label": "Body-Part Mastery"
     },
     {
       "id": "card_N01",
-      "type": "file",
-      "file": "Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md",
-      "x": 40,
-      "y": 70,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[01_Back_Training_Mastery|Chapter 01: Back Training Mastery]]\n- Foundational Principles: Joint Function, Neuro-Postural Control & Fascial Coupling\n- Pre-Training Release, Mobility & Neuromuscular Activation\n- Vertical Pulling Mechanics: Lat Pulldown Spectrum & Variations",
+      "x": 44,
+      "y": 80,
+      "width": 360,
+      "height": 175,
       "color": "4"
     },
     {
       "id": "card_N02",
-      "type": "file",
-      "file": "Fitness/Tan-Chengyi-Biomechanics/02_Chest_Training_Mastery.md",
-      "x": 40,
-      "y": 234,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[02_Chest_Training_Mastery|Chapter 02: Chest Training Mastery]]\n- Core Biomechanical Principles\n- Chest Warm-Up, Thoracic Expansion & Joint-Pain Troubleshooting\n- Pressing Biomechanics & Regional Mastery",
+      "x": 44,
+      "y": 313,
+      "width": 360,
+      "height": 175,
       "color": "4"
     },
     {
       "id": "card_N03",
-      "type": "file",
-      "file": "Fitness/Tan-Chengyi-Biomechanics/03_Shoulder_Training_Mastery.md",
-      "x": 40,
-      "y": 398,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[03_Shoulder_Training_Mastery|Chapter 03: Shoulder Training Maste…]]\n- Core Biomechanical Principles\n- Shoulder Warm-Up, Scapular & Rotator Cuff Preparation\n- Anterior Delt & Overhead Pressing Mechanics",
+      "x": 44,
+      "y": 546,
+      "width": 360,
+      "height": 175,
       "color": "4"
     },
     {
       "id": "card_N04",
-      "type": "file",
-      "file": "Fitness/Tan-Chengyi-Biomechanics/04_Legs_and_Glutes_Mastery.md",
-      "x": 40,
-      "y": 562,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[04_Legs_and_Glutes_Mastery|Legs & Glutes Mastery: Hip Mobility…]]\n- Core Lower-Body Training Philosophy\n- Lower-Body Mobility, Modified Frog Stretch & Functional Activation\n- Squat Selection Stratified by Mobility & Capability",
+      "x": 44,
+      "y": 779,
+      "width": 360,
+      "height": 175,
+      "color": "4"
+    },
+    {
+      "id": "card_N05",
+      "type": "text",
+      "text": "### [[05_Arms_and_Abs_Mastery|Chapter 05: Arms & Abs Mastery]]\n- Core Biomechanical Principles\n- Triceps Biomechanics & Elbow Joint Protection\n- Biceps & Brachialis Biomechanics",
+      "x": 44,
+      "y": 1012,
+      "width": 360,
+      "height": 175,
       "color": "4"
     },
     {
       "id": "group_1",
       "type": "group",
-      "x": 530,
+      "x": 638,
       "y": 0,
-      "width": 420,
-      "height": 558,
+      "width": 448,
+      "height": 532,
       "color": "5",
-      "label": "Core Methods"
-    },
-    {
-      "id": "card_N05",
-      "type": "file",
-      "file": "Fitness/Tan-Chengyi-Biomechanics/05_Arms_and_Abs_Mastery.md",
-      "x": 570,
-      "y": 70,
-      "width": 340,
-      "height": 120,
-      "color": "5"
+      "label": "Rehab & Programming"
     },
     {
       "id": "card_N06",
-      "type": "file",
-      "file": "Fitness/Tan-Chengyi-Biomechanics/06_Joint_Rehab_Posture_and_Recovery.md",
-      "x": 570,
-      "y": 234,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[06_Joint_Rehab_Posture_and_Recovery|Chapter 06: Joint Rehab, Posture &…]]\n- Core Rehab & Active Mobility Philosophy\n- Full-Body Active Isometric Stretching Protocol\n- Shoulder Pain, Clicking & Bench Impingement Fixes",
+      "x": 682,
+      "y": 80,
+      "width": 360,
+      "height": 175,
       "color": "5"
     },
     {
       "id": "card_N07",
-      "type": "file",
-      "file": "Fitness/Tan-Chengyi-Biomechanics/07_Training_Splits_and_Programming_Logic.md",
-      "x": 570,
-      "y": 398,
-      "width": 340,
-      "height": 120,
+      "type": "text",
+      "text": "### [[07_Training_Splits_and_Programming_Logic|Chapter 07: Training Splits & Progr…]]\n- Core Programming Architecture & Split Arithmetic\n- Core Programming Variables: Rest, Dynamic RM, RPE & Frequency\n- Minimalist Long-Term Push Session Blueprint (Beginner-to-Intermediate)",
+      "x": 682,
+      "y": 313,
+      "width": 360,
+      "height": 175,
       "color": "5"
     }
   ],
@@ -124,8 +124,8 @@
       "id": "edge_4",
       "fromNode": "card_N05",
       "toNode": "card_N06",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "edge_5",
@@ -136,56 +136,11 @@
     },
     {
       "id": "edge_6",
-      "fromNode": "card_N01",
-      "toNode": "card_N05",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "activation, arms",
-      "color": "5"
-    },
-    {
-      "id": "edge_7",
-      "fromNode": "card_N01",
-      "toNode": "card_N03",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "activation, biomechanical",
-      "color": "5"
-    },
-    {
-      "id": "edge_8",
-      "fromNode": "card_N02",
-      "toNode": "card_N05",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "barbell, biomechanical",
-      "color": "5"
-    },
-    {
-      "id": "edge_9",
       "fromNode": "card_N03",
-      "toNode": "card_N05",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "activation, architecture",
-      "color": "5"
-    },
-    {
-      "id": "edge_10",
-      "fromNode": "card_N04",
       "toNode": "card_N06",
       "fromSide": "right",
       "toSide": "left",
-      "label": "body, chain",
-      "color": "5"
-    },
-    {
-      "id": "edge_11",
-      "fromNode": "card_N05",
-      "toNode": "card_N07",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "activation, architecture",
+      "label": "shoulder",
       "color": "5"
     }
   ]

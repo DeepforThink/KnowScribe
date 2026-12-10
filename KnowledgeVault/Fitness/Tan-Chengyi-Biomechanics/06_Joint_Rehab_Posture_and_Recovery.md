@@ -3,6 +3,7 @@ title: "Chapter 06: Joint Rehab, Posture & Recovery — Active Mobility, Upper-L
 chapter: "06"
 coach: "Tan Chengyi (谭成义)"
 profile: "fitness_biomechanics"
+module: "Rehab & Programming"
 total_duration: "113:58 (9 videos, 100% full audio & visual keyframe analysis)"
 sources:
   - "https://www.bilibili.com/video/BV1EkV96nEyg/"

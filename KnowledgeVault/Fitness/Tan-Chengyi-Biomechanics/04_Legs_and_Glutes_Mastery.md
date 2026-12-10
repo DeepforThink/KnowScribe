@@ -3,6 +3,7 @@ title: "Legs & Glutes Mastery: Hip Mobility, Squat Stratification, Quad Separati
 chapter: 4
 coach: "Tan Chengyi (谭成义)"
 profile: "fitness_biomechanics"
+module: "Body-Part Mastery"
 sources:
   - "https://www.bilibili.com/video/BV1RjTT6FEKo/"
   - "https://www.bilibili.com/video/BV1tRhs6hE8j/"

@@ -45,7 +45,7 @@ $$\max_{\theta, \phi}\; \frac{1}{N}\sum_{i=1}^N \Big[\log p_\theta\big(y_i \mid 
 
 ### 3. Relationship to Diffusion Models & Flow Matching
 
-如果你觉得 [[03_Behavioral_Cloning_Part2]] 的扩散模型（Diffusion）和流匹配（Flow Matching）与 VAE 是两套毫不相干的技术，Sergey 在 Slide 17 用一张图把它们彻底打通了：**扩散模型本质上就是一个多层级的隐变量模型（Hierarchical VAE）！**
+看似与 VAE 毫无关系的 [[03_Behavioral_Cloning_Part2]] 扩散模型（Diffusion）和流匹配（Flow Matching），在概率图视角下可以完全打通：**扩散模型本质上就是一个多层级的隐变量模型（Hierarchical VAE）。**
 
 ![[assets/lec12/slide_17.png]]
 
@@ -70,7 +70,7 @@ $$\log p_\theta(\mathbf{a}_0 \mid \mathbf{s}) \;\ge\; \mathbb{E}_{\mathbf{a}_{\D
 
 下半场迎来一个极其深刻的视角翻转。传统最优控制把决策写成一个确定性优化问题：$\mathbf{a}_{1:T} = \arg\max \sum_{t=1}^T r(\mathbf{s}_t, \mathbf{a}_t)$。但在现实世界里，人类和动物的行为并不是绝对确定、毫厘不差的——人们会犯错，而且**“小错常犯，大错极少”**：高回报轨迹出现概率最高，次优轨迹依然有非零概率，灾难性轨迹概率指数级衰减。
 
-为什么要给这种“带噪声的最优行为”建一个概率图模型？Sergey 总结了三大动机：
+为什么要给这种“带噪声的最优行为”建一个概率图模型？核心动机有三点：
 1. **建模次优行为**：这是逆强化学习（IRL）从不完美人类示范中反推奖励函数的理论基石；
 2. **用概率推断算法解控制与规划问题**：HMM、Kalman Filter、Belief Propagation、变分推断等全套图模型工具瞬间都可以直接拿来做控制；
 3. **从第一性原理导出随机策略**：自然解释了为什么带熵的随机策略有利于探索（Exploration）和迁移学习（Transfer Learning）。

@@ -3,6 +3,7 @@ title: "Chapter 07: Training Splits & Programming Logic — Volume Arithmetic, D
 chapter: "07"
 coach: "Tan Chengyi (谭成义)"
 profile: "fitness_biomechanics"
+module: "Rehab & Programming"
 total_duration: "114:11 (7 videos, 100% full audio & visual keyframe analysis)"
 sources:
   - "https://www.bilibili.com/video/BV1EfxK67E3g/"

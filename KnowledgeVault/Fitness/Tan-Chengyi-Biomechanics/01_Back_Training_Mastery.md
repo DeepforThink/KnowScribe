@@ -2,6 +2,7 @@
 title: "Chapter 01: Back Training Mastery — Biomechanics, Functional Activation & Hypertrophy Programming"
 coach: "Tan Chengyi (谭成义)"
 profile: "fitness_biomechanics"
+module: "Body-Part Mastery"
 chapter: 1
 sources:
   - "https://www.bilibili.com/video/BV14QKF6FEkP/"

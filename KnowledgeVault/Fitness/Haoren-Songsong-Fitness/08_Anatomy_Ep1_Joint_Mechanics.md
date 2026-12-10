@@ -2,6 +2,7 @@
 title: "Fitness Anatomy Ep 1: Systemic Joint Mechanics & Muscle-Action Mapping"
 creator: "Haoren Songsong (好人松松)"
 profile: "fitness_biomechanics"
+module: "Module III: Fitness Anatomy"
 source: "https://www.bilibili.com/video/BV1mM6JY6Ei9/"
 duration: "51:38 (100% full audio & visual keyframe analysis)"
 date: "2025-01-01"

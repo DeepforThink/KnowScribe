@@ -18,7 +18,7 @@ tags:
 
 Course Hub: [[00_CS285_Course_Overview]] · Prev: [[10_Advanced_Policy_Gradients_TRPO_PPO]] · Next: [[12_Variational_Inference_in_RL]]
 
-前十讲我们把强化学习里的策略梯度、价值函数与信赖域方法走了一遍，但从这一讲开始，视角会突然拉高一层：**强化学习、生成式策略建模、世界模型乃至人类行为建模，底层都可以统一写成“隐变量概率模型 + 变分推断（Variational Inference）”**。本讲先把这套数学工具的核心推导立扎实——从隐变量模型为什么难训，到证据下界（ELBO）的两种等价推导，再到摊销变分推断（Amortized VI）、变分自编码器（VAE）与重参数化技巧（Reparameterization Trick）。（注：Spring 2026 课堂进度将摊销变分推断与重参数化技巧放到了 [[12_Variational_Inference_in_RL]] 的开篇衔接，这里为了数学体系自洽一并完成推导，下一讲直接切入它们在生成式策略、扩散模型与控制推断中的具体应用。）
+前十讲把强化学习里的策略梯度、价值函数与信赖域方法走了一遍，而从这一讲开始，视角会整体拉高一层：**强化学习、生成式策略建模、世界模型乃至人类行为建模，底层都可以统一写成“隐变量概率模型 + 变分推断（Variational Inference）”**。本讲先把这套数学工具的核心推导立扎实——从隐变量模型为什么难训，到证据下界（ELBO）的两种等价推导，再到摊销变分推断（Amortized VI）、变分自编码器（VAE）与重参数化技巧（Reparameterization Trick）。（注：Spring 2026 教学进度将摊销变分推断与重参数化技巧放在 [[12_Variational_Inference_in_RL]] 开篇衔接，这里为了数学体系自洽一并完成推导，下一讲直接切入它们在生成式策略、扩散模型与控制推断中的具体应用。）
 
 ## Latent Variable Models & Why RL Needs Them
 

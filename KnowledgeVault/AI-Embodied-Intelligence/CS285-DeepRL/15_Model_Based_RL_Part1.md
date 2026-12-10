@@ -31,10 +31,10 @@ Course Hub: [[00_CS285_Course_Overview]] · Prev: [[14_LLM_RL]] · Next: [[16_Mo
 
 这个套路之所以诱人，是因为第 2 步是纯粹的**离线/异策略监督学习**——不管是谁采的数据、策略好坏与否，每一条 $(\mathbf{s}, \mathbf{a}, \mathbf{s}')$ 都包含同样扎实的物理规律信息（就算机器人摔了个狗吃屎，也能教会模型“这么甩胳膊会倒”），样本效率远高于 Model-Free RL。
 
-但真把它搬到现实问题上，立刻会撞上三堵完全不同性质的墙（Sergey 课上把 MBRL 拆成了三个子问题）：
+但真把它搬到现实问题上，立刻会撞上三堵完全不同性质的墙（MBRL 的三个核心子问题）：
 - **Deep Learning / Models 问题**（工业界最爱聊，因为可以疯狂堆 GPU）：模型架构强依赖具体领域——低维关节状态用 MLP 就能拟合得很好，而像素级世界模型（如视频生成模型）计算开销甚至比 MuJoCo 这类传统物理引擎还要慢几个数量级；
 - **Controls / RL 问题**（大家最不爱聊，因为真的难）：哪怕手里有了一个完美无瑕的像素仿真器，**在像素空间里直接做规划或跑 Model-Free RL 依然极难且极耗时**。所以实践中往往宁愿选一个不那么逼真、但结构更简单的模型（比如低维隐状态模型，见下一讲），只为了让规划和 RL 变得好做；
-- **Statistics / Algorithms 问题**（课堂上最值得深挖，因为我们真正有理论抓手）：**分布偏移（Distributional Shift）**与**模型钻空子（Model Exploitation）**。
+- **Statistics / Algorithms 问题**（理论与算法设计的核心切入点）：**分布偏移（Distributional Shift）**与**模型钻空子（Model Exploitation）**。
 
 ## Distributional Shift & Model Exploitation
 
@@ -42,7 +42,7 @@ Course Hub: [[00_CS285_Course_Overview]] · Prev: [[14_LLM_RL]] · Next: [[16_Mo
 
 $$p_{\pi_f}(\mathbf{s}_t) \neq p_{\pi_\beta}(\mathbf{s}_t)$$
 
-Sergey 用一张绝妙的悬崖图把这个问题讲透了：假设智能体目标是“往高处爬”，旧策略 $\pi_\beta$ 只在左侧山坡上晃悠过，于是拟合出的模型 $f_\phi$ 学到一条极其自信的规律——“往右走海拔就升高”。结果优化出来的 $\pi_f$ 一路狂奔向右，直接冲出悬崖掉进深渊！
+用悬崖地形可以直观解释这一失效机制：假设智能体目标是“往高处爬”，旧策略 $\pi_\beta$ 只在左侧山坡上晃悠过，于是拟合出的模型 $f_\phi$ 学到一条极其自信的规律——“往右走海拔就升高”。结果优化出来的 $\pi_f$ 一路狂奔向右，直接冲出悬崖掉进深渊！
 
 那模仿学习里用的 DAgger 思路能救命吗？我们把三步法升级成迭代循环（**MBRL v1.0**）：
 
@@ -87,7 +87,7 @@ $$\pi_p = \arg\max_{\pi} \; \mathbb{E}_{\tau \sim (\pi, p_\phi)}\!\left[\sum_{t=
 
 哪怕站在悬崖边缘时，模型预测的**均值位置**依然稳稳落在平地上，但只要预测方差很大（图中大红圈），高概率质量就会溢到悬崖外面摔得粉身碎骨——算出来的**期望回报**立刻暴跌！于是最大化期望回报的策略会自动往远离悬崖、模型更笃定的区域缩回来。
 
-（注：Sergey 在 Slide 15 专门补了三个极其清醒的 caveat：① 期望值 $\neq$ 悲观值（pessimistic value），如果悬崖旁边不是跌落而是对称的高低起伏，单纯期望值未必惩罚高方差；② 期望值也 $\neq$ 乐观值（optimistic value），如果想主动探索未知区域去发现更好策略，反而需要乐观激励，这留到 [[19_Exploration]]；③ 但即便如此，先用不确定性感知模型优化期望回报，在实战中已经是一个极其有效的起点。）
+（注：这里有三个重要的理论边界需要注意：① 期望值 $\neq$ 悲观值（pessimistic value），如果悬崖旁边不是跌落而是对称的高低起伏，单纯期望值未必惩罚高方差；② 期望值也 $\neq$ 乐观值（optimistic value），如果想主动探索未知区域去发现更好策略，反而需要乐观激励，这留到 [[19_Exploration]]；③ 但即便如此，先用不确定性感知模型优化期望回报，在实战中已经是一个极其有效的起点。）
 
 ## Uncertainty-Aware Neural Networks: Aleatoric vs. Epistemic
 
@@ -104,7 +104,7 @@ $$\pi_p = \arg\max_{\pi} \; \mathbb{E}_{\tau \sim (\pi, p_\phi)}\!\left[\sum_{t=
 
 ![[assets/lec15/slide_17.png]]
 
-如果用单张高阶多项式或单个高斯神经网络去拟合稀疏的确定性数据点，神经网络在训练点上拟合误差几乎为 $0$，于是学出来的输出方差 $\Sigma_\theta$ 极小——到了数据空洞处，网络会在完全胡说八道的同时输出一个**极小的方差**。用 Sergey 的金句概括就是：
+如果用单张高阶多项式或单个高斯神经网络去拟合稀疏的确定性数据点，神经网络在训练点上拟合误差几乎为 $0$，于是学出来的输出方差 $\Sigma_\theta$ 极小——到了数据空洞处，网络会在完全胡说八道的同时输出一个**极小的方差**。换言之：
 
 > *"The model is certain about the data, but we are not certain about the model."*
 
@@ -148,7 +148,7 @@ $$\mathrm{Var}\!\left[\mathbf{s}_{t+1} \mid \mathbf{s}_t, \mathbf{a}_t\right] = 
 
 其中 $\bar{\mu} = \frac{1}{N}\sum_{i=1}^{N}\mu_{\theta_i}(\mathbf{s}_t, \mathbf{a}_t)$。
 
-如何让这 $N$ 个模型尽可能“相互独立”？经典统计学用 **Bootstrap 重采样**：从原数据集 $\mathcal{D}$ 中有放回地抽取 $N$ 份子数据集 $\mathcal{D}_1, \dots, \mathcal{D}_N$（每份大小仍为 $|\mathcal{D}|$），分别训练 $\theta_1, \dots, \theta_N$。但 Sergey 特别点出一条深度学习实战经验：
+如何让这 $N$ 个模型尽可能“相互独立”？经典统计学用 **Bootstrap 重采样**：从原数据集 $\mathcal{D}$ 中有放回地抽取 $N$ 份子数据集 $\mathcal{D}_1, \dots, \mathcal{D}_N$（每份大小仍为 $|\mathcal{D}|$），分别训练 $\theta_1, \dots, \theta_N$。但在深度学习实战中有一条关键经验：
 
 - 深度学习里模型数通常很小（一般 $N = 5 \sim 7 < 10$），按经典统计标准这只是个非常粗糙的后验近似；
 - **实际工程中甚至连有放回重采样都不必做！** 因为神经网络的非凸损失地形、不同的随机参数初始化以及 SGD 的不同 minibatch 打乱顺序，已经足以让每个集成成员在数据稀疏区自然收敛到不同的局部解，给出非常可靠的 Epistemic Uncertainty 估计。

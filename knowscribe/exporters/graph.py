@@ -19,6 +19,9 @@ GENERIC_TAGS = {
     "knowscribe",
     "fitness",
     "biomechanics",
+    "anatomy",
+    "reinforcement-learning",
+    "midterm-review",
     "index",
     "moc",
     "home",
@@ -28,12 +31,15 @@ GENERIC_TAGS = {
     "haoren-songsong",
 }
 
-HEADING_STOPWORDS = {
-    "chapter", "training", "mastery", "complete", "handbook", "beginner", "core", "principles",
-    "mechanics", "biomechanics", "overview", "summary", "guide", "system", "series", "part",
+TAG_TOKEN_STOPWORDS = {
+    "training", "mechanics", "biomechanics", "mastery", "complete", "handbook", "beginner",
+    "core", "principles", "overview", "summary", "guide", "system", "series", "part",
     "introduction", "advanced", "basics", "practical", "execution", "programming", "session",
     "common", "methods", "protocol", "models", "theory", "problems", "review", "blueprint",
     "foundational", "functional", "fitness", "anatomy", "masterclass", "source", "video",
+    "learning", "policy", "function", "value", "model", "based", "multi", "task", "deep",
+    "single", "double", "first", "second", "third", "four", "three", "five", "over", "under",
+    "special", "general", "logic", "splits", "split", "rehab", "posture", "exercise",
 }
 
 CANVAS_COLORS = ("4", "5", "6", "2", "3", "1")  # Obsidian Canvas built-in palette (green, cyan, purple, orange, yellow, red)
@@ -80,14 +86,27 @@ def _compact_node_label(title: str) -> str:
     return sanitize_mermaid_label(main, max_len=36)
 
 
-def _extract_heading_terms(body: str) -> set[str]:
-    terms: set[str] = set()
+def _extract_domain_concepts(tags: list[str], body: str) -> list[str]:
+    """Extract high-signal domain concept keys strictly from curated frontmatter tags (clean fallback if empty)."""
+    concepts: set[str] = set()
+    for raw_tag in tags:
+        t = raw_tag.strip().lower()
+        if not t or t in GENERIC_TAGS:
+            continue
+        concepts.add(t)
+        # Also allow matching compound tag roots (e.g., shoulder-training <-> shoulder-impingement)
+        for part in re.split(r"[-_\s]+", t):
+            if len(part) >= 4 and part not in TAG_TOKEN_STOPWORDS and part not in GENERIC_TAGS:
+                concepts.add(part)
+    if concepts:
+        return sorted(concepts)
+    # Fallback only if note has no specific frontmatter tags at all
     for line in body.splitlines():
-        if re.match(r"^#{2,3}\s+", line.strip()):
-            for w in re.findall(r"[a-zA-Z]{4,}", line.lower()):
-                if w not in HEADING_STOPWORDS:
-                    terms.add(w)
-    return terms
+        if re.match(r"^##\s+", line.strip()):
+            for w in re.findall(r"[a-zA-Z]{5,}", line.lower()):
+                if w not in TAG_TOKEN_STOPWORDS and w not in GENERIC_TAGS:
+                    concepts.add(w)
+    return sorted(concepts)
 
 
 def _extract_h2_concepts(body: str, limit: int = 5) -> list[str]:
@@ -130,7 +149,7 @@ def build_knowledge_graph(source_dir: Path) -> dict[str, Any]:
             "group": group,
             "is_index": is_index,
             "tags": tags,
-            "specific_tags": sorted(set(t for t in tags if t not in GENERIC_TAGS) | _extract_heading_terms(body)),
+            "specific_tags": _extract_domain_concepts(tags, body),
             "concepts": _extract_h2_concepts(body, limit=4),
             "raw_body": body,
         }
@@ -178,27 +197,32 @@ def build_knowledge_graph(source_dir: Path) -> dict[str, Any]:
         for (_, a), (_, b) in zip(numbered, numbered[1:]):
             _add_edge(a["id"], b["id"], "sequence", "next")
 
-    # 3. Semantic shared-tag edges (top-2 strongest shared-concept neighbors per note, avoiding hairball)
+    # 3. Semantic shared-concept edges (at most 1 strongest cross-link per note, preferring exact tags & cross-group links)
     content_nodes = [n for n in nodes if not n["is_index"]]
+    existing_undirected = {(e["source"], e["target"]) for e in edges} | {(e["target"], e["source"]) for e in edges}
     for i, a in enumerate(content_nodes):
-        a_tags = set(a["specific_tags"])
-        if not a_tags:
+        a_exact = {t for t in a["tags"] if t not in GENERIC_TAGS}
+        a_all = set(a["specific_tags"])
+        if not a_all:
             continue
-        scored: list[tuple[int, dict[str, Any], list[str]]] = []
+        scored: list[tuple[int, int, dict[str, Any], list[str]]] = []
         for j, b in enumerate(content_nodes):
-            if j <= i:
+            if j <= i or (a["id"], b["id"]) in existing_undirected:
                 continue
-            shared = sorted(a_tags & set(b["specific_tags"]))
-            if shared:
-                scored.append((len(shared), b, shared))
-        scored.sort(key=lambda x: (-x[0], x[1]["id"]))
-        for _, b, shared in scored[:2]:
-            if not any(
-                (e["source"] == a["id"] and e["target"] == b["id"])
-                or (e["source"] == b["id"] and e["target"] == a["id"])
-                for e in edges
-            ):
-                _add_edge(a["id"], b["id"], "shared_concept", ", ".join(shared[:2]))
+            b_exact = {t for t in b["tags"] if t not in GENERIC_TAGS}
+            exact_shared = sorted(a_exact & b_exact)
+            if exact_shared:
+                cross_bonus = 1 if a["group"] != b["group"] else 0
+                scored.append((cross_bonus, len(exact_shared) * 10, b, exact_shared))
+            else:
+                stem_shared = sorted(a_all & set(b["specific_tags"]))
+                if stem_shared and a["group"] != b["group"]:
+                    scored.append((1, len(stem_shared), b, stem_shared))
+        scored.sort(key=lambda x: (-x[0], -x[1], x[2]["id"]))
+        for _, _, b, shared in scored[:1]:
+            _add_edge(a["id"], b["id"], "shared_concept", ", ".join(shared[:2]))
+            existing_undirected.add((a["id"], b["id"]))
+            existing_undirected.add((b["id"], a["id"]))
 
     # Strip raw_body before returning serializable graph data
     clean_nodes = [{k: v for k, v in n.items() if k != "raw_body"} for n in nodes]
@@ -275,8 +299,18 @@ def render_graph_markdown(graph: dict[str, Any]) -> str:
     )
 
 
-def render_obsidian_canvas(graph: dict[str, Any], *, path_prefix: str = "") -> dict[str, Any]:
-    """Generate an Obsidian JSON Canvas 1.0 whiteboard binding every card directly to its Markdown note."""
+def render_obsidian_canvas(
+    graph: dict[str, Any],
+    *,
+    path_prefix: str = "",
+    card_mode: str = "text",
+) -> dict[str, Any]:
+    """Generate an Obsidian JSON Canvas 1.0 whiteboard.
+
+    Default `card_mode="text"` emits rich concept cards with clickable `[[stem|Title]]` wikilinks
+    that resolve universally regardless of which parent directory is opened as the Obsidian vault.
+    Set `card_mode="file"` to emit raw file-embed nodes bound to `path_prefix/rel_path`.
+    """
     content_nodes = [n for n in graph["nodes"] if not n["is_index"]]
     groups: dict[str, list[dict[str, Any]]] = {}
     for n in content_nodes:
@@ -284,18 +318,20 @@ def render_obsidian_canvas(graph: dict[str, Any], *, path_prefix: str = "") -> d
 
     canvas_nodes: list[dict[str, Any]] = []
     node_id_map: dict[str, str] = {}
+    card_centers: dict[str, tuple[float, float]] = {}
 
-    card_w, card_h = 340, 120
-    gap_x, gap_y = 60, 44
-    pad = 40
+    card_w, card_h = 360, 175
+    gap_x, gap_y = 84, 58
+    pad = 44
+    group_gap = 190
     cur_x = 0
 
     for g_idx, (group_name, g_nodes) in enumerate(groups.items()):
         color = CANVAS_COLORS[g_idx % len(CANVAS_COLORS)]
-        cols = 2 if len(g_nodes) > 4 else 1
+        cols = 2 if len(g_nodes) > 5 else 1
         rows = (len(g_nodes) + cols - 1) // cols
         group_w = cols * card_w + (cols - 1) * gap_x + pad * 2
-        group_h = rows * card_h + (rows - 1) * gap_y + pad * 2 + 30
+        group_h = rows * card_h + (rows - 1) * gap_y + pad * 2 + 36
 
         canvas_nodes.append(
             {
@@ -313,24 +349,44 @@ def render_obsidian_canvas(graph: dict[str, Any], *, path_prefix: str = "") -> d
         for idx, n in enumerate(g_nodes):
             r, c = divmod(idx, cols)
             nx = cur_x + pad + c * (card_w + gap_x)
-            ny = pad + 30 + r * (card_h + gap_y)
+            ny = pad + 36 + r * (card_h + gap_y)
             cid = f"card_{n['id']}"
             node_id_map[n["id"]] = cid
-            file_ref = f"{path_prefix}/{n['rel_path']}".lstrip("/") if path_prefix else n["rel_path"]
-            canvas_nodes.append(
-                {
-                    "id": cid,
-                    "type": "file",
-                    "file": file_ref,
-                    "x": nx,
-                    "y": ny,
-                    "width": card_w,
-                    "height": card_h,
-                    "color": color,
-                }
-            )
+            card_centers[n["id"]] = (nx + card_w / 2.0, ny + card_h / 2.0)
 
-        cur_x += group_w + 110
+            if card_mode == "file":
+                file_ref = f"{path_prefix}/{n['rel_path']}".lstrip("/") if path_prefix else n["rel_path"]
+                canvas_nodes.append(
+                    {
+                        "id": cid,
+                        "type": "file",
+                        "file": file_ref,
+                        "x": nx,
+                        "y": ny,
+                        "width": card_w,
+                        "height": card_h,
+                        "color": color,
+                    }
+                )
+            else:
+                bullets = "\n".join(f"- {c_title}" for c_title in (n.get("concepts") or [])[:3])
+                card_text = f"### [[{n['stem']}|{n['short_label']}]]"
+                if bullets:
+                    card_text += f"\n{bullets}"
+                canvas_nodes.append(
+                    {
+                        "id": cid,
+                        "type": "text",
+                        "text": card_text,
+                        "x": nx,
+                        "y": ny,
+                        "width": card_w,
+                        "height": card_h,
+                        "color": color,
+                    }
+                )
+
+        cur_x += group_w + group_gap
 
     canvas_edges: list[dict[str, Any]] = []
     for idx, e in enumerate(graph["edges"]):
@@ -338,18 +394,28 @@ def render_obsidian_canvas(graph: dict[str, Any], *, path_prefix: str = "") -> d
         dst = node_id_map.get(e["target"])
         if not src or not dst:
             continue
+        sx, sy = card_centers[e["source"]]
+        dx, dy = card_centers[e["target"]]
+        delta_x, delta_y = dx - sx, dy - sy
+        if abs(delta_x) > 80:
+            from_side, to_side = ("right", "left") if delta_x > 0 else ("left", "right")
+        elif abs(delta_y) > card_h + gap_y + 40:
+            # Non-adjacent cards in the same column: arc cleanly outside the right margin
+            from_side, to_side = "right", "right"
+        else:
+            from_side, to_side = ("bottom", "top") if delta_y >= 0 else ("top", "bottom")
+
         edge_obj: dict[str, Any] = {
             "id": f"edge_{idx}",
             "fromNode": src,
             "toNode": dst,
-            "fromSide": "right" if e["kind"] != "sequence" else "bottom",
-            "toSide": "left" if e["kind"] != "sequence" else "top",
+            "fromSide": from_side,
+            "toSide": to_side,
         }
         if e["kind"] == "shared_concept" and e.get("label"):
             edge_obj["label"] = e["label"]
             edge_obj["color"] = "5"
         elif e["kind"] == "reference":
-            edge_obj["label"] = "ref"
             edge_obj["color"] = "4"
         canvas_edges.append(edge_obj)
 

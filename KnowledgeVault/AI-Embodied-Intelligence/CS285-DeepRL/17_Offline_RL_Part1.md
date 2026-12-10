@@ -19,7 +19,7 @@ tags:
 
 Course Hub: [[00_CS285_Course_Overview]] · Prev: [[16_Model_Based_RL_Part2]] · Next: [[18_Offline_RL_Part2]]
 
-为什么机器学习在计算机视觉和自然语言处理上势如破竹，但在机器人和真实决策系统里却步履维艰？Sergey 开场把现代 AI 劈成两半：以大模型/图像生成为代表的 **Data-Driven AI** 擅长吃进海量真实数据，却只会模仿数据、不去主动优化一个超越人类的目标；传统 **Online RL** 能像 AlphaGo 的“第 37 手”那样涌现出人类从未想过的妙手，却离不开廉价、安全的在线试错环境。**Offline RL（离线强化学习 / Batch RL）**试图把两者焊在一起——给你一份由未知行为策略 $\pi_\beta$ 事先采好的静态历史数据集 $\mathcal{D} = \{(\mathbf{s}_i, \mathbf{a}_i, r_i, \mathbf{s}_i')\}_{i=1}^N$，**训练期间绝对禁止与环境做任何新的交互**，要求你直接从中榨出尽可能强的最优策略 $\pi$。
+为什么机器学习在计算机视觉和自然语言处理上势如破竹，但在机器人和真实决策系统里却步履维艰？现代 AI 呈现出两极分化：以大模型/图像生成为代表的 **Data-Driven AI** 擅长吃进海量真实数据，却只会模仿数据、不去主动优化一个超越人类的目标；传统 **Online RL** 能像 AlphaGo 的“第 37 手”那样涌现出人类从未想过的妙手，却离不开廉价、安全的在线试错环境。**Offline RL（离线强化学习 / Batch RL）**试图把两者焊在一起——给你一份由未知行为策略 $\pi_\beta$ 事先采好的静态历史数据集 $\mathcal{D} = \{(\mathbf{s}_i, \mathbf{a}_i, r_i, \mathbf{s}_i')\}_{i=1}^N$，**训练期间绝对禁止与环境做任何新的交互**，要求你直接从中榨出尽可能强的最优策略 $\pi$。
 
 ## What Is Offline RL, and How Can It Beat the Dataset?
 

@@ -18,7 +18,7 @@ from knowscribe.diagnostics import format_actionable_error, run_doctor
 from knowscribe.exporters import SUPPORTED_TARGETS, export_vault, init_obsidian_vault
 from knowscribe.exporters.graph import build_knowledge_graph, render_graph_html, render_obsidian_canvas
 from knowscribe.exporters.notion import markdown_to_notion_blocks
-from knowscribe.exporters.podcast import export_to_podcast
+from knowscribe.exporters.podcast import _render_minimax_tts_clips, _resolve_openai_tts_voices, export_to_podcast
 from knowscribe.ingestors.alignment import check_material_video_alignment
 from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.ingestors.local_asr import get_sensevoice_candidate_urls
@@ -590,6 +590,20 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
             self.assertEqual(res["turns_count"], 2)
             self.assertTrue(Path(res["script_markdown"]).is_file())
             self.assertTrue(Path(res["script_json"]).is_file())
+
+            # Verify SiliconFlow voice auto-prefixing & MiniMax t2a_v2 hex decoder
+            va, vb = _resolve_openai_tts_voices("FunAudioLLM/CosyVoice2-0.5B", "https://api.siliconflow.cn/v1")
+            self.assertEqual((va, vb), ("FunAudioLLM/CosyVoice2-0.5B:alex", "FunAudioLLM/CosyVoice2-0.5B:anna"))
+
+            fake_mm_resp = MagicMock(status_code=200)
+            fake_mm_resp.json.return_value = {"base_resp": {"status_code": 0}, "data": {"audio": b"ID3mockmp3bytes".hex()}}
+            with (
+                patch.dict("os.environ", {"MINIMAX_API_KEY": "test-key"}, clear=False),
+                patch("knowscribe.exporters.podcast.requests.post", return_value=fake_mm_resp),
+            ):
+                clips = _render_minimax_tts_clips([{"speaker": "A", "text": "Hello"}], Path(td), "zh")
+                self.assertEqual(len(clips), 1)
+                self.assertEqual(clips[0].read_bytes(), b"ID3mockmp3bytes")
 
     def test_arxiv_paper_and_video_joint_compiler(self) -> None:
         self.assertEqual(extract_arxiv_id("https://arxiv.org/abs/2410.24164v1"), "2410.24164v1")

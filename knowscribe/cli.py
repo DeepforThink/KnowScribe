@@ -188,6 +188,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_pod.add_argument("--out-dir", type=Path, required=True, help="Output directory for script & MP3")
     p_pod.add_argument("--lang", choices=["zh", "en"], default="zh")
     p_pod.add_argument("--minutes", type=int, default=5, help="Target review duration in minutes")
+    p_pod.add_argument(
+        "--provider",
+        choices=["auto", "minimax", "siliconflow", "openai", "edge", "kokoro", "say"],
+        default="auto",
+        help="TTS backend priority (default: auto -> MiniMax -> SiliconFlow/OpenAI -> edge-tts -> Kokoro -> say)",
+    )
     p_pod.add_argument("--script-only", action="store_true", help="Generate script (.md + .json) without TTS MP3 synthesis")
 
     # 19. run-paper (ArXiv PDF + Explainer Video joint compiler)
@@ -384,6 +390,7 @@ def _dispatch(args: argparse.Namespace) -> None:
             language=args.lang,
             duration_min=args.minutes,
             script_only=args.script_only,
+            provider=args.provider,
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
     elif args.command == "run-paper":

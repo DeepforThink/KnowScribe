@@ -27,6 +27,11 @@ VOICE_PAIRS: dict[str, tuple[str, str]] = {
     "en": ("en-US-AndrewNeural", "en-US-AvaNeural"),
 }
 OPENAI_TTS_VOICES: tuple[str, str] = ("onyx", "nova")
+SILICONFLOW_TTS_VOICES: tuple[str, str] = ("alex", "anna")
+MINIMAX_TTS_VOICES: dict[str, tuple[str, str]] = {
+    "zh": ("male-qn-qingse", "female-shaonv"),
+    "en": ("Deep_Voice_Man", "Wise_Woman"),
+}
 MACOS_SAY_VOICES: dict[str, tuple[str, str]] = {
     "zh": ("Tingting", "Meijia"),
     "en": ("Ralph", "Samantha"),
@@ -252,19 +257,80 @@ def _render_kokoro_tts_clips(turns: list[dict[str, str]], tmp_dir: Path, languag
     return clips
 
 
+def _resolve_openai_tts_voices(model: str, base_url: str) -> tuple[str, str]:
+    """Select natural dual-host voices, auto-prefixing SiliconFlow `model:voice` format."""
+    env_a = os.getenv("TTS_VOICE_A", "").strip()
+    env_b = os.getenv("TTS_VOICE_B", "").strip()
+    is_sf = "siliconflow" in base_url.lower() or any(k in model.lower() for k in ("cosyvoice", "fish-speech", "indextts"))
+    if env_a and env_b:
+        if is_sf:
+            return (
+                env_a if ":" in env_a else f"{model}:{env_a}",
+                env_b if ":" in env_b else f"{model}:{env_b}",
+            )
+        return env_a, env_b
+    if is_sf:
+        return f"{model}:{SILICONFLOW_TTS_VOICES[0]}", f"{model}:{SILICONFLOW_TTS_VOICES[1]}"
+    return OPENAI_TTS_VOICES
+
+
+def _render_minimax_tts_clips(turns: list[dict[str, str]], tmp_dir: Path, language: str) -> list[Path]:
+    """Synthesize studio-grade Chinese/bilingual podcast turns via MiniMax `t2a_v2` (`speech-02-hd`)."""
+    api_key = os.getenv("MINIMAX_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("MINIMAX_API_KEY not configured.")
+    group_id = os.getenv("MINIMAX_GROUP_ID", "").strip()
+    url = os.getenv("MINIMAX_TTS_URL", "https://api.minimaxi.chat/v1/t2a_v2").strip()
+    model = os.getenv("MINIMAX_TTS_MODEL", "speech-02-hd").strip()
+    def_a, def_b = MINIMAX_TTS_VOICES.get(language, MINIMAX_TTS_VOICES["en"])
+    voice_a = os.getenv("TTS_VOICE_A", "").strip() or def_a
+    voice_b = os.getenv("TTS_VOICE_B", "").strip() or def_b
+
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    if group_id:
+        headers["Groupid"] = group_id
+
+    clips: list[Path] = []
+    for idx, turn in enumerate(turns):
+        voice_id = voice_a if turn["speaker"] == "A" else voice_b
+        payload = {
+            "model": model,
+            "text": turn["text"],
+            "stream": False,
+            "output_format": "hex",
+            "language_boost": "Chinese" if language == "zh" else "auto",
+            "voice_setting": {"voice_id": voice_id, "speed": 1.0, "vol": 1.0, "pitch": 0},
+            "audio_setting": {"sample_rate": 32000, "bitrate": 128000, "format": "mp3", "channel": 1},
+        }
+        resp = requests.post(url, headers=headers, json=payload, timeout=45)
+        resp.raise_for_status()
+        body = resp.json()
+        base_resp = body.get("base_resp") or {}
+        if base_resp.get("status_code", 0) != 0:
+            raise RuntimeError(f"MiniMax TTS error: {base_resp.get('status_msg') or body}")
+        audio_hex = (body.get("data") or {}).get("audio")
+        if not audio_hex:
+            raise RuntimeError(f"MiniMax TTS returned no audio payload: {str(body)[:200]}")
+        clip_path = tmp_dir / f"turn_{idx:03d}.mp3"
+        clip_path.write_bytes(bytes.fromhex(audio_hex))
+        clips.append(clip_path)
+    return clips
+
+
 def _render_openai_tts_clips(turns: list[dict[str, str]], tmp_dir: Path) -> list[Path]:
     if not (os.getenv("TTS_API_KEY") or os.getenv("TTS_MODEL")):
         raise RuntimeError("TTS_API_KEY / TTS_MODEL not explicitly configured.")
     api_key = os.getenv("TTS_API_KEY") or os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
     if not api_key:
         raise RuntimeError("No TTS_API_KEY configured.")
-    base_url = os.getenv("TTS_BASE_URL") or os.getenv("LLM_BASE_URL") or "https://api.openai.com/v1"
-    model = os.getenv("TTS_MODEL") or "tts-1"
+    base_url = os.getenv("TTS_BASE_URL") or os.getenv("LLM_BASE_URL") or "https://api.siliconflow.cn/v1"
+    model = os.getenv("TTS_MODEL") or ("FunAudioLLM/CosyVoice2-0.5B" if "siliconflow" in base_url.lower() else "gpt-4o-mini-tts")
+    voice_a, voice_b = _resolve_openai_tts_voices(model, base_url)
     client = OpenAI(api_key=api_key, base_url=base_url)
 
     clips: list[Path] = []
     for idx, turn in enumerate(turns):
-        voice = OPENAI_TTS_VOICES[0] if turn["speaker"] == "A" else OPENAI_TTS_VOICES[1]
+        voice = voice_a if turn["speaker"] == "A" else voice_b
         clip_path = tmp_dir / f"turn_{idx:03d}.mp3"
         resp = client.audio.speech.create(model=model, voice=voice, input=turn["text"], response_format="mp3")
         clip_path.write_bytes(resp.read())
@@ -302,46 +368,65 @@ def _render_macos_say_clips(turns: list[dict[str, str]], tmp_dir: Path, language
     return clips
 
 
-def synthesize_podcast_audio(script: dict[str, Any], out_mp3: Path, *, language: str = "zh") -> tuple[Path, str]:
-    """Synthesize a dual-host MP3 audio review with 4-tier TTS fallback:
-    edge-tts -> OpenAI-compatible Cloud TTS -> sherpa-onnx Kokoro v1.1 neural offline -> macOS say.
+def synthesize_podcast_audio(
+    script: dict[str, Any],
+    out_mp3: Path,
+    *,
+    language: str = "zh",
+    provider: str = "auto",
+) -> tuple[Path, str]:
+    """Synthesize a dual-host MP3 audio review with 5-tier TTS priority:
+    MiniMax speech-02-hd -> SiliconFlow CosyVoice2 / OpenAI TTS -> edge-tts -> Kokoro v1.1 offline -> macOS say.
     """
     load_dotenv_file()
     voices = VOICE_PAIRS.get(language, VOICE_PAIRS["en"])
     out_mp3.parent.mkdir(parents=True, exist_ok=True)
     backend_used = ""
+    chosen = (provider or os.getenv("TTS_PROVIDER") or "auto").strip().lower()
+
+    def _allowed(name: str) -> bool:
+        return chosen == "auto" or chosen == name or (chosen in ("siliconflow", "openai") and name == "openai")
 
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         clips: list[Path] = []
         errors: list[str] = []
 
-        # Tier 1: edge-tts (if installed)
-        try:
-            import edge_tts  # noqa: F401
-            clips = asyncio.run(_render_edge_tts_clips(script["turns"], tmp, voices))
-            backend_used = "edge-tts"
-        except Exception as exc:
-            errors.append(f"edge-tts: {exc}")
+        # Tier 1: MiniMax Speech-02-HD (studio-grade Chinese/bilingual podcast quality)
+        if not clips and _allowed("minimax"):
+            try:
+                clips = _render_minimax_tts_clips(script["turns"], tmp, language)
+                backend_used = f"minimax ({os.getenv('MINIMAX_TTS_MODEL', 'speech-02-hd')})"
+            except Exception as exc:
+                errors.append(f"minimax: {exc}")
 
-        # Tier 2: OpenAI-compatible Cloud TTS API (when TTS_API_KEY / TTS_MODEL is configured)
-        if not clips:
+        # Tier 2: SiliconFlow CosyVoice2 / Fish Speech or OpenAI gpt-4o-mini-tts
+        if not clips and _allowed("openai"):
             try:
                 clips = _render_openai_tts_clips(script["turns"], tmp)
-                backend_used = f"openai-tts ({os.getenv('TTS_MODEL') or 'tts-1'})"
+                backend_used = f"cloud-tts ({os.getenv('TTS_MODEL') or 'CosyVoice2'})"
             except Exception as exc:
-                errors.append(f"openai-tts: {exc}")
+                errors.append(f"cloud-tts: {exc}")
 
-        # Tier 3: sherpa-onnx Kokoro v1.1 offline neural TTS (103 natural voices, Python 3.10-3.15)
-        if not clips:
+        # Tier 3: edge-tts (Microsoft free neural voices, Python 3.10-3.14)
+        if not clips and _allowed("edge"):
+            try:
+                import edge_tts  # noqa: F401
+                clips = asyncio.run(_render_edge_tts_clips(script["turns"], tmp, voices))
+                backend_used = "edge-tts"
+            except Exception as exc:
+                errors.append(f"edge-tts: {exc}")
+
+        # Tier 4: sherpa-onnx Kokoro v1.1 offline neural TTS (103 natural voices, Python 3.10-3.15)
+        if not clips and _allowed("kokoro"):
             try:
                 clips = _render_kokoro_tts_clips(script["turns"], tmp, language)
                 backend_used = "sherpa-onnx-kokoro-v1.1 (offline neural)"
             except Exception as exc:
                 errors.append(f"kokoro-tts: {exc}")
 
-        # Tier 4: macOS native offline `say` (last resort)
-        if not clips:
+        # Tier 5: macOS native offline `say` (last resort)
+        if not clips and _allowed("say"):
             try:
                 clips = _render_macos_say_clips(script["turns"], tmp, language)
                 backend_used = "macos-say (offline)"
@@ -352,7 +437,7 @@ def synthesize_podcast_audio(script: dict[str, Any], out_mp3: Path, *, language:
             raise RuntimeError(
                 "No TTS backend succeeded:\n"
                 + "\n".join(f"  - {e}" for e in errors)
-                + '\nFix: install `pip install -e ".[podcast]"` (Python 3.10-3.14), set `TTS_API_KEY`/`TTS_MODEL` in `.env`, or use `--script-only`.'
+                + "\nFix: configure MINIMAX_API_KEY (best Chinese podcast) or SiliconFlow TTS_API_KEY + TTS_MODEL=FunAudioLLM/CosyVoice2-0.5B in .env, or use --script-only."
             )
 
         concat_list = tmp / "concat.txt"
@@ -388,6 +473,7 @@ def export_to_podcast(
     language: str = "zh",
     duration_min: int = 5,
     script_only: bool = False,
+    provider: str = "auto",
     llm_client: OpenAI | None = None,
     llm_model: str | None = None,
 ) -> dict[str, Any]:
@@ -419,7 +505,7 @@ def export_to_podcast(
     audio_path: str | None = None
     tts_backend: str | None = None
     if not script_only:
-        mp3, tts_backend = synthesize_podcast_audio(script, out_dir / f"{slug}_podcast.mp3", language=language)
+        mp3, tts_backend = synthesize_podcast_audio(script, out_dir / f"{slug}_podcast.mp3", language=language, provider=provider)
         audio_path = str(mp3)
 
     return {

@@ -26,7 +26,6 @@ from knowscribe.ingestors.media_fetcher import (
     format_jump_label,
     transcribe_audio_cloud_asr,
 )
-from knowscribe.perception.keyframe_extractor import get_ffmpeg_binary
 from knowscribe.perception.visual_judge import extract_and_verify_keyframe
 from knowscribe.quality.auditor import audit_note
 from knowscribe.synthesis.course_memory import load_course_memory, update_course_memory
@@ -37,25 +36,9 @@ from knowscribe.synthesis.note_writer import (
     append_wiki_log,
     load_profile,
 )
+from knowscribe.utils import get_ffmpeg_binary, load_dotenv_file
 
 BVID_RE = re.compile(r"(BV[0-9A-Za-z]{10})")
-
-
-def load_dotenv_file(env_path: Path | None = None) -> None:
-    """Minimal zero-dependency `.env` loader (does not overwrite existing env vars)."""
-    candidates = [env_path] if env_path else [Path(".env"), Path(__file__).resolve().parent.parent / ".env"]
-    candidate = next((c for c in candidates if c and c.is_file()), None)
-    if candidate is None:
-        return
-    for line in candidate.read_text(encoding="utf-8").splitlines():
-        s = line.strip()
-        if not s or s.startswith("#") or "=" not in s:
-            continue
-        key, val = s.split("=", 1)
-        key = key.strip()
-        val = val.strip().strip('"').strip("'")
-        if key and val and key not in os.environ:
-            os.environ[key] = val
 
 
 def build_video_jump_url(source_url: str, seconds: float) -> str:
@@ -353,106 +336,28 @@ def _save_state(state_path: Path, state: dict[str, Any]) -> None:
     state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def run_standalone_pipeline(
+def _plan_outline(
     *,
-    source_url: str,
-    profile_path: Path,
-    out_md: Path,
-    work_dir: Path,
-    assets_dir: Path | None = None,
-    memory_path: Path | None = None,
-    mode: str = "textbook",
-    use_vlm: bool = True,
-    max_keyframes: int = 8,
-    include_concept_graph: bool = True,
-    export_to: str | None = None,
-    export_out: Path | None = None,
-    cookies_from_browser: str | None = None,
-    local_video: Path | None = None,
-    llm_client: OpenAI | None = None,
-    vlm_client: OpenAI | None = None,
-    progress_cb: Callable[[str, str], None] | None = None,
+    plan_path: Path,
+    profile: dict[str, Any],
+    mode: str,
+    memory: dict[str, Any],
+    chapters: list[dict[str, Any]],
+    segments: list[dict[str, Any]],
+    anchors: list[dict[str, Any]],
+    max_keyframes: int,
+    llm_client: OpenAI,
+    llm_model: str,
 ) -> dict[str, Any]:
-    """Execute full agent-free pipeline: ingest -> transcribe -> plan -> VLM frame gate -> write -> audit -> export."""
-    load_dotenv_file()
-    emit = progress_cb or (lambda _stage, _msg: None)
-    if mode not in SYNTHESIS_MODES:
-        raise ValueError(f"Unsupported mode {mode!r}. Choose from: {', '.join(SYNTHESIS_MODES)}")
-
-    work_dir.mkdir(parents=True, exist_ok=True)
-    out_md.parent.mkdir(parents=True, exist_ok=True)
-    slug = out_md.stem.lower()
-    final_assets_dir = assets_dir or (out_md.parent / "assets" / slug)
-    final_assets_dir.mkdir(parents=True, exist_ok=True)
-    assets_prefix = os.path.relpath(final_assets_dir, out_md.parent).replace("\\", "/")
-    mem_path = memory_path or (out_md.parent / "course_memory.json")
-    state_path = work_dir / "job_state.json"
-    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"stages": []}
-
-    profile = load_profile(profile_path)
-    memory = load_course_memory(mem_path)
-
-    api_key = os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
-    base_url = os.getenv("LLM_BASE_URL", "https://api.deepseek.com/v1")
-    llm_model = os.getenv("LLM_MODEL", "deepseek-chat")
-    vlm_model = os.getenv("VLM_MODEL") or llm_model
-    audio_model = os.getenv("AUDIO_MODEL") or vlm_model
-
-    if llm_client is None:
-        if not api_key:
-            raise RuntimeError(format_actionable_error("Missing LLM_API_KEY."))
-        llm_client = OpenAI(api_key=api_key, base_url=base_url)
-    if vlm_client is None:
-        vlm_key = os.getenv("VLM_API_KEY") or api_key
-        vlm_base = os.getenv("VLM_BASE_URL") or base_url
-        vlm_client = OpenAI(api_key=vlm_key, base_url=vlm_base)
-
-    # 1. Media ingestion
-    emit("downloading", f"Preparing video {source_url}")
-    if local_video and local_video.exists():
-        video_path = local_video
-        info_path = local_video.with_suffix(".info.json")
-        info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else {}
-    else:
-        video_path, info = download_video_and_info(source_url, work_dir, cookies_from_browser=cookies_from_browser)
-    uploader = str(info.get("uploader") or "")
-    duration_sec = int(info.get("duration") or 0)
-    chapters = info.get("chapters") or []
-    state["video_path"] = str(video_path)
-    if "downloaded" not in state["stages"]:
-        state["stages"].append("downloaded")
-    _save_state(state_path, state)
-
-    # 2. Transcription
-    emit("transcribing", "Fetching subtitles or running offline ASR")
-    transcript = transcribe_video_resilient(
-        source_url,
-        video_path,
-        work_dir,
-        client=vlm_client,
-        audio_model=audio_model,
-        cookies_from_browser=cookies_from_browser,
-    )
-    segments = transcript.get("segments", [])
-    anchors = extract_spoken_anchors(segments)
-    if "transcribed" not in state["stages"]:
-        state["stages"].append("transcribed")
-    _save_state(state_path, state)
-
-    # 3. Stage 1 Planning (Outline + Visual Moment Anchors)
-    emit("planning", f"Planning outline & visual anchors ({len(segments)} transcript segments)")
-    plan_path = work_dir / "stage1_plan.json"
+    if plan_path.exists():
+        return json.loads(plan_path.read_text(encoding="utf-8"))
     full_tr_text = "\n".join(f"[{s.get('start', '')} / t={s.get('start_sec', 0)}s] {s.get('text', '')}" for s in segments)
     anchors_text = "\n".join(f"[{a['start']}-{a['end']}] {a['excerpt']}" for a in anchors)
     chapters_text = json.dumps(
         [{"start_sec": int(c.get("start_time", 0)), "title": c.get("title", "")} for c in chapters],
         ensure_ascii=False,
     )
-
-    if plan_path.exists():
-        plan = json.loads(plan_path.read_text(encoding="utf-8"))
-    else:
-        s1_prompt = f"""Plan a comprehensive, textbook-grade study note for domain profile: {profile['name']}.
+    s1_prompt = f"""Plan a comprehensive, textbook-grade study note for domain profile: {profile['name']}.
 {SYNTHESIS_MODES[mode]}
 
 Official chapters (if any): {chapters_text}
@@ -490,23 +395,29 @@ Output STRICT JSON:
 === TIMESTAMPED TRANSCRIPT ===
 {full_tr_text[:45000]}
 """
-        resp = llm_client.chat.completions.create(
-            model=llm_model,
-            messages=[{"role": "user", "content": s1_prompt}],
-            response_format={"type": "json_object"},
-            temperature=0.2,
-        )
-        plan = json.loads(resp.choices[0].message.content)
-        plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    resp = llm_client.chat.completions.create(
+        model=llm_model,
+        messages=[{"role": "user", "content": s1_prompt}],
+        response_format={"type": "json_object"},
+        temperature=0.2,
+    )
+    plan = json.loads(resp.choices[0].message.content)
+    plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    return plan
 
-    if "planned" not in state["stages"]:
-        state["stages"].append("planned")
-    _save_state(state_path, state)
 
-    # 4. VLM Keyframe Extraction & Visual Gate
-    emit("verifying_frames", "Extracting sharpness-ranked frames & verifying visuals")
+def _verify_keyframes(
+    *,
+    plan: dict[str, Any],
+    video_path: Path,
+    assets_dir: Path,
+    domain_targets: list[str],
+    max_keyframes: int,
+    vlm_client: OpenAI,
+    vlm_model: str,
+    use_vlm: bool,
+) -> dict[int, list[dict[str, Any]]]:
     verified_by_section: dict[int, list[dict[str, Any]]] = {}
-    domain_targets = profile.get("visual_extraction", {}).get("priority_targets", [])
     budget = max_keyframes
     for sec_idx, sec in enumerate(plan.get("sections", [])):
         kept: list[dict[str, Any]] = []
@@ -514,7 +425,7 @@ Output STRICT JSON:
             if budget <= 0:
                 break
             clean_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(kf.get("slug") or f"frame_{sec_idx}")).strip("_")
-            out_png = final_assets_dir / f"{clean_slug}.png"
+            out_png = assets_dir / f"{clean_slug}.png"
             result = extract_and_verify_keyframe(
                 video_path,
                 timestamp_sec=float(kf.get("timestamp_sec", sec.get("start_sec", 0))),
@@ -530,13 +441,24 @@ Output STRICT JSON:
                 kept.append(result)
                 budget -= 1
         verified_by_section[sec_idx] = kept
+    return verified_by_section
 
-    if "frames_verified" not in state["stages"]:
-        state["stages"].append("frames_verified")
-    _save_state(state_path, state)
 
-    # 5. Stage 2 Human-Flow Section Writing
-    emit("writing", f"Writing {len(plan.get('sections', []))} structured sections ({mode} mode)")
+def _write_sections(
+    *,
+    plan: dict[str, Any],
+    profile: dict[str, Any],
+    mode: str,
+    source_url: str,
+    uploader: str,
+    duration_sec: int,
+    out_md: Path,
+    assets_prefix: str,
+    segments: list[dict[str, Any]],
+    verified_by_section: dict[int, list[dict[str, Any]]],
+    llm_client: OpenAI,
+    llm_model: str,
+) -> str:
     dur_str = format_jump_label(duration_sec) if duration_sec else "unknown"
     frontmatter = (
         f"---\n"
@@ -556,14 +478,12 @@ Output STRICT JSON:
         frontmatter,
         f"# {plan.get('title_en', out_md.stem)}\n\nSource Video: [{source_url} ({dur_str})]({source_url})\n",
     ]
-
     for sec_idx, sec in enumerate(plan.get("sections", [])):
         s_start = int(sec.get("start_sec", 0))
         s_end = int(sec.get("end_sec", 10**9))
         sec_segs = [s for s in segments if s_start - 15 <= int(s.get("start_sec", 0)) <= s_end + 15]
         sec_tr = "\n".join(f"[{s.get('start', '')} / t={s.get('start_sec', 0)}s] {s.get('text', '')}" for s in (sec_segs or segments))
         visual_md = _format_visual_markdown(verified_by_section.get(sec_idx, []), assets_prefix=assets_prefix, source_url=source_url)
-
         s2_prompt = f"""Write the Markdown section `## {sec['section_title_en']}` (all headings and subheadings MUST be 100% English; body prose in crisp, natural Chinese).
 
 {SYNTHESIS_MODES[mode]}
@@ -592,34 +512,26 @@ PRE-VERIFIED VISUAL BLOCKS (if non-empty, embed these EXACT Markdown tables verb
             temperature=0.3,
         )
         sec_text = resp2.choices[0].message.content.strip()
-        # Guarantee every VLM-verified visual block is actually embedded (zero accidental drops)
         if visual_md and not any(f["path"].name in sec_text for f in verified_by_section.get(sec_idx, [])):
             sec_text = sec_text + "\n\n" + visual_md
         parts.append(sec_text)
+    return normalize_obsidian_latex("\n\n".join(parts).rstrip())
 
-    draft_md = normalize_obsidian_latex("\n\n".join(parts).rstrip())
-    if include_concept_graph:
-        emit("concept_graph", "Generating per-note Concept Relationship Graph")
-        try:
-            graph_sec = generate_concept_graph_section(draft_md, client=llm_client, model=llm_model)
-            if graph_sec:
-                draft_md = draft_md + "\n\n" + graph_sec
-        except Exception:
-            pass
-    out_md.write_text(draft_md + "\n", encoding="utf-8")
-    if "written" not in state["stages"]:
-        state["stages"].append("written")
-    _save_state(state_path, state)
 
-    # 6. Automated Quality Audit + 1 Self-Repair Pass if needed
-    emit("auditing", "Running automated quality audit & orphan check")
-    extra_names = [uploader] if uploader else []
+def _audit_and_repair(
+    *,
+    out_md: Path,
+    assets_dir: Path,
+    extra_slop_names: list[str],
+    llm_client: OpenAI,
+    llm_model: str,
+) -> dict[str, Any]:
     report = audit_note(
         out_md,
-        assets_dir=final_assets_dir,
+        assets_dir=assets_dir,
         require_timestamp_links=True,
         prune_orphans=True,
-        extra_slop_names=extra_names,
+        extra_slop_names=extra_slop_names,
     )
     if not report["passed"] and (report["cjk_headings"] or report["slop_hits"]):
         repair_prompt = f"""Fix ONLY the quality violations below in this Markdown note without dropping any technical content, image embeds, or `[▶ MM:SS](...)` links.
@@ -641,11 +553,158 @@ Return the full repaired Markdown only (no code fences):
             out_md.write_text(repaired + "\n", encoding="utf-8")
         report = audit_note(
             out_md,
-            assets_dir=final_assets_dir,
+            assets_dir=assets_dir,
             require_timestamp_links=True,
             prune_orphans=True,
-            extra_slop_names=extra_names,
+            extra_slop_names=extra_slop_names,
         )
+    return report
+
+
+def _mark_stage(state: dict[str, Any], state_path: Path, stage: str) -> None:
+    if stage not in state["stages"]:
+        state["stages"].append(stage)
+    _save_state(state_path, state)
+
+
+def run_standalone_pipeline(
+    *,
+    source_url: str,
+    profile_path: Path,
+    out_md: Path,
+    work_dir: Path,
+    assets_dir: Path | None = None,
+    memory_path: Path | None = None,
+    mode: str = "textbook",
+    use_vlm: bool = True,
+    max_keyframes: int = 8,
+    include_concept_graph: bool = True,
+    export_to: str | None = None,
+    export_out: Path | None = None,
+    cookies_from_browser: str | None = None,
+    local_video: Path | None = None,
+    llm_client: OpenAI | None = None,
+    vlm_client: OpenAI | None = None,
+    progress_cb: Callable[[str, str], None] | None = None,
+) -> dict[str, Any]:
+    """Execute full agent-free pipeline: ingest -> transcribe -> plan -> VLM frame gate -> write -> audit -> export."""
+    load_dotenv_file()
+    emit = progress_cb or (lambda _stage, _msg: None)
+    if mode not in SYNTHESIS_MODES:
+        raise ValueError(f"Unsupported mode {mode!r}. Choose from: {', '.join(SYNTHESIS_MODES)}")
+
+    work_dir.mkdir(parents=True, exist_ok=True)
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+    final_assets_dir = assets_dir or (out_md.parent / "assets" / out_md.stem.lower())
+    final_assets_dir.mkdir(parents=True, exist_ok=True)
+    assets_prefix = os.path.relpath(final_assets_dir, out_md.parent).replace("\\", "/")
+    mem_path = memory_path or (out_md.parent / "course_memory.json")
+    state_path = work_dir / "job_state.json"
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"stages": []}
+
+    profile = load_profile(profile_path)
+    memory = load_course_memory(mem_path)
+
+    api_key = os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
+    base_url = os.getenv("LLM_BASE_URL", "https://api.deepseek.com/v1")
+    llm_model = os.getenv("LLM_MODEL", "deepseek-chat")
+    vlm_model = os.getenv("VLM_MODEL") or llm_model
+    audio_model = os.getenv("AUDIO_MODEL") or vlm_model
+
+    if llm_client is None:
+        if not api_key:
+            raise RuntimeError(format_actionable_error("Missing LLM_API_KEY."))
+        llm_client = OpenAI(api_key=api_key, base_url=base_url)
+    if vlm_client is None:
+        vlm_client = OpenAI(api_key=os.getenv("VLM_API_KEY") or api_key, base_url=os.getenv("VLM_BASE_URL") or base_url)
+
+    emit("downloading", f"Preparing video {source_url}")
+    if local_video and local_video.exists():
+        video_path = local_video
+        info_path = local_video.with_suffix(".info.json")
+        info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else {}
+    else:
+        video_path, info = download_video_and_info(source_url, work_dir, cookies_from_browser=cookies_from_browser)
+    uploader = str(info.get("uploader") or "")
+    duration_sec = int(info.get("duration") or 0)
+    state["video_path"] = str(video_path)
+    _mark_stage(state, state_path, "downloaded")
+
+    emit("transcribing", "Fetching subtitles or running offline ASR")
+    transcript = transcribe_video_resilient(
+        source_url,
+        video_path,
+        work_dir,
+        client=vlm_client,
+        audio_model=audio_model,
+        cookies_from_browser=cookies_from_browser,
+    )
+    segments = transcript.get("segments", [])
+    anchors = extract_spoken_anchors(segments)
+    _mark_stage(state, state_path, "transcribed")
+
+    emit("planning", f"Planning outline & visual anchors ({len(segments)} transcript segments)")
+    plan = _plan_outline(
+        plan_path=work_dir / "stage1_plan.json",
+        profile=profile,
+        mode=mode,
+        memory=memory,
+        chapters=info.get("chapters") or [],
+        segments=segments,
+        anchors=anchors,
+        max_keyframes=max_keyframes,
+        llm_client=llm_client,
+        llm_model=llm_model,
+    )
+    _mark_stage(state, state_path, "planned")
+
+    emit("verifying_frames", "Extracting sharpness-ranked frames & verifying visuals")
+    verified_by_section = _verify_keyframes(
+        plan=plan,
+        video_path=video_path,
+        assets_dir=final_assets_dir,
+        domain_targets=profile.get("visual_extraction", {}).get("priority_targets", []),
+        max_keyframes=max_keyframes,
+        vlm_client=vlm_client,
+        vlm_model=vlm_model,
+        use_vlm=use_vlm,
+    )
+    _mark_stage(state, state_path, "frames_verified")
+
+    emit("writing", f"Writing {len(plan.get('sections', []))} structured sections ({mode} mode)")
+    draft_md = _write_sections(
+        plan=plan,
+        profile=profile,
+        mode=mode,
+        source_url=source_url,
+        uploader=uploader,
+        duration_sec=duration_sec,
+        out_md=out_md,
+        assets_prefix=assets_prefix,
+        segments=segments,
+        verified_by_section=verified_by_section,
+        llm_client=llm_client,
+        llm_model=llm_model,
+    )
+    if include_concept_graph:
+        emit("concept_graph", "Generating per-note Concept Relationship Graph")
+        try:
+            graph_sec = generate_concept_graph_section(draft_md, client=llm_client, model=llm_model)
+            if graph_sec:
+                draft_md = draft_md + "\n\n" + graph_sec
+        except Exception:
+            pass
+    out_md.write_text(draft_md + "\n", encoding="utf-8")
+    _mark_stage(state, state_path, "written")
+
+    emit("auditing", "Running automated quality audit & orphan check")
+    report = _audit_and_repair(
+        out_md=out_md,
+        assets_dir=final_assets_dir,
+        extra_slop_names=[uploader] if uploader else [],
+        llm_client=llm_client,
+        llm_model=llm_model,
+    )
 
     update_course_memory(
         mem_path,
@@ -663,14 +722,9 @@ Return the full repaired Markdown only (no code fences):
             motivation=plan.get("one_line_summary_zh", ""),
         )
 
-    export_report = None
-    if export_to:
-        export_report = export_vault(out_md, export_to, export_out or (work_dir / "exports"))
-
-    if "audited" not in state["stages"]:
-        state["stages"].append("audited")
+    export_report = export_vault(out_md, export_to, export_out or (work_dir / "exports")) if export_to else None
     state["audit"] = report
-    _save_state(state_path, state)
+    _mark_stage(state, state_path, "audited")
     emit("done", f"Saved verified note -> {out_md}")
 
     return {

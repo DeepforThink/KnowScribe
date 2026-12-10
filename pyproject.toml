@@ -45,3 +45,6 @@ knowscribe = "knowscribe.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["knowscribe*"]
+
+[tool.setuptools.package-data]
+knowscribe = ["templates/*.html"]

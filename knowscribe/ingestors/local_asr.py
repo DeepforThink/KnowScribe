@@ -14,7 +14,7 @@ from typing import Any
 import requests
 
 from knowscribe.ingestors.media_fetcher import format_jump_label
-from knowscribe.perception.keyframe_extractor import get_ffmpeg_binary
+from knowscribe.utils import get_ffmpeg_binary
 
 SENSEVOICE_MODEL_NAME = "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
 SENSEVOICE_URL = (

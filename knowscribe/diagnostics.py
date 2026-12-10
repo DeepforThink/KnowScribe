@@ -8,18 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-
-def _load_dotenv_file(path: Path) -> dict[str, str]:
-    vals: dict[str, str] = {}
-    if not path.is_file():
-        return vals
-    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
-        s = line.strip()
-        if not s or s.startswith("#") or "=" not in s:
-            continue
-        k, v = s.split("=", 1)
-        vals[k.strip()] = v.strip().strip('"').strip("'")
-    return vals
+from knowscribe.utils import find_dotenv_file, get_ffmpeg_binary, read_dotenv_file
 
 
 def format_actionable_error(error: str | Exception) -> str:
@@ -49,9 +38,8 @@ def format_actionable_error(error: str | Exception) -> str:
 def run_doctor(repo_root: Path | None = None) -> dict[str, Any]:
     """Inspect local KnowScribe runtime readiness and return exact fixes for any gap."""
     root = repo_root or Path.cwd()
-    pkg_root = Path(__file__).resolve().parent.parent
-    dotenv_path = next((p for p in (root / ".env", pkg_root / ".env") if p.is_file()), root / ".env")
-    dotenv_vals = _load_dotenv_file(dotenv_path)
+    dotenv_path = find_dotenv_file(repo_root=root)
+    dotenv_vals = read_dotenv_file(dotenv_path) if dotenv_path else {}
 
     def _env(key: str) -> str:
         return os.getenv(key) or dotenv_vals.get(key, "")
@@ -79,7 +67,6 @@ def run_doctor(repo_root: Path | None = None) -> dict[str, Any]:
 
     # 3. Bundled ffmpeg
     try:
-        from knowscribe.perception.keyframe_extractor import get_ffmpeg_binary
         ff = get_ffmpeg_binary()
         checks.append({"name": "ffmpeg", "ok": bool(ff), "detail": ff, "fix": ""})
     except Exception as exc:
@@ -122,6 +109,6 @@ def run_doctor(repo_root: Path | None = None) -> dict[str, Any]:
     required_ok = all(c["ok"] for c in checks if not c.get("optional"))
     return {
         "ready": required_ok,
-        "env_file": str(dotenv_path) if dotenv_path.is_file() else None,
+        "env_file": str(dotenv_path) if dotenv_path else None,
         "checks": checks,
     }

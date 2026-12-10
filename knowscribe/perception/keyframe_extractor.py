@@ -7,16 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter, ImageStat
 
-try:
-    import imageio_ffmpeg
-except ImportError:
-    imageio_ffmpeg = None  # type: ignore
-
-
-def get_ffmpeg_binary() -> str:
-    if imageio_ffmpeg is not None:
-        return imageio_ffmpeg.get_ffmpeg_exe()
-    return "ffmpeg"
+from knowscribe.utils import get_ffmpeg_binary
 
 
 def _sharpness_score(img_path: Path) -> float:

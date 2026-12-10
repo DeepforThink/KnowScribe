@@ -14,6 +14,7 @@ from knowscribe.exporters.converters import (
     parse_frontmatter,
     split_obsidian_target,
 )
+from knowscribe.utils import load_template
 
 GENERIC_TAGS = {
     "knowscribe",
@@ -422,157 +423,15 @@ def render_obsidian_canvas(
     return {"nodes": canvas_nodes, "edges": canvas_edges}
 
 
-GRAPH_HTML_TEMPLATE = """<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{title} — KnowScribe Graph</title>
-  <style>
-    :root {{ --bg:#0b0f17; --panel:#121926; --border:#263248; --text:#e6edf7; --muted:#93a4bd; --accent:#6366f1; --green:#10b981; --cyan:#06b6d4; }}
-    * {{ box-sizing:border-box; }}
-    body {{ margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; overflow:hidden; }}
-    #bar {{ height:50px; padding:0 18px; display:flex; align-items:center; justify-content:space-between; background:var(--panel); border-bottom:1px solid var(--border); }}
-    #bar input {{ background:#192234; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:6px 10px; width:260px; font-size:13px; }}
-    #wrap {{ display:grid; grid-template-columns:1fr 300px; height:calc(100vh - 50px); }}
-    canvas {{ width:100%; height:100%; display:block; cursor:grab; }}
-    #side {{ background:var(--panel); border-left:1px solid var(--border); padding:16px; overflow-y:auto; font-size:13px; }}
-    .tag {{ display:inline-block; padding:2px 7px; border-radius:5px; background:#192234; border:1px solid var(--border); color:var(--muted); margin:0 4px 4px 0; font-size:11px; }}
-    h3 {{ margin:0 0 8px; font-size:15px; color:#a5b4fc; }}
-    .legend {{ font-size:12px; color:var(--muted); display:flex; gap:14px; }}
-  </style>
-</head>
-<body>
-  <div id="bar">
-    <strong>{title}</strong>
-    <div class="legend"><span>━━ Sequence</span><span style="color:var(--green)">━━ Reference</span><span style="color:var(--cyan)">┅┅ Shared Concept</span></div>
-    <input id="q" placeholder="Filter node title / tag..." oninput="draw()" />
-  </div>
-  <div id="wrap">
-    <canvas id="cv"></canvas>
-    <aside id="side"><h3>Click any node</h3><p style="color:var(--muted)">Drag nodes to rearrange. Click a node to inspect its core concepts and linked neighbors.</p></aside>
-  </div>
-  <script>
-    const DATA = {graph_json};
-    const PALETTE = ["#6366f1","#10b981","#06b6d4","#f59e0b","#ec4899","#8b5cf6"];
-    const nodes = DATA.nodes.filter(n => !n.is_index);
-    const idMap = Object.fromEntries(nodes.map((n, i) => [n.id, n]));
-    const edges = DATA.edges.filter(e => idMap[e.source] && idMap[e.target]);
-    const groups = [...new Set(nodes.map(n => n.group))];
-    const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
-    let W = 0, H = 0, selected = null, dragging = null;
-
-    function layout() {{
-      W = cv.width = cv.clientWidth * devicePixelRatio;
-      H = cv.height = cv.clientHeight * devicePixelRatio;
-      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.36;
-      nodes.forEach((n, i) => {{
-        if (n.x == null) {{
-          const a = (2 * Math.PI * i) / Math.max(1, nodes.length) - Math.PI / 2;
-          n.x = cx + Math.cos(a) * R;
-          n.y = cy + Math.sin(a) * R;
-          n.vx = 0; n.vy = 0;
-        }}
-        n.color = PALETTE[groups.indexOf(n.group) % PALETTE.length];
-      }});
-    }}
-
-    function step() {{
-      for (let i = 0; i < nodes.length; i++) {{
-        for (let j = i + 1; j < nodes.length; j++) {{
-          const a = nodes[i], b = nodes[j];
-          const dx = b.x - a.x, dy = b.y - a.y, d2 = dx*dx + dy*dy + 1;
-          const f = 14000 / d2;
-          const fx = f * dx / Math.sqrt(d2), fy = f * dy / Math.sqrt(d2);
-          if (a !== dragging) {{ a.vx -= fx; a.vy -= fy; }}
-          if (b !== dragging) {{ b.vx += fx; b.vy += fy; }}
-        }}
-      }}
-      for (const e of edges) {{
-        const a = idMap[e.source], b = idMap[e.target];
-        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-        const target = e.kind === "sequence" ? 130 * devicePixelRatio : 190 * devicePixelRatio;
-        const f = (d - target) * 0.004;
-        if (a !== dragging) {{ a.vx += (dx/d)*f; a.vy += (dy/d)*f; }}
-        if (b !== dragging) {{ b.vx -= (dx/d)*f; b.vy -= (dy/d)*f; }}
-      }}
-      for (const n of nodes) {{
-        if (n === dragging) continue;
-        n.vx = (n.vx + (W/2 - n.x)*0.0005) * 0.85;
-        n.vy = (n.vy + (H/2 - n.y)*0.0005) * 0.85;
-        n.x = Math.max(50, Math.min(W - 50, n.x + n.vx));
-        n.y = Math.max(50, Math.min(H - 50, n.y + n.vy));
-      }}
-    }}
-
-    function draw() {{
-      const q = document.getElementById("q").value.trim().toLowerCase();
-      ctx.clearRect(0, 0, W, H);
-      for (const e of edges) {{
-        const a = idMap[e.source], b = idMap[e.target];
-        const hi = selected && (e.source === selected.id || e.target === selected.id);
-        ctx.save();
-        ctx.beginPath();
-        if (e.kind === "shared_concept") ctx.setLineDash([6, 5]);
-        ctx.strokeStyle = hi ? "#f8fafc" : (e.kind === "reference" ? "#10b981" : (e.kind === "shared_concept" ? "#06b6d4" : "#475569"));
-        ctx.lineWidth = (hi ? 2.5 : 1.3) * devicePixelRatio;
-        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        ctx.restore();
-      }}
-      for (const n of nodes) {{
-        const match = !q || n.title.toLowerCase().includes(q) || n.tags.some(t => t.includes(q));
-        const r = (selected === n ? 14 : 10) * devicePixelRatio;
-        ctx.save();
-        ctx.globalAlpha = match ? 1 : 0.2;
-        ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = n.color; ctx.fill();
-        if (selected === n) {{ ctx.lineWidth = 3 * devicePixelRatio; ctx.strokeStyle = "#fff"; ctx.stroke(); }}
-        ctx.font = `${{11 * devicePixelRatio}}px -apple-system,sans-serif`;
-        ctx.fillStyle = "#e6edf7";
-        ctx.fillText(n.short_label, n.x + r + 5, n.y + 4 * devicePixelRatio);
-        ctx.restore();
-      }}
-    }}
-
-    function hit(ev) {{
-      const rect = cv.getBoundingClientRect();
-      const x = (ev.clientX - rect.left) * devicePixelRatio, y = (ev.clientY - rect.top) * devicePixelRatio;
-      return nodes.find(n => Math.hypot(n.x - x, n.y - y) < 18 * devicePixelRatio) || null;
-    }}
-
-    function showInfo(n) {{
-      const rels = edges.filter(e => e.source === n.id || e.target === n.id);
-      const side = document.getElementById("side");
-      side.innerHTML =
-        `<h3>${{n.title}}</h3>` +
-        `<div style="color:var(--muted);margin-bottom:8px">${{n.group}} · <code>${{n.rel_path}}</code></div>` +
-        `<div style="margin-bottom:10px">${{n.tags.map(t => `<span class="tag">#${{t}}</span>`).join("")}}</div>` +
-        `<strong>Core Sections</strong><ul>${{n.concepts.map(c => `<li>${{c}}</li>`).join("") || "<li>—</li>"}}</ul>` +
-        `<strong>Connections (${{rels.length}})</strong><ul>${{rels.map(e => {{
-          const other = idMap[e.source === n.id ? e.target : e.source];
-          return `<li>[${{e.kind}}] ${{other.short_label}}${{e.label ? " ("+e.label+")" : ""}}</li>`;
-        }}).join("")}}</ul>`;
-    }}
-
-    cv.onmousedown = ev => {{ const n = hit(ev); if (n) {{ dragging = selected = n; showInfo(n); draw(); }} }};
-    window.onmousemove = ev => {{ if (!dragging) return; const r = cv.getBoundingClientRect(); dragging.x = (ev.clientX - r.left)*devicePixelRatio; dragging.y = (ev.clientY - r.top)*devicePixelRatio; draw(); }};
-    window.onmouseup = () => {{ dragging = null; }};
-    window.onresize = () => {{ layout(); draw(); }};
-
-    layout();
-    for (let k = 0; k < 140; k++) step();
-    draw();
-  </script>
-</body>
-</html>
-"""
-
-
 def render_graph_html(graph: dict[str, Any]) -> str:
     """Render a zero-CDN standalone interactive force-directed HTML graph."""
     title = f"{graph['root_name']} Knowledge Graph"
     safe_json = json.dumps(graph, ensure_ascii=False).replace("</script>", "<\\/script>")
-    return GRAPH_HTML_TEMPLATE.format(title=html.escape(title), graph_json=safe_json)
+    return (
+        load_template("graph.html")
+        .replace("__TITLE__", html.escape(title))
+        .replace("__GRAPH_JSON__", safe_json)
+    )
 
 
 def export_to_knowledge_graph(

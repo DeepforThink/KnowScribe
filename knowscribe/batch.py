@@ -18,8 +18,10 @@ from knowscribe.ingestors.alignment import check_files_alignment
 from knowscribe.ingestors.course_crawler import crawl_course_page, save_manifest
 from knowscribe.ingestors.media_fetcher import fetch_transcript_resilient, save_transcript
 from knowscribe.perception.slide_processor import extract_pdf_slides
-from knowscribe.pipeline import load_dotenv_file, run_standalone_pipeline
+from knowscribe.pipeline import run_standalone_pipeline
+from knowscribe.quality.auditor import audit_note
 from knowscribe.synthesis.note_writer import run_two_stage_synthesis
+from knowscribe.utils import load_dotenv_file
 
 ProgressCallback = Callable[[str, str], None]
 
@@ -308,11 +310,18 @@ def run_course_pipeline(
             assets_prefix=f"assets/lec{idx:02d}",
             mode=mode,
         )
+        audit_report = audit_note(
+            note_path,
+            assets_dir=lec_assets,
+            require_timestamp_links=False,
+            prune_orphans=True,
+        )
         notes.append({
             "note": str(note_path),
             "title": slide_title,
             "status": "done",
             "alignment": alignment_report,
+            "audit": audit_report,
         })
 
     emit("graph", "Generating course overview and Knowledge Graph + Obsidian Canvas")

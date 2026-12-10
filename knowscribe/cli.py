@@ -30,7 +30,7 @@ from knowscribe.synthesis.note_writer import SYNTHESIS_MODES, run_two_stage_synt
 from knowscribe.web import serve_web_studio
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="knowscribe",
         description="Turn video courses and instructional series into structured Markdown notes exportable to Obsidian, Notion, Logseq, SiYuan, Anki & Mindmap.",
@@ -163,9 +163,69 @@ def main() -> None:
     # 15. doctor (First-run readiness check with 1-line fixes)
     p_doc = sub.add_parser("doctor", help="Check local dependencies, offline ASR cache, and .env API setup")
     p_doc.add_argument("--json", action="store_true", help="Output raw JSON diagnostics")
+    return parser
 
-    args = parser.parse_args()
 
+def _print_progress(stage: str, msg: str) -> None:
+    print(f"[{stage}] {msg}", file=sys.stderr, flush=True)
+
+
+def _handle_run(args: argparse.Namespace) -> None:
+    batch_mode = args.playlist or (args.out.suffix.lower() != ".md" and is_playlist_url(args.url))
+    if batch_mode:
+        out_dir = args.out if args.out.suffix.lower() != ".md" else args.out.parent
+        res = run_batch_pipeline(
+            args.url,
+            profile_path=args.profile,
+            out_dir=out_dir,
+            work_dir=args.work_dir,
+            mode=args.mode,
+            max_videos=args.max_videos,
+            use_vlm=not args.no_vlm,
+            max_keyframes=args.max_keyframes,
+            include_concept_graph=not args.no_graph,
+            export_to=args.export,
+            export_out=args.export_out,
+            cookies_from_browser=args.cookies_from_browser,
+            force=args.force,
+            progress_cb=_print_progress,
+        )
+    else:
+        res = run_standalone_pipeline(
+            source_url=args.url,
+            profile_path=args.profile,
+            out_md=args.out,
+            work_dir=args.work_dir,
+            assets_dir=args.assets_dir,
+            mode=args.mode,
+            use_vlm=not args.no_vlm,
+            max_keyframes=args.max_keyframes,
+            include_concept_graph=not args.no_graph,
+            export_to=args.export,
+            export_out=args.export_out,
+            cookies_from_browser=args.cookies_from_browser,
+            local_video=args.local_video,
+            progress_cb=_print_progress,
+        )
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+
+
+def _handle_doctor(args: argparse.Namespace) -> None:
+    rep = run_doctor()
+    if args.json:
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+    else:
+        print(f"KnowScribe {__version__} Doctor — {'READY' if rep['ready'] else 'ACTION NEEDED'}")
+        for chk in rep["checks"]:
+            tag = "OK" if chk["ok"] else ("OPT" if chk.get("optional") else "FAIL")
+            print(f"  [{tag:4s}] {chk['name']:12s}: {chk['detail']}")
+            if chk.get("fix"):
+                print(f"         -> {chk['fix']}")
+    if not rep["ready"]:
+        raise SystemExit(1)
+
+
+def _dispatch(args: argparse.Namespace) -> None:
     if args.command == "init-vault":
         init_obsidian_vault(args.vault)
         print(f"Initialized Obsidian Vault at {args.vault}")
@@ -203,8 +263,7 @@ def main() -> None:
         )
         print(f"Generated study note ({args.mode} mode) -> {args.out}")
     elif args.command == "export":
-        report = export_vault(args.source, args.to, args.out)
-        print(json.dumps(report, indent=2, ensure_ascii=False))
+        print(json.dumps(export_vault(args.source, args.to, args.out), indent=2, ensure_ascii=False))
     elif args.command == "sync":
         if args.to == "notion":
             res = push_note_to_notion(args.note, parent_page_id=args.notion_parent)
@@ -214,67 +273,23 @@ def main() -> None:
     elif args.command == "serve":
         serve_web_studio(args.vault, args.profiles, host=args.host, port=args.port)
     elif args.command == "run":
-        batch_mode = args.playlist or (args.out.suffix.lower() != ".md" and is_playlist_url(args.url))
-        try:
-            if batch_mode:
-                out_dir = args.out if args.out.suffix.lower() != ".md" else args.out.parent
-                res = run_batch_pipeline(
-                    args.url,
-                    profile_path=args.profile,
-                    out_dir=out_dir,
-                    work_dir=args.work_dir,
-                    mode=args.mode,
-                    max_videos=args.max_videos,
-                    use_vlm=not args.no_vlm,
-                    max_keyframes=args.max_keyframes,
-                    include_concept_graph=not args.no_graph,
-                    export_to=args.export,
-                    export_out=args.export_out,
-                    cookies_from_browser=args.cookies_from_browser,
-                    force=args.force,
-                    progress_cb=lambda st, msg: print(f"[{st}] {msg}", file=sys.stderr, flush=True),
-                )
-            else:
-                res = run_standalone_pipeline(
-                    source_url=args.url,
-                    profile_path=args.profile,
-                    out_md=args.out,
-                    work_dir=args.work_dir,
-                    assets_dir=args.assets_dir,
-                    mode=args.mode,
-                    use_vlm=not args.no_vlm,
-                    max_keyframes=args.max_keyframes,
-                    include_concept_graph=not args.no_graph,
-                    export_to=args.export,
-                    export_out=args.export_out,
-                    cookies_from_browser=args.cookies_from_browser,
-                    local_video=args.local_video,
-                    progress_cb=lambda st, msg: print(f"[{st}] {msg}", file=sys.stderr, flush=True),
-                )
-            print(json.dumps(res, indent=2, ensure_ascii=False))
-        except Exception as exc:
-            print(format_actionable_error(exc), file=sys.stderr)
-            raise SystemExit(1) from None
+        _handle_run(args)
     elif args.command == "run-course":
-        try:
-            res = run_course_pipeline(
-                args.url,
-                profile_path=args.profile,
-                out_dir=args.out_dir,
-                work_dir=args.work_dir,
-                mode=args.mode,
-                max_lectures=args.max_lectures,
-                html_path=args.html,
-                cookies_from_browser=args.cookies_from_browser,
-                export_to=args.export,
-                export_out=args.export_out,
-                force=args.force,
-                progress_cb=lambda st, msg: print(f"[{st}] {msg}", file=sys.stderr, flush=True),
-            )
-            print(json.dumps(res, indent=2, ensure_ascii=False))
-        except Exception as exc:
-            print(format_actionable_error(exc), file=sys.stderr)
-            raise SystemExit(1) from None
+        res = run_course_pipeline(
+            args.url,
+            profile_path=args.profile,
+            out_dir=args.out_dir,
+            work_dir=args.work_dir,
+            mode=args.mode,
+            max_lectures=args.max_lectures,
+            html_path=args.html,
+            cookies_from_browser=args.cookies_from_browser,
+            export_to=args.export,
+            export_out=args.export_out,
+            force=args.force,
+            progress_cb=_print_progress,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
     elif args.command == "audit":
         res = audit_note(args.note, assets_dir=args.assets_dir, prune_orphans=args.prune_orphans)
         print(json.dumps(res, indent=2, ensure_ascii=False))
@@ -290,18 +305,18 @@ def main() -> None:
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
     elif args.command == "doctor":
-        rep = run_doctor()
-        if args.json:
-            print(json.dumps(rep, indent=2, ensure_ascii=False))
-        else:
-            print(f"KnowScribe {__version__} Doctor — {'READY' if rep['ready'] else 'ACTION NEEDED'}")
-            for chk in rep["checks"]:
-                tag = "OK" if chk["ok"] else ("OPT" if chk.get("optional") else "FAIL")
-                print(f"  [{tag:4s}] {chk['name']:12s}: {chk['detail']}")
-                if chk.get("fix"):
-                    print(f"         -> {chk['fix']}")
-        if not rep["ready"]:
-            raise SystemExit(1)
+        _handle_doctor(args)
+
+
+def main() -> None:
+    args = build_parser().parse_args()
+    try:
+        _dispatch(args)
+    except SystemExit:
+        raise
+    except Exception as exc:
+        print(format_actionable_error(exc), file=sys.stderr)
+        raise SystemExit(1) from None
 
 
 if __name__ == "__main__":

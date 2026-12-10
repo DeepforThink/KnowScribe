@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import array
 import asyncio
 import json
 import os
 import shutil
 import subprocess
+import sys
+import tarfile
 import tempfile
+import wave
 from pathlib import Path
 from typing import Any
 
+import requests
 from openai import OpenAI
 
 from knowscribe.diagnostics import format_actionable_error
@@ -25,6 +30,17 @@ OPENAI_TTS_VOICES: tuple[str, str] = ("onyx", "nova")
 MACOS_SAY_VOICES: dict[str, tuple[str, str]] = {
     "zh": ("Tingting", "Meijia"),
     "en": ("Ralph", "Samantha"),
+}
+KOKORO_MODEL_NAME = "kokoro-int8-multi-lang-v1_1"
+KOKORO_URL = (
+    "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+    f"{KOKORO_MODEL_NAME}.tar.bz2"
+)
+KOKORO_MIRROR_PREFIXES = ("", "https://ghfast.top/", "https://gh-proxy.com/")
+# Kokoro v1.1 multi-lang speaker IDs: 0-2 English, 3-57 Chinese female (zf_*), 58-102 Chinese male (zm_*)
+KOKORO_SPEAKER_IDS: dict[str, tuple[int, int]] = {
+    "zh": (58, 3),  # Host A: Chinese male, Host B: Chinese female
+    "en": (2, 0),   # Host A: English voice 1, Host B: English voice 2
 }
 
 
@@ -128,10 +144,120 @@ async def _render_edge_tts_clips(turns: list[dict[str, str]], tmp_dir: Path, voi
     return clips
 
 
+def _ensure_kokoro_model(cache_root: Path | None = None) -> Path:
+    """Download and cache the quantized Kokoro v1.1 multi-language neural TTS model."""
+    base = cache_root or (Path.home() / ".cache" / "knowscribe" / "tts")
+    model_dir = base / KOKORO_MODEL_NAME
+    if (model_dir / "model.int8.onnx").is_file() and (model_dir / "voices.bin").is_file():
+        return model_dir
+
+    base.mkdir(parents=True, exist_ok=True)
+    archive = base / f"{KOKORO_MODEL_NAME}.tar.bz2"
+    if not archive.is_file():
+        urls: list[str] = []
+        explicit = os.getenv("KNOWSCRIBE_TTS_MODEL_URL", "").strip()
+        if explicit:
+            urls.append(explicit)
+        mirror = os.getenv("KNOWSCRIBE_ASR_MIRROR", "").strip()
+        if mirror:
+            urls.append(f"{mirror.rstrip('/')}/{KOKORO_URL}")
+        for pfx in KOKORO_MIRROR_PREFIXES:
+            cand = f"{pfx}{KOKORO_URL}" if pfx else KOKORO_URL
+            if cand not in urls:
+                urls.append(cand)
+
+        tmp_archive = archive.with_suffix(".part")
+        errors: list[str] = []
+        downloaded = False
+        for idx, url in enumerate(urls, 1):
+            try:
+                print(f"[KnowScribe TTS] Downloading Kokoro neural model ({idx}) from {url}", file=sys.stderr, flush=True)
+                with requests.get(url, stream=True, timeout=(15, 90)) as resp:
+                    resp.raise_for_status()
+                    with tmp_archive.open("wb") as f:
+                        for chunk in resp.iter_content(chunk_size=1024 * 512):
+                            if chunk:
+                                f.write(chunk)
+                tmp_archive.replace(archive)
+                downloaded = True
+                break
+            except Exception as exc:
+                errors.append(f"{url}: {exc}")
+                tmp_archive.unlink(missing_ok=True)
+        if not downloaded:
+            raise RuntimeError("Kokoro download failed: " + "; ".join(errors))
+
+    with tarfile.open(archive, "r:bz2") as tf:
+        tf.extractall(base)
+    archive.unlink(missing_ok=True)
+    return model_dir
+
+
+def _write_pcm16_wav(samples: list[float], sample_rate: int, out_wav: Path, pad_tail_sec: float = 0.35) -> Path:
+    pcm = array.array("h", (max(-32767, min(32767, int(s * 32767.0))) for s in samples))
+    if pad_tail_sec > 0:
+        pcm.extend([0] * int(sample_rate * pad_tail_sec))
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm.tobytes())
+    return out_wav
+
+
+def _render_kokoro_tts_clips(turns: list[dict[str, str]], tmp_dir: Path, language: str) -> list[Path]:
+    import sherpa_onnx
+
+    model_dir = _ensure_kokoro_model()
+    model_file = model_dir / "model.int8.onnx"
+    if not model_file.is_file():
+        model_file = model_dir / "model.onnx"
+    lexicons = [str(p) for p in (model_dir / "lexicon-zh.txt", model_dir / "lexicon-us-en.txt") if p.is_file()]
+    kokoro_kwargs: dict[str, Any] = {
+        "model": str(model_file),
+        "voices": str(model_dir / "voices.bin"),
+        "tokens": str(model_dir / "tokens.txt"),
+        "lexicon": ",".join(lexicons),
+    }
+
+    tts_config = sherpa_onnx.OfflineTtsConfig(
+        model=sherpa_onnx.OfflineTtsModelConfig(
+            kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(**kokoro_kwargs),
+            num_threads=4,
+            provider="cpu",
+        ),
+        max_num_sentences=1,
+    )
+    if not tts_config.validate():
+        raise RuntimeError(f"Invalid Kokoro TTS config in {model_dir}")
+    tts = sherpa_onnx.OfflineTts(tts_config)
+
+    sid_a, sid_b = KOKORO_SPEAKER_IDS.get(language, KOKORO_SPEAKER_IDS["en"])
+    ffmpeg = get_ffmpeg_binary()
+    clips: list[Path] = []
+    for idx, turn in enumerate(turns):
+        sid = sid_a if turn["speaker"] == "A" else sid_b
+        audio = tts.generate(turn["text"], sid=sid, speed=1.05)
+        wav_path = _write_pcm16_wav(audio.samples, audio.sample_rate, tmp_dir / f"turn_{idx:03d}.wav")
+        mp3_path = tmp_dir / f"turn_{idx:03d}.mp3"
+        r = subprocess.run(
+            [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(wav_path), "-ar", "24000", "-ac", "1", "-b:a", "128k", str(mp3_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if r.returncode != 0 or not mp3_path.is_file() or mp3_path.stat().st_size < 200:
+            raise RuntimeError(f"Kokoro FFmpeg encode failed: {r.stderr[-200:]}")
+        clips.append(mp3_path)
+    return clips
+
+
 def _render_openai_tts_clips(turns: list[dict[str, str]], tmp_dir: Path) -> list[Path]:
+    if not (os.getenv("TTS_API_KEY") or os.getenv("TTS_MODEL")):
+        raise RuntimeError("TTS_API_KEY / TTS_MODEL not explicitly configured.")
     api_key = os.getenv("TTS_API_KEY") or os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
     if not api_key:
-        raise RuntimeError("No TTS_API_KEY or LLM_API_KEY configured.")
+        raise RuntimeError("No TTS_API_KEY configured.")
     base_url = os.getenv("TTS_BASE_URL") or os.getenv("LLM_BASE_URL") or "https://api.openai.com/v1"
     model = os.getenv("TTS_MODEL") or "tts-1"
     client = OpenAI(api_key=api_key, base_url=base_url)
@@ -177,7 +303,9 @@ def _render_macos_say_clips(turns: list[dict[str, str]], tmp_dir: Path, language
 
 
 def synthesize_podcast_audio(script: dict[str, Any], out_mp3: Path, *, language: str = "zh") -> tuple[Path, str]:
-    """Synthesize a dual-host MP3 audio review with 3-tier TTS fallback (edge-tts -> OpenAI TTS -> macOS say)."""
+    """Synthesize a dual-host MP3 audio review with 4-tier TTS fallback:
+    edge-tts -> OpenAI-compatible Cloud TTS -> sherpa-onnx Kokoro v1.1 neural offline -> macOS say.
+    """
     load_dotenv_file()
     voices = VOICE_PAIRS.get(language, VOICE_PAIRS["en"])
     out_mp3.parent.mkdir(parents=True, exist_ok=True)
@@ -196,7 +324,7 @@ def synthesize_podcast_audio(script: dict[str, Any], out_mp3: Path, *, language:
         except Exception as exc:
             errors.append(f"edge-tts: {exc}")
 
-        # Tier 2: OpenAI-compatible Cloud TTS API
+        # Tier 2: OpenAI-compatible Cloud TTS API (when TTS_API_KEY / TTS_MODEL is configured)
         if not clips:
             try:
                 clips = _render_openai_tts_clips(script["turns"], tmp)
@@ -204,7 +332,15 @@ def synthesize_podcast_audio(script: dict[str, Any], out_mp3: Path, *, language:
             except Exception as exc:
                 errors.append(f"openai-tts: {exc}")
 
-        # Tier 3: macOS native offline `say`
+        # Tier 3: sherpa-onnx Kokoro v1.1 offline neural TTS (103 natural voices, Python 3.10-3.15)
+        if not clips:
+            try:
+                clips = _render_kokoro_tts_clips(script["turns"], tmp, language)
+                backend_used = "sherpa-onnx-kokoro-v1.1 (offline neural)"
+            except Exception as exc:
+                errors.append(f"kokoro-tts: {exc}")
+
+        # Tier 4: macOS native offline `say` (last resort)
         if not clips:
             try:
                 clips = _render_macos_say_clips(script["turns"], tmp, language)

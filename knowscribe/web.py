@@ -28,7 +28,8 @@ from typing import Any
 import yaml
 
 from knowscribe import __version__
-from knowscribe.exporters import SUPPORTED_TARGETS, export_vault
+from knowscribe.exporters import SUPPORTED_TARGETS, build_knowledge_graph, export_vault
+from knowscribe.exporters.graph import render_graph_html
 from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES
 
@@ -82,7 +83,8 @@ HTML_PAGE = """<!doctype html>
       <button class="tab active" onclick="showTab('export', this)">1. Multi-App Export</button>
       <button class="tab" onclick="showTab('vault', this)">2. Vault Explorer</button>
       <button class="tab" onclick="showTab('profiles', this)">3. Domain Profiles (12)</button>
-      <button class="tab" onclick="showTab('crawl', this)">4. Course URL Crawler</button>
+      <button class="tab" onclick="showTab('graph', this)">4. Knowledge Graph</button>
+      <button class="tab" onclick="showTab('crawl', this)">5. Course URL Crawler</button>
     </div>
 
     <section id="tab-export" class="card">
@@ -104,6 +106,7 @@ HTML_PAGE = """<!doctype html>
             <option value="github">GitHub Markdown (with HTML width attributes)</option>
             <option value="anki">Anki Spaced-Repetition Deck (.tsv + MathJax)</option>
             <option value="mindmap">XMind / Markmap Outline + Interactive HTML</option>
+            <option value="graph">Knowledge Relationship Graph (Mermaid + Obsidian .canvas + HTML)</option>
           </select>
         </div>
       </div>
@@ -126,6 +129,15 @@ HTML_PAGE = """<!doctype html>
       <h2 style="margin-top:0">Built-in Domain Profiles &amp; Synthesis Modes</h2>
       <div id="modes-bar" style="margin-bottom:14px"></div>
       <div class="grid" id="profiles-grid"></div>
+    </section>
+
+    <section id="tab-graph" class="card hidden">
+      <h2 style="margin-top:0">Interactive Knowledge Relationship Graph</h2>
+      <div style="display:flex;gap:10px;margin:12px 0;align-items:center">
+        <select id="graph-source" style="max-width:420px"></select>
+        <button class="primary" onclick="loadGraph()">Render Graph</button>
+      </div>
+      <iframe id="graph-frame" style="width:100%;height:560px;border:1px solid var(--border);border-radius:8px;background:#0b0f17"></iframe>
     </section>
 
     <section id="tab-crawl" class="card hidden">
@@ -157,6 +169,8 @@ HTML_PAGE = """<!doctype html>
 
       const sel = document.getElementById('exp-source');
       sel.innerHTML = data.folders.map(f => `<option value="${f}">${f || '(Entire KnowledgeVault)'}</option>`).join('');
+      const gsel = document.getElementById('graph-source');
+      gsel.innerHTML = sel.innerHTML;
 
       const list = document.getElementById('note-list');
       list.innerHTML = data.notes.map(n =>
@@ -191,6 +205,11 @@ HTML_PAGE = """<!doctype html>
       st.className = 'status-ok';
       st.textContent = `Generating ${target} export bundle for "${src || 'KnowledgeVault'}"...`;
       window.location.href = `/api/export?source=${encodeURIComponent(src)}&to=${encodeURIComponent(target)}`;
+    }
+
+    function loadGraph() {
+      const src = document.getElementById('graph-source').value;
+      document.getElementById('graph-frame').src = '/api/graph.html?source=' + encodeURIComponent(src);
     }
 
     async function runCrawl() {
@@ -334,6 +353,29 @@ def create_server(vault_dir: Path, profiles_dir: Path, host: str = "127.0.0.1", 
                     self.send_header("Content-Length", str(len(data)))
                     self.end_headers()
                     self.wfile.write(data)
+                except Exception as exc:
+                    self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+                return
+
+            if parsed.path == "/api/graph":
+                rel = qs.get("source", [""])[0]
+                try:
+                    src = _safe_resolve(vault_dir, rel)
+                    self._send_json(build_knowledge_graph(src))
+                except Exception as exc:
+                    self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+                return
+
+            if parsed.path == "/api/graph.html":
+                rel = qs.get("source", [""])[0]
+                try:
+                    src = _safe_resolve(vault_dir, rel)
+                    raw = render_graph_html(build_knowledge_graph(src)).encode("utf-8")
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Length", str(len(raw)))
+                    self.end_headers()
+                    self.wfile.write(raw)
                 except Exception as exc:
                     self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
                 return

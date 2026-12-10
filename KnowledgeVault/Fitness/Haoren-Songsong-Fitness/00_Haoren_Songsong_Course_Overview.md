@@ -15,7 +15,7 @@ tags:
 
 # Haoren Songsong Complete Fitness Knowledge Base
 
-Vault Home: [[00_Vault_Home]] · Creator Space: [Bilibili UID 2078781964](https://space.bilibili.com/2078781964)
+Vault Home: [[00_Vault_Home]] · Knowledge Graph: [[00_Knowledge_Graph|Mermaid Graph]] · [[00_Knowledge_Graph.canvas|Obsidian Canvas]] · Creator Space: [Bilibili UID 2078781964](https://space.bilibili.com/2078781964)
 
 本知识库完整收录 B 站频道全部 **12 期**体系长课（总时长约 **12 小时 10 分钟**），从零基础训练分化与配重、生活化减脂与科学饮食，一路打通到中阶功能解剖与关节生物力学。每篇笔记内的全部解剖图、力矩曲线与配餐表格均附带**点击直达对应秒数的 B 站跳转链接**，方便随时回看原画面验证细节。
 

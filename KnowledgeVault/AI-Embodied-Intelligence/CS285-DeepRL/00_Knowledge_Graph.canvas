@@ -1,0 +1,1346 @@
+{
+  "nodes": [
+    {
+      "id": "group_0",
+      "type": "group",
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 722,
+      "color": "4",
+      "label": "Foundations"
+    },
+    {
+      "id": "card_N01",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/01_Introduction.md",
+      "x": 40,
+      "y": 70,
+      "width": 340,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "card_N02",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/02_Behavioral_Cloning_Part1.md",
+      "x": 40,
+      "y": 234,
+      "width": 340,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "card_N03",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/03_Behavioral_Cloning_Part2.md",
+      "x": 40,
+      "y": 398,
+      "width": 340,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "card_N04",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/04_RL_Basics.md",
+      "x": 40,
+      "y": 562,
+      "width": 340,
+      "height": 120,
+      "color": "4"
+    },
+    {
+      "id": "group_1",
+      "type": "group",
+      "x": 530,
+      "y": 0,
+      "width": 820,
+      "height": 558,
+      "color": "5",
+      "label": "Core Methods"
+    },
+    {
+      "id": "card_N05",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/05_Policy_Gradients.md",
+      "x": 570,
+      "y": 70,
+      "width": 340,
+      "height": 120,
+      "color": "5"
+    },
+    {
+      "id": "card_N06",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/06_Actor_Critic.md",
+      "x": 970,
+      "y": 70,
+      "width": 340,
+      "height": 120,
+      "color": "5"
+    },
+    {
+      "id": "card_N07",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/07_Value_Based_RL.md",
+      "x": 570,
+      "y": 234,
+      "width": 340,
+      "height": 120,
+      "color": "5"
+    },
+    {
+      "id": "card_N08",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/08_Q_Learning_in_Practice.md",
+      "x": 970,
+      "y": 234,
+      "width": 340,
+      "height": 120,
+      "color": "5"
+    },
+    {
+      "id": "card_N09",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/09_Off_Policy_Policy_Gradients.md",
+      "x": 570,
+      "y": 398,
+      "width": 340,
+      "height": 120,
+      "color": "5"
+    },
+    {
+      "id": "card_N10",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/10_Advanced_Policy_Gradients_TRPO_PPO.md",
+      "x": 970,
+      "y": 398,
+      "width": 340,
+      "height": 120,
+      "color": "5"
+    },
+    {
+      "id": "group_2",
+      "type": "group",
+      "x": 1460,
+      "y": 0,
+      "width": 820,
+      "height": 722,
+      "color": "6",
+      "label": "Advanced Topics"
+    },
+    {
+      "id": "card_N11",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/11_Variational_Inference.md",
+      "x": 1500,
+      "y": 70,
+      "width": 340,
+      "height": 120,
+      "color": "6"
+    },
+    {
+      "id": "card_N12",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/12_Variational_Inference_in_RL.md",
+      "x": 1900,
+      "y": 70,
+      "width": 340,
+      "height": 120,
+      "color": "6"
+    },
+    {
+      "id": "card_N13",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/13_Control_as_Inference.md",
+      "x": 1500,
+      "y": 234,
+      "width": 340,
+      "height": 120,
+      "color": "6"
+    },
+    {
+      "id": "card_N14",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/14_LLM_RL.md",
+      "x": 1900,
+      "y": 234,
+      "width": 340,
+      "height": 120,
+      "color": "6"
+    },
+    {
+      "id": "card_N15",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/15_Model_Based_RL_Part1.md",
+      "x": 1500,
+      "y": 398,
+      "width": 340,
+      "height": 120,
+      "color": "6"
+    },
+    {
+      "id": "card_N16",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/16_Model_Based_RL_Part2.md",
+      "x": 1900,
+      "y": 398,
+      "width": 340,
+      "height": 120,
+      "color": "6"
+    },
+    {
+      "id": "card_N17",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/17_Offline_RL_Part1.md",
+      "x": 1500,
+      "y": 562,
+      "width": 340,
+      "height": 120,
+      "color": "6"
+    },
+    {
+      "id": "card_N18",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/18_Offline_RL_Part2.md",
+      "x": 1900,
+      "y": 562,
+      "width": 340,
+      "height": 120,
+      "color": "6"
+    },
+    {
+      "id": "group_3",
+      "type": "group",
+      "x": 2390,
+      "y": 0,
+      "width": 820,
+      "height": 722,
+      "color": "2",
+      "label": "Frontier & Synthesis"
+    },
+    {
+      "id": "card_N19",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/19_Exploration.md",
+      "x": 2430,
+      "y": 70,
+      "width": 340,
+      "height": 120,
+      "color": "2"
+    },
+    {
+      "id": "card_N20",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/20_RL_Theory.md",
+      "x": 2830,
+      "y": 70,
+      "width": 340,
+      "height": 120,
+      "color": "2"
+    },
+    {
+      "id": "card_N21",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/21_Midterm_Review_Part1.md",
+      "x": 2430,
+      "y": 234,
+      "width": 340,
+      "height": 120,
+      "color": "2"
+    },
+    {
+      "id": "card_N22",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/22_Midterm_Review_Part2.md",
+      "x": 2830,
+      "y": 234,
+      "width": 340,
+      "height": 120,
+      "color": "2"
+    },
+    {
+      "id": "card_N23",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/23_Advanced_Exploration_and_Skills.md",
+      "x": 2430,
+      "y": 398,
+      "width": 340,
+      "height": 120,
+      "color": "2"
+    },
+    {
+      "id": "card_N24",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/24_Multi_Task_and_Hierarchical_RL.md",
+      "x": 2830,
+      "y": 398,
+      "width": 340,
+      "height": 120,
+      "color": "2"
+    },
+    {
+      "id": "card_N25",
+      "type": "file",
+      "file": "AI-Embodied-Intelligence/CS285-DeepRL/25_Challenges_and_Open_Problems.md",
+      "x": 2430,
+      "y": 562,
+      "width": 340,
+      "height": 120,
+      "color": "2"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_0",
+      "fromNode": "card_N01",
+      "toNode": "card_N02",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_1",
+      "fromNode": "card_N02",
+      "toNode": "card_N01",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_2",
+      "fromNode": "card_N02",
+      "toNode": "card_N03",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_3",
+      "fromNode": "card_N03",
+      "toNode": "card_N02",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_4",
+      "fromNode": "card_N03",
+      "toNode": "card_N04",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_5",
+      "fromNode": "card_N04",
+      "toNode": "card_N03",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_6",
+      "fromNode": "card_N04",
+      "toNode": "card_N05",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_7",
+      "fromNode": "card_N05",
+      "toNode": "card_N04",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_8",
+      "fromNode": "card_N05",
+      "toNode": "card_N06",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_9",
+      "fromNode": "card_N06",
+      "toNode": "card_N05",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_10",
+      "fromNode": "card_N06",
+      "toNode": "card_N07",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_11",
+      "fromNode": "card_N07",
+      "toNode": "card_N06",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_12",
+      "fromNode": "card_N07",
+      "toNode": "card_N08",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_13",
+      "fromNode": "card_N08",
+      "toNode": "card_N07",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_14",
+      "fromNode": "card_N08",
+      "toNode": "card_N09",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_15",
+      "fromNode": "card_N09",
+      "toNode": "card_N08",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_16",
+      "fromNode": "card_N09",
+      "toNode": "card_N10",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_17",
+      "fromNode": "card_N10",
+      "toNode": "card_N09",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_18",
+      "fromNode": "card_N10",
+      "toNode": "card_N11",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_19",
+      "fromNode": "card_N11",
+      "toNode": "card_N10",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_20",
+      "fromNode": "card_N11",
+      "toNode": "card_N12",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_21",
+      "fromNode": "card_N11",
+      "toNode": "card_N05",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_22",
+      "fromNode": "card_N11",
+      "toNode": "card_N13",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_23",
+      "fromNode": "card_N12",
+      "toNode": "card_N11",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_24",
+      "fromNode": "card_N12",
+      "toNode": "card_N13",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_25",
+      "fromNode": "card_N12",
+      "toNode": "card_N03",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_26",
+      "fromNode": "card_N12",
+      "toNode": "card_N14",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_27",
+      "fromNode": "card_N13",
+      "toNode": "card_N12",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_28",
+      "fromNode": "card_N13",
+      "toNode": "card_N14",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_29",
+      "fromNode": "card_N13",
+      "toNode": "card_N11",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_30",
+      "fromNode": "card_N14",
+      "toNode": "card_N13",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_31",
+      "fromNode": "card_N14",
+      "toNode": "card_N15",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_32",
+      "fromNode": "card_N14",
+      "toNode": "card_N05",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_33",
+      "fromNode": "card_N14",
+      "toNode": "card_N02",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_34",
+      "fromNode": "card_N14",
+      "toNode": "card_N10",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_35",
+      "fromNode": "card_N14",
+      "toNode": "card_N12",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_36",
+      "fromNode": "card_N15",
+      "toNode": "card_N14",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_37",
+      "fromNode": "card_N15",
+      "toNode": "card_N16",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_38",
+      "fromNode": "card_N15",
+      "toNode": "card_N17",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_39",
+      "fromNode": "card_N15",
+      "toNode": "card_N19",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_40",
+      "fromNode": "card_N16",
+      "toNode": "card_N15",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_41",
+      "fromNode": "card_N16",
+      "toNode": "card_N17",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_42",
+      "fromNode": "card_N16",
+      "toNode": "card_N02",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_43",
+      "fromNode": "card_N17",
+      "toNode": "card_N16",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_44",
+      "fromNode": "card_N17",
+      "toNode": "card_N18",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_45",
+      "fromNode": "card_N17",
+      "toNode": "card_N15",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_46",
+      "fromNode": "card_N18",
+      "toNode": "card_N17",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_47",
+      "fromNode": "card_N18",
+      "toNode": "card_N19",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_48",
+      "fromNode": "card_N19",
+      "toNode": "card_N18",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_49",
+      "fromNode": "card_N19",
+      "toNode": "card_N20",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_50",
+      "fromNode": "card_N20",
+      "toNode": "card_N19",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_51",
+      "fromNode": "card_N20",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_52",
+      "fromNode": "card_N20",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_53",
+      "fromNode": "card_N21",
+      "toNode": "card_N20",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_54",
+      "fromNode": "card_N21",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_55",
+      "fromNode": "card_N22",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_56",
+      "fromNode": "card_N22",
+      "toNode": "card_N23",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_57",
+      "fromNode": "card_N22",
+      "toNode": "card_N19",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_58",
+      "fromNode": "card_N22",
+      "toNode": "card_N20",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_59",
+      "fromNode": "card_N23",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_60",
+      "fromNode": "card_N23",
+      "toNode": "card_N24",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_61",
+      "fromNode": "card_N24",
+      "toNode": "card_N23",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_62",
+      "fromNode": "card_N24",
+      "toNode": "card_N25",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_63",
+      "fromNode": "card_N25",
+      "toNode": "card_N24",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ref",
+      "color": "4"
+    },
+    {
+      "id": "edge_64",
+      "fromNode": "card_N01",
+      "toNode": "card_N02",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_65",
+      "fromNode": "card_N02",
+      "toNode": "card_N03",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_66",
+      "fromNode": "card_N03",
+      "toNode": "card_N04",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_67",
+      "fromNode": "card_N04",
+      "toNode": "card_N05",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_68",
+      "fromNode": "card_N05",
+      "toNode": "card_N06",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_69",
+      "fromNode": "card_N06",
+      "toNode": "card_N07",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_70",
+      "fromNode": "card_N07",
+      "toNode": "card_N08",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_71",
+      "fromNode": "card_N08",
+      "toNode": "card_N09",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_72",
+      "fromNode": "card_N09",
+      "toNode": "card_N10",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_73",
+      "fromNode": "card_N10",
+      "toNode": "card_N11",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_74",
+      "fromNode": "card_N11",
+      "toNode": "card_N12",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_75",
+      "fromNode": "card_N12",
+      "toNode": "card_N13",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_76",
+      "fromNode": "card_N13",
+      "toNode": "card_N14",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_77",
+      "fromNode": "card_N14",
+      "toNode": "card_N15",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_78",
+      "fromNode": "card_N15",
+      "toNode": "card_N16",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_79",
+      "fromNode": "card_N16",
+      "toNode": "card_N17",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_80",
+      "fromNode": "card_N17",
+      "toNode": "card_N18",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_81",
+      "fromNode": "card_N18",
+      "toNode": "card_N19",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_82",
+      "fromNode": "card_N19",
+      "toNode": "card_N20",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_83",
+      "fromNode": "card_N20",
+      "toNode": "card_N21",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_84",
+      "fromNode": "card_N21",
+      "toNode": "card_N22",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_85",
+      "fromNode": "card_N22",
+      "toNode": "card_N23",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_86",
+      "fromNode": "card_N23",
+      "toNode": "card_N24",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_87",
+      "fromNode": "card_N24",
+      "toNode": "card_N25",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "edge_88",
+      "fromNode": "card_N01",
+      "toNode": "card_N25",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "embodied-ai, learning",
+      "color": "5"
+    },
+    {
+      "id": "edge_89",
+      "fromNode": "card_N01",
+      "toNode": "card_N12",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "data, imitation",
+      "color": "5"
+    },
+    {
+      "id": "edge_90",
+      "fromNode": "card_N02",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "compounding, distributional",
+      "color": "5"
+    },
+    {
+      "id": "edge_91",
+      "fromNode": "card_N02",
+      "toNode": "card_N18",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "divergence, from",
+      "color": "5"
+    },
+    {
+      "id": "edge_92",
+      "fromNode": "card_N03",
+      "toNode": "card_N18",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "action, flow",
+      "color": "5"
+    },
+    {
+      "id": "edge_93",
+      "fromNode": "card_N04",
+      "toNode": "card_N18",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "algorithm, implicit",
+      "color": "5"
+    },
+    {
+      "id": "edge_94",
+      "fromNode": "card_N04",
+      "toNode": "card_N20",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "convergence, horizon",
+      "color": "5"
+    },
+    {
+      "id": "edge_95",
+      "fromNode": "card_N05",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "advantage, baseline",
+      "color": "5"
+    },
+    {
+      "id": "edge_96",
+      "fromNode": "card_N06",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "actor, actor-critic",
+      "color": "5"
+    },
+    {
+      "id": "edge_97",
+      "fromNode": "card_N06",
+      "toNode": "card_N08",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "bias, buffer",
+      "color": "5"
+    },
+    {
+      "id": "edge_98",
+      "fromNode": "card_N07",
+      "toNode": "card_N20",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "contraction, convergence",
+      "color": "5"
+    },
+    {
+      "id": "edge_99",
+      "fromNode": "card_N07",
+      "toNode": "card_N13",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "actor, critic",
+      "color": "5"
+    },
+    {
+      "id": "edge_100",
+      "fromNode": "card_N08",
+      "toNode": "card_N13",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "function, gradient",
+      "color": "5"
+    },
+    {
+      "id": "edge_101",
+      "fromNode": "card_N08",
+      "toNode": "card_N16",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "gradient, learning",
+      "color": "5"
+    },
+    {
+      "id": "edge_102",
+      "fromNode": "card_N09",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "importance, policy",
+      "color": "5"
+    },
+    {
+      "id": "edge_103",
+      "fromNode": "card_N10",
+      "toNode": "card_N18",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "bound, closed",
+      "color": "5"
+    },
+    {
+      "id": "edge_104",
+      "fromNode": "card_N10",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "bound, from",
+      "color": "5"
+    },
+    {
+      "id": "edge_105",
+      "fromNode": "card_N11",
+      "toNode": "card_N14",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "classic, derivation",
+      "color": "5"
+    },
+    {
+      "id": "edge_106",
+      "fromNode": "card_N12",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "control, control-as-inference",
+      "color": "5"
+    },
+    {
+      "id": "edge_107",
+      "fromNode": "card_N12",
+      "toNode": "card_N18",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "action, diffusion",
+      "color": "5"
+    },
+    {
+      "id": "edge_108",
+      "fromNode": "card_N13",
+      "toNode": "card_N16",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "backward, exact",
+      "color": "5"
+    },
+    {
+      "id": "edge_109",
+      "fromNode": "card_N13",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "actor, critic",
+      "color": "5"
+    },
+    {
+      "id": "edge_110",
+      "fromNode": "card_N14",
+      "toNode": "card_N18",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "baseline, closed",
+      "color": "5"
+    },
+    {
+      "id": "edge_111",
+      "fromNode": "card_N14",
+      "toNode": "card_N16",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "closed, exact",
+      "color": "5"
+    },
+    {
+      "id": "edge_112",
+      "fromNode": "card_N15",
+      "toNode": "card_N18",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "algorithm, mathcal",
+      "color": "5"
+    },
+    {
+      "id": "edge_113",
+      "fromNode": "card_N16",
+      "toNode": "card_N18",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "based, closed",
+      "color": "5"
+    },
+    {
+      "id": "edge_114",
+      "fromNode": "card_N16",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "based, learning",
+      "color": "5"
+    },
+    {
+      "id": "edge_115",
+      "fromNode": "card_N17",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "actor, critic",
+      "color": "5"
+    },
+    {
+      "id": "edge_116",
+      "fromNode": "card_N18",
+      "toNode": "card_N22",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "based, diffusion",
+      "color": "5"
+    },
+    {
+      "id": "edge_117",
+      "fromNode": "card_N18",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "actor, baseline",
+      "color": "5"
+    },
+    {
+      "id": "edge_118",
+      "fromNode": "card_N19",
+      "toNode": "card_N21",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "error, reinforcement-learning",
+      "color": "5"
+    },
+    {
+      "id": "edge_119",
+      "fromNode": "card_N21",
+      "toNode": "card_N24",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "equiv, from",
+      "color": "5"
+    },
+    {
+      "id": "edge_120",
+      "fromNode": "card_N22",
+      "toNode": "card_N25",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "based, control",
+      "color": "5"
+    },
+    {
+      "id": "edge_121",
+      "fromNode": "card_N23",
+      "toNode": "card_N25",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "control, reinforcement-learning",
+      "color": "5"
+    }
+  ]
+}

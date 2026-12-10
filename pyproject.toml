@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "knowscribe"
-version = "0.4.0"
+version = "0.5.0"
 description = "Turn video courses and instructional series into structured local Markdown notes with verified visuals, clickable video timestamps, and multi-app export."
 readme = "README.md"
 requires-python = ">=3.10"

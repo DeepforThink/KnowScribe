@@ -63,10 +63,13 @@ KnowScribe fuses the strongest patterns from modern open-source PKM & summarizat
 
 ---
 
-## Step 4: Export to Any Note App & Run Final Audit
+## Step 4: Generate Knowledge Graph, Export & Run Final Audit
 
 ```bash
-# Export to Notion, Logseq, SiYuan, Yuque/Feishu, Anki, Mindmap, or ALL at once
+# Build cross-note Mermaid graph + Obsidian .canvas whiteboard for the finished series
+knowscribe graph ./KnowledgeVault/<Domain>/<Series> --canvas-prefix <Domain>/<Series> --no-html
+
+# Export to Notion, Logseq, SiYuan, Yuque/Feishu, Anki, Mindmap, Graph, or ALL at once
 knowscribe export ./KnowledgeVault/<Domain>/<Series> --to all --out ./exports/all
 
 # Optional direct API push

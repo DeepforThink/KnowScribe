@@ -28,7 +28,7 @@
 | **输入来源** | 单条视频链接 / 字幕文本 | 官网 PDF 讲义 + 播放列表；无外挂字幕时自动提取完整音轨与视频帧 |
 | **版本核对** | 给什么链接就总结什么 | `verify-alignment` 自动检测学期与内容错位（如 Spring 2026 讲义配 Fall 2023 视频） |
 | **视觉配图** | 纯文字或随机截图 | 矢量渲染讲义图解，或按边缘清晰度抽帧并附带可点击的 `?t=秒数` 原视频跳转链接 |
-| **数据归属** | 锁在网页端 | 本地纯 Markdown（Obsidian 原生），一键导出至 Notion、Logseq、思源、语雀/飞书、Anki 与脑图 |
+| **数据归属** | 锁在网页端 | 本地纯 Markdown + Obsidian `.canvas` 知识关系图，一键导出至 Notion、Logseq、思源、语雀/飞书、Anki 与脑图 |
 
 ---
 
@@ -38,9 +38,9 @@
 
 | 系列 | 数据形态 | 收录规模 | 入口 |
 | :--- | :--- | :--- | :--- |
-| **UC Berkeley CS 185/285 (Spring 2026)** | 官方 PDF 讲义 + 字幕（零视频下载） | 全 25 讲 · 63 张图解 | [00_CS285_Course_Overview.md](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) |
-| **好人松松（B站全频道）** | 16:9 无外挂字幕长视频（全量音频 + 抽帧） | 全部 12 集（约 12h）· 88 张图 · 134 处跳转 | [00_Haoren_Songsong_Course_Overview.md](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Haoren_Songsong_Course_Overview.md) |
-| **谭成义（核心训练教学）** | 9:16 健身房实拍（剔除 Vlog，按部位合并去重） | 56 期 → 7 篇手册（约 15h）· 84 张图 · 174 处跳转 | [00_Tan_Chengyi_Training_Overview.md](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview.md) |
+| **UC Berkeley CS 185/285 (Spring 2026)** | 官方 PDF 讲义 + 字幕（零视频下载） | 全 25 讲 · 63 张图解 | [总览](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) · [关系图](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_Knowledge_Graph.md) · [白板](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_Knowledge_Graph.canvas) |
+| **好人松松（B站全频道）** | 16:9 无外挂字幕长视频（全量音频 + 抽帧） | 全部 12 集（约 12h）· 88 张图 · 134 处跳转 | [总览](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Haoren_Songsong_Course_Overview.md) · [关系图](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Knowledge_Graph.md) · [白板](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Knowledge_Graph.canvas) |
+| **谭成义（核心训练教学）** | 9:16 健身房实拍（剔除 Vlog，按部位合并去重） | 56 期 → 7 篇手册（约 15h）· 84 张图 · 174 处跳转 | [总览](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview.md) · [关系图](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Knowledge_Graph.md) · [白板](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Knowledge_Graph.canvas) |
 
 ### 实测生成效果（取自 `KnowledgeVault/`）
 
@@ -155,7 +155,7 @@ knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" \
   --export all
 ```
 
-`knowscribe run` 内置断点续传状态机（`job_state.json`），自动串联：视频/音轨提取 → 平台字幕或本地离线 SenseVoiceSmall 转写 → Stage 1 大纲与关键画面时间点规划 → 视觉模型（VLM）审图与去废帧（`visual_judge.py`）→ Stage 2 写作与 `?t=秒数` 跳转链接生成 → 自动质检与自修复（`knowscribe audit`）。
+`knowscribe run` 内置断点续传状态机（`job_state.json`），自动串联：视频/音轨提取 → 平台字幕或本地离线 SenseVoiceSmall 转写 → Stage 1 大纲与关键画面时间点规划 → 视觉模型（VLM）审图与去废帧（`visual_judge.py`）→ Stage 2 写作与 `?t=秒数` 跳转链接生成 → 文末概念关系图（`## Concept Relationship Graph` Mermaid，可用 `--no-graph` 关闭）→ 自动质检与自修复（`knowscribe audit`）。
 
 ### 作为 AI 编程助手 Skill 使用
 
@@ -177,6 +177,7 @@ knowscribe export KnowledgeVault/Fitness/Haoren-Songsong-Fitness --to logseq --o
 knowscribe export KnowledgeVault/Fitness/Haoren-Songsong-Fitness --to siyuan --out exports/siyuan
 knowscribe export KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --to anki --out exports/anki
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to mindmap --out exports/mindmap
+knowscribe graph  KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --out-dir exports/graph
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out exports/all
 ```
 
@@ -187,6 +188,7 @@ knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out
 - `markdown` / `yuque` / `feishu` / `github`：通用 CommonMark/GFM，去除 Obsidian 私有语法（`github` 保留 `<img width="...">`）。
 - `anki`：导出 UTF-8 `.tsv` 牌组，行内公式转为 MathJax `\(...\)`，自动提取概念卡与 ❌/✅ 正误对比卡。
 - `mindmap`：导出 XMind / Markmap 可导入的 `.md` 大纲与独立交互式 `.html` 脑图。
+- `graph` / `canvas`：零 LLM 成本扫描整个知识库，生成 `00_Knowledge_Graph.md`（按模块分组的 Mermaid 关系图 + 双链索引）、`00_Knowledge_Graph.canvas`（Obsidian JSON Canvas 1.0 可拖拽白板）及零外部 CDN 的交互式 `knowledge_graph.html`（亦可在 `knowscribe serve` 的 **Knowledge Graph** 标签页直接交互浏览）。
 
 ---
 
@@ -226,7 +228,7 @@ flowchart LR
         Q --> V["KnowledgeVault/<br/>(Obsidian Markdown)"]
         V --> X1["Notion (导入包 + API)"]
         V --> X2["Logseq / 思源 / GFM"]
-        V --> X3["Anki 牌组 & 思维导图"]
+        V --> X3["Anki / 脑图 / 知识图谱与白板"]
         V --> W["web.py (`knowscribe serve`)"]
     end
 ```
@@ -237,7 +239,7 @@ flowchart LR
 2. **双路径视觉感知（`knowscribe/perception/`）**：有官方 PDF 的高校课程不下载视频，直接用 `pypdfium2` 矢量渲染讲义页（`slide_processor`）；无外挂字幕的实拍视频用 `imageio-ffmpeg` 在语义锚点窗口内按边缘清晰度挑帧（`keyframe_extractor`），再送入视觉模型（`visual_judge`）剔除纯口播与模糊帧并自动清理废图。
 3. **领域规则驱动写作（`knowscribe/synthesis/` + `profiles/`）**：12 份 YAML 领域模板把各学科的视觉重点和写作底线与核心代码解耦。Stage 1 规划英文标题、跨集符号表（`course_memory.json`）与关键帧时间点；Stage 2 分节写作，并按横竖屏比例生成带 `?t=秒数` 跳转链接的配图表格。
 4. **断点续传编排与自动质检（`knowscribe/pipeline.py`、`knowscribe/quality/`）**：`knowscribe run` 通过 `job_state.json` 记录各阶段产物支持断点续跑；成稿后由 `auditor` 自动校验零缺图、零孤立 PNG、零中文标题、100% 跳转链接与零转述套话，不通过时触发一轮定向自修复。
-5. **本地事实源与多端导出（`knowscribe/exporters/`、`knowscribe/web.py`）**：永久笔记与精选配图存放在 `KnowledgeVault/`，临时视频与导出产物通过 `.gitignore` 隔离在 `data/` 与 `exports/`。统一转换内核 `export_markdown_tree` 配合注册表分发至 Notion、Logseq、思源、语雀/飞书/GitHub、Anki 与思维导图，既可命令行调用，也可通过标准库 Web Studio 浏览器操作。
+5. **本地事实源、知识图谱与多端导出（`knowscribe/exporters/`、`knowscribe/web.py`）**：永久笔记与精选配图存放在 `KnowledgeVault/`，临时视频与导出产物通过 `.gitignore` 隔离在 `data/` 与 `exports/`。`exporters/graph.py` 本地解析双链、模块顺序与共享概念，输出 Mermaid 图、Obsidian `.canvas` 白板与交互式力导向图；统一转换内核 `export_markdown_tree` 配合注册表分发至 Notion、Logseq、思源、语雀/飞书/GitHub、Anki 与思维导图，既可命令行调用，也可通过标准库 Web Studio 浏览器操作。
 
 ```text
 knowscribe/
@@ -245,10 +247,10 @@ knowscribe/
 ├── perception/    # slide_processor（pypdf + pypdfium2）、keyframe_extractor、visual_judge（VLM 审图）
 ├── synthesis/     # insight_miner、note_writer（两阶段写作 + 4 模式）、course_memory
 ├── quality/       # auditor（`knowscribe audit`：中文标题/孤立图/跳转链接/套话质检）
-├── exporters/     # obsidian、notion、logseq、siyuan、anki、mindmap、converters、registry
+├── exporters/     # obsidian、notion、logseq、siyuan、anki、mindmap、graph（Mermaid/Canvas/HTML）、converters、registry
 ├── pipeline.py    # 独立断点续传编排器（`knowscribe run`）
-├── web.py         # 标准库 Web 控制台（`knowscribe serve`）
-└── cli.py         # 12 个 CLI 子命令
+├── web.py         # 标准库 Web 控制台（`knowscribe serve`，笔记/图谱/导出）
+└── cli.py         # 13 个 CLI 子命令
 ```
 
 ### 写作模式（`--mode`）
@@ -290,6 +292,7 @@ knowscribe verify-alignment --slides-json data/lec4_slides.json --transcript-jso
 knowscribe keyframe --video data/video.mp4 --timestamp 182 --out KnowledgeVault/assets/frame.png
 knowscribe synthesize --profile profiles/academic_math.yaml --mode textbook --slides-json data/lec4_slides.json --transcript-json data/lec4_transcript.json --out KnowledgeVault/04_RL_Basics.md --memory KnowledgeVault/course_memory.json --assets-prefix assets/lec04
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out exports/all
+knowscribe graph KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --canvas-prefix AI-Embodied-Intelligence/CS285-DeepRL --no-html
 knowscribe sync --note KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md --to notion
 knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" --profile profiles/fitness_biomechanics.yaml --out KnowledgeVault/07_Plateau.md --export all
 knowscribe audit KnowledgeVault/07_Plateau.md --assets-dir KnowledgeVault/assets/07_plateau --prune-orphans

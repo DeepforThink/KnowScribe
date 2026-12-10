@@ -15,7 +15,7 @@ tags:
 
 # Tan Chengyi Complete Hypertrophy & Biomechanics Handbook
 
-Vault Home: [[00_Vault_Home]] · Creator Space: [Bilibili UID 521903482](https://space.bilibili.com/521903482)
+Vault Home: [[00_Vault_Home]] · Knowledge Graph: [[00_Knowledge_Graph|Mermaid Graph]] · [[00_Knowledge_Graph.canvas|Obsidian Canvas]] · Creator Space: [Bilibili UID 521903482](https://space.bilibili.com/521903482)
 
 本体系手册从 B 站主页全部 207 条投稿中严格剔除 124 条 Vlog / 备赛 / 造型 / 日常视频与重复跟练，完整精听并去重融合了 **56 期核心训练教学视频**（涵盖官方《合集·教学合集》20 集、保姆级私教系列 5 集、全部单动作与器械精讲、全部 9 期关节/体态/呼吸康复与全部 7 期分化逻辑，总时长约 **15 小时**）。
 

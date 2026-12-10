@@ -16,6 +16,7 @@ from typing import Any
 from openai import OpenAI
 
 from knowscribe.exporters import export_vault
+from knowscribe.exporters.graph import sanitize_mermaid_label
 from knowscribe.ingestors.local_asr import is_local_asr_available, transcribe_video_local_asr
 from knowscribe.ingestors.media_fetcher import (
     extract_youtube_id,
@@ -167,7 +168,12 @@ def transcribe_chunk_multimodal_llm(
         response_format={"type": "json_object"},
         temperature=0.1,
     )
-    data = json.loads(resp.choices[0].message.content)
+    try:
+        data = json.loads(resp.choices[0].message.content or "")
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return []
+    if not isinstance(data, dict):
+        return []
     out: list[dict[str, Any]] = []
     for seg in data.get("segments", []):
         abs_sec = offset_sec + max(0, int(seg.get("offset_sec", 0)))
@@ -288,6 +294,60 @@ def normalize_obsidian_latex(markdown: str) -> str:
     return text
 
 
+def generate_concept_graph_section(note_markdown: str, *, client: OpenAI, model: str) -> str:
+    """Distill 6-10 core concepts and causal/dependency edges into a guaranteed-valid Mermaid block."""
+    prompt = f"""From the study note below, extract the 6 to 10 most important concepts and their causal, dependency, or contrast relationships (NOT a table of contents!).
+Keep labels concise (English or Chinese, <= 24 chars each).
+
+Output STRICT JSON:
+{{
+  "nodes": [{{"id": "C1", "label": "Concept A"}}],
+  "edges": [{{"from": "C1", "to": "C2", "label": "causes / requires / contrasts"}}]
+}}
+
+=== STUDY NOTE ===
+{note_markdown[:18000]}
+"""
+    resp = client.chat.completions.create(
+        model=model,
+        messages=[{"role": "user", "content": prompt}],
+        response_format={"type": "json_object"},
+        temperature=0.2,
+    )
+    try:
+        data = json.loads(resp.choices[0].message.content or "")
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    raw_nodes = data.get("nodes") or []
+    raw_edges = data.get("edges") or []
+    if not raw_nodes or not raw_edges:
+        return ""
+
+    valid_ids: set[str] = set()
+    lines = ["## Concept Relationship Graph", "", "```mermaid", "flowchart LR"]
+    for idx, n in enumerate(raw_nodes[:12], 1):
+        nid = re.sub(r"[^A-Za-z0-9_]", "", str(n.get("id") or f"C{idx}")) or f"C{idx}"
+        lbl = sanitize_mermaid_label(str(n.get("label") or nid), max_len=30)
+        valid_ids.add(nid)
+        lines.append(f'    {nid}["{lbl}"]')
+
+    edge_cnt = 0
+    for e in raw_edges[:18]:
+        src = re.sub(r"[^A-Za-z0-9_]", "", str(e.get("from") or ""))
+        dst = re.sub(r"[^A-Za-z0-9_]", "", str(e.get("to") or ""))
+        if src in valid_ids and dst in valid_ids and src != dst:
+            lbl = sanitize_mermaid_label(str(e.get("label") or ""), max_len=20)
+            if lbl:
+                lines.append(f'    {src} -->|"{lbl}"| {dst}')
+            else:
+                lines.append(f"    {src} --> {dst}")
+            edge_cnt += 1
+    lines.append("```")
+    return "\n".join(lines) if edge_cnt > 0 else ""
+
+
 def _save_state(state_path: Path, state: dict[str, Any]) -> None:
     state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -303,6 +363,7 @@ def run_standalone_pipeline(
     mode: str = "textbook",
     use_vlm: bool = True,
     max_keyframes: int = 8,
+    include_concept_graph: bool = True,
     export_to: str | None = None,
     export_out: Path | None = None,
     cookies_from_browser: str | None = None,
@@ -528,7 +589,15 @@ PRE-VERIFIED VISUAL BLOCKS (if non-empty, embed these EXACT Markdown tables verb
             sec_text = sec_text + "\n\n" + visual_md
         parts.append(sec_text)
 
-    out_md.write_text(normalize_obsidian_latex("\n\n".join(parts).rstrip()) + "\n", encoding="utf-8")
+    draft_md = normalize_obsidian_latex("\n\n".join(parts).rstrip())
+    if include_concept_graph:
+        try:
+            graph_sec = generate_concept_graph_section(draft_md, client=llm_client, model=llm_model)
+            if graph_sec:
+                draft_md = draft_md + "\n\n" + graph_sec
+        except Exception:
+            pass
+    out_md.write_text(draft_md + "\n", encoding="utf-8")
     if "written" not in state["stages"]:
         state["stages"].append("written")
     _save_state(state_path, state)

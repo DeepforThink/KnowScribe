@@ -14,11 +14,12 @@ import yaml
 from PIL import Image
 
 from knowscribe.exporters import SUPPORTED_TARGETS, export_vault, init_obsidian_vault
+from knowscribe.exporters.graph import build_knowledge_graph, render_graph_html, render_obsidian_canvas
 from knowscribe.exporters.notion import markdown_to_notion_blocks
 from knowscribe.ingestors.alignment import check_material_video_alignment
 from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.ingestors.media_fetcher import extract_youtube_id, format_timestamp
-from knowscribe.pipeline import build_video_jump_url, run_standalone_pipeline
+from knowscribe.pipeline import build_video_jump_url, generate_concept_graph_section, run_standalone_pipeline
 from knowscribe.quality.auditor import audit_note
 from knowscribe.synthesis.course_memory import load_course_memory, update_course_memory
 from knowscribe.synthesis.insight_miner import extract_spoken_anchors
@@ -183,6 +184,12 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
             self.assertIn("Wide-Grip Inverse Depth Rule", mm_md.read_text(encoding="utf-8"))
             self.assertIn("markmap-autoloader", mm_html.read_text(encoding="utf-8"))
 
+            # 7. Knowledge Graph (Mermaid MD + Obsidian Canvas + Interactive HTML)
+            g_res = summary["results"]["graph"]
+            self.assertTrue(Path(g_res["markdown_file"]).exists())
+            self.assertTrue(Path(g_res["canvas_file"]).exists())
+            self.assertTrue(Path(g_res["html_file"]).exists())
+
     def test_github_html_width_export_and_agent_skill_present(self) -> None:
         self.assertTrue((ROOT / "skills" / "knowscribe" / "SKILL.md").exists())
         with tempfile.TemporaryDirectory() as td:
@@ -280,11 +287,23 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
             "| ![[assets/test_note/right_braced.png\\|260]] |\n"
             "| [▶ 01:35](https://www.bilibili.com/video/BV128bX6eExV/?t=95) 肩胛平面侧平举，胸廓撑满无耸肩 |"
         )
-        r1, rv, r2 = MagicMock(), MagicMock(), MagicMock()
+        graph_payload = {
+            "nodes": [
+                {"id": "C1", "label": "Thoracic Bracing"},
+                {"id": "C2", "label": "Scapular Plane Abduction"},
+                {"id": "C3", "label": "Neutral Wrist"},
+            ],
+            "edges": [
+                {"from": "C1", "to": "C2", "label": "stabilizes"},
+                {"from": "C3", "to": "C2", "label": "prevents trap takeover"},
+            ],
+        }
+        r1, rv, r2, rg = MagicMock(), MagicMock(), MagicMock(), MagicMock()
         r1.choices = [MagicMock(message=MagicMock(content=json.dumps(s1_payload, ensure_ascii=False)))]
         rv.choices = [MagicMock(message=MagicMock(content=json.dumps(vlm_verdict, ensure_ascii=False)))]
         r2.choices = [MagicMock(message=MagicMock(content=s2_md))]
-        fake_client.chat.completions.create.side_effect = [r1, rv, r2]
+        rg.choices = [MagicMock(message=MagicMock(content=json.dumps(graph_payload, ensure_ascii=False)))]
+        fake_client.chat.completions.create.side_effect = [r1, rv, r2, rg]
 
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -323,6 +342,62 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
             self.assertEqual(res["audit"]["timestamp_link_count"], 1)
             self.assertEqual(res["audit"]["orphan_pngs"], [])
             self.assertTrue(Path(res["export"]["deck_file"]).exists())
+            generated_text = out_md.read_text(encoding="utf-8")
+            self.assertIn("## Concept Relationship Graph", generated_text)
+            self.assertIn("flowchart LR", generated_text)
+            self.assertIn("Thoracic Bracing", generated_text)
+
+    def test_knowledge_graph_markdown_canvas_and_html(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            series = Path(td) / "MiniCourse"
+            series.mkdir()
+            (series / "01_Foundations.md").write_text(
+                "---\ntitle: \"01 Foundations\"\nmodule: \"Module I\"\ntags:\n  - biomechanics\n  - torque\n---\n\n"
+                "# 01 Foundations\n\n## Scapular Plane Mechanics\n\nNext: [[02_Application]].\n",
+                encoding="utf-8",
+            )
+            (series / "02_Application.md").write_text(
+                "---\ntitle: \"02 Application\"\nmodule: \"Module II\"\ntags:\n  - hypertrophy\n---\n\n"
+                "# 02 Application\n\n## Pressing Mechanics\n\nBuilds on [[01_Foundations]].\n",
+                encoding="utf-8",
+            )
+            (series / "03_Rehab.md").write_text(
+                "---\ntitle: \"03 Rehab\"\nmodule: \"Module II\"\ntags:\n  - torque\n---\n\n"
+                "# 03 Rehab\n\n## Scapular Plane Recovery\n\nRestores shoulder mobility.\n",
+                encoding="utf-8",
+            )
+
+            graph = build_knowledge_graph(series)
+            self.assertEqual(len(graph["nodes"]), 3)
+            edge_kinds = {e["kind"] for e in graph["edges"]}
+            self.assertIn("reference", edge_kinds)
+            self.assertIn("sequence", edge_kinds)
+            self.assertIn("shared_concept", edge_kinds)
+
+            canvas = render_obsidian_canvas(graph, path_prefix="Demo/MiniCourse")
+            file_nodes = [n for n in canvas["nodes"] if n["type"] == "file"]
+            group_nodes = [n for n in canvas["nodes"] if n["type"] == "group"]
+            self.assertEqual(len(file_nodes), 3)
+            self.assertGreaterEqual(len(group_nodes), 2)
+            self.assertEqual(file_nodes[0]["file"], "Demo/MiniCourse/01_Foundations.md")
+            self.assertGreaterEqual(len(canvas["edges"]), 2)
+
+            html_doc = render_graph_html(graph)
+            self.assertTrue(html_doc.lower().startswith("<!doctype html>"))
+            self.assertNotIn("cdn.jsdelivr.net", html_doc)
+            self.assertIn("01_Foundations", html_doc)
+
+            out_dir = Path(td) / "graph_out"
+            res = export_vault(series, "graph", out_dir)
+            self.assertTrue(Path(res["markdown_file"]).exists())
+            self.assertTrue(Path(res["canvas_file"]).exists())
+            self.assertTrue(Path(res["html_file"]).exists())
+
+            bad_client = MagicMock()
+            bad_resp = MagicMock()
+            bad_resp.choices = [MagicMock(message=MagicMock(content="not valid json"))]
+            bad_client.chat.completions.create.return_value = bad_resp
+            self.assertEqual(generate_concept_graph_section("# Note", client=bad_client, model="mock-model"), "")
 
 
 if __name__ == "__main__":

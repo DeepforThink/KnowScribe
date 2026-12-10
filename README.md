@@ -28,7 +28,7 @@ Most video summarizers optimize for **brevity**: compress an hour-long lecture i
 | **Input** | Single video URL / subtitle text | Official course PDFs + playlists, or full audio + video frames when no subtitles exist |
 | **Alignment** | Summarizes whatever URL is pasted | `verify-alignment` flags term/edition mismatches (e.g., Spring 2026 slides vs. Fall 2023 video) |
 | **Visuals** | Text-only or random screenshots | Vector-rendered slide figures, or sharpness-filtered keyframes with clickable `?t=<sec>` jump links |
-| **Ownership** | Trapped in a web viewer | Plain local Markdown in Obsidian, exportable to Notion, Logseq, SiYuan, Yuque/Feishu, Anki & Mindmap |
+| **Ownership** | Trapped in a web viewer | Plain local Markdown + Obsidian `.canvas` knowledge graphs, exportable to Notion, Logseq, SiYuan, Yuque/Feishu, Anki & Mindmap |
 
 ---
 
@@ -38,9 +38,9 @@ Clone the repository and open [`KnowledgeVault/`](KnowledgeVault/) in Obsidian, 
 
 | Series | Source Type | Scale | Index |
 | :--- | :--- | :--- | :--- |
-| **UC Berkeley CS 185/285 (Spring 2026)** | Official PDF slides + transcripts (0 video downloads) | 25/25 lectures · 63 figures | [00_CS285_Course_Overview.md](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) |
-| **Haoren Songsong (好人松松)** | Bilibili 16:9 long-form (no CC subtitles; full audio + frames) | 12/12 videos (~12h) · 88 frames · 134 jump links | [00_Haoren_Songsong_Course_Overview.md](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Haoren_Songsong_Course_Overview.md) |
-| **Tan Chengyi (谭成义)** | Bilibili 9:16 coaching (vlogs filtered, merged by topic) | 56 tutorials → 7 guides (~15h) · 84 frames · 174 jump links | [00_Tan_Chengyi_Training_Overview.md](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview.md) |
+| **UC Berkeley CS 185/285 (Spring 2026)** | Official PDF slides + transcripts (0 video downloads) | 25/25 lectures · 63 figures | [Overview](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_CS285_Course_Overview.md) · [Graph](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_Knowledge_Graph.md) · [Canvas](KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL/00_Knowledge_Graph.canvas) |
+| **Haoren Songsong (好人松松)** | Bilibili 16:9 long-form (no CC subtitles; full audio + frames) | 12/12 videos (~12h) · 88 frames · 134 jump links | [Overview](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Haoren_Songsong_Course_Overview.md) · [Graph](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Knowledge_Graph.md) · [Canvas](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Knowledge_Graph.canvas) |
+| **Tan Chengyi (谭成义)** | Bilibili 9:16 coaching (vlogs filtered, merged by topic) | 56 tutorials → 7 guides (~15h) · 84 frames · 174 jump links | [Overview](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview.md) · [Graph](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Knowledge_Graph.md) · [Canvas](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Knowledge_Graph.canvas) |
 
 ### Sample Outputs from `KnowledgeVault/`
 
@@ -155,7 +155,7 @@ knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" \
   --export all
 ```
 
-`knowscribe run` executes a checkpointed pipeline (`job_state.json`): download/audio extraction → platform captions or local offline SenseVoiceSmall ASR → Stage 1 outline & timestamp planning → Vision LLM frame verification (`visual_judge.py`, auto-rejects talking heads/blur and prunes orphans) → Stage 2 note writing with clickable `?t=` links → automated quality audit & self-repair (`knowscribe audit`).
+`knowscribe run` executes a checkpointed pipeline (`job_state.json`): download/audio extraction → platform captions or local offline SenseVoiceSmall ASR → Stage 1 outline & timestamp planning → Vision LLM frame verification (`visual_judge.py`, auto-rejects talking heads/blur and prunes orphans) → Stage 2 note writing with clickable `?t=` links → per-note `## Concept Relationship Graph` (Mermaid `flowchart LR`, disable via `--no-graph`) → automated quality audit & self-repair (`knowscribe audit`).
 
 ### AI Coding Agent Skill
 
@@ -177,6 +177,7 @@ knowscribe export KnowledgeVault/Fitness/Haoren-Songsong-Fitness --to logseq --o
 knowscribe export KnowledgeVault/Fitness/Haoren-Songsong-Fitness --to siyuan --out exports/siyuan
 knowscribe export KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --to anki --out exports/anki
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to mindmap --out exports/mindmap
+knowscribe graph  KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --out-dir exports/graph
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out exports/all
 ```
 
@@ -187,6 +188,7 @@ Supported targets:
 - `markdown` / `yuque` / `feishu` / `github`: standard CommonMark/GFM with relative assets (`github` keeps `<img width="...">`).
 - `anki`: UTF-8 `.tsv` deck with MathJax `\(...\)` and extracted concept / Wrong-vs-Right cards.
 - `mindmap`: XMind/Markmap `.md` outline plus a standalone interactive `.html` viewer.
+- `graph` / `canvas`: zero-LLM-cost cross-note relationship engine generating `00_Knowledge_Graph.md` (grouped Mermaid `flowchart LR` + `[[wikilinks]]`), `00_Knowledge_Graph.canvas` (Obsidian JSON Canvas 1.0 draggable whiteboard), and a zero-CDN interactive `knowledge_graph.html` (also viewable in `knowscribe serve` → **Knowledge Graph** tab).
 
 ---
 
@@ -226,7 +228,7 @@ flowchart LR
         Q --> V["KnowledgeVault/<br/>(Obsidian Markdown)"]
         V --> X1["Notion (Bundle + API)"]
         V --> X2["Logseq / SiYuan / GFM"]
-        V --> X3["Anki TSV & Mindmap"]
+        V --> X3["Anki / Mindmap / Graph & Canvas"]
         V --> W["web.py (`knowscribe serve`)"]
     end
 ```
@@ -237,7 +239,7 @@ flowchart LR
 2. **Dual Perception (`knowscribe/perception/`)** — Slide-backed courses skip video downloads and render vector PDFs via `pypdfium2` (`slide_processor`). Real-video series sample frames around semantic timestamps with `imageio-ffmpeg` (`keyframe_extractor`), pick the sharpest candidate, and pass it through a Vision LLM gate (`visual_judge`) that rejects talking heads or blur and deletes unused files.
 3. **Domain-Guided Synthesis (`knowscribe/synthesis/` + `profiles/`)** — 12 YAML profiles decouple discipline-specific visual targets and writing rules from the core engine. Stage 1 plans English headings, notation updates (`course_memory.json`), and visual timestamps; Stage 2 writes each section and formats aspect-ratio-aware tables with clickable `?t=<seconds>` links.
 4. **Checkpointed Orchestrator & Quality Gate (`knowscribe/pipeline.py`, `knowscribe/quality/`)** — `knowscribe run` tracks stage progress in `job_state.json` for resumable runs, then runs `auditor` to verify zero missing embeds, zero orphan PNGs, zero CJK headings, 100% timestamp links, and zero meta-attribution filler (triggering one automatic repair pass if needed).
-5. **Single Source of Truth & Multi-App Exporters (`knowscribe/exporters/`, `knowscribe/web.py`)** — All notes live as portable local Markdown in `KnowledgeVault/` (raw videos and exports stay strictly ignored under `data/` and `exports/`). A shared `export_markdown_tree` core and target registry convert notes to Notion, Logseq, SiYuan, Yuque/Feishu/GitHub, Anki TSV, and Mindmap via CLI or the stdlib Web Studio.
+5. **Single Source of Truth, Knowledge Graphs & Multi-App Exporters (`knowscribe/exporters/`, `knowscribe/web.py`)** — All notes live as portable local Markdown in `KnowledgeVault/` (raw videos and exports stay strictly ignored under `data/` and `exports/`). `exporters/graph.py` indexes wikilinks, module sequences, and shared concepts into Mermaid diagrams, Obsidian `.canvas` boards, and interactive force-directed HTML graphs; a shared `export_markdown_tree` core and target registry convert notes to Notion, Logseq, SiYuan, Yuque/Feishu/GitHub, Anki TSV, and Mindmap via CLI or the stdlib Web Studio.
 
 ```text
 knowscribe/
@@ -245,10 +247,10 @@ knowscribe/
 ├── perception/    # slide_processor (pypdf + pypdfium2), keyframe_extractor, visual_judge (VLM gate)
 ├── synthesis/     # insight_miner, note_writer (2-stage writer + 4 modes), course_memory
 ├── quality/       # auditor (`knowscribe audit`: CJK headings, orphans, ?t= links, slop check)
-├── exporters/     # obsidian, notion, logseq, siyuan, anki, mindmap, converters, registry
+├── exporters/     # obsidian, notion, logseq, siyuan, anki, mindmap, graph (Mermaid/Canvas/HTML), converters, registry
 ├── pipeline.py    # standalone checkpointed orchestrator (`knowscribe run`)
-├── web.py         # stdlib HTTP Web Studio (`knowscribe serve`)
-└── cli.py         # 12 CLI subcommands
+├── web.py         # stdlib HTTP Web Studio (`knowscribe serve`, Vault + Graph + Export)
+└── cli.py         # 13 CLI subcommands
 ```
 
 ### Synthesis Modes (`--mode`)
@@ -290,6 +292,7 @@ knowscribe verify-alignment --slides-json data/lec4_slides.json --transcript-jso
 knowscribe keyframe --video data/video.mp4 --timestamp 182 --out KnowledgeVault/assets/frame.png
 knowscribe synthesize --profile profiles/academic_math.yaml --mode textbook --slides-json data/lec4_slides.json --transcript-json data/lec4_transcript.json --out KnowledgeVault/04_RL_Basics.md --memory KnowledgeVault/course_memory.json --assets-prefix assets/lec04
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out exports/all
+knowscribe graph KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --canvas-prefix AI-Embodied-Intelligence/CS285-DeepRL --no-html
 knowscribe sync --note KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md --to notion
 knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" --profile profiles/fitness_biomechanics.yaml --out KnowledgeVault/07_Plateau.md --export all
 knowscribe audit KnowledgeVault/07_Plateau.md --assets-dir KnowledgeVault/assets/07_plateau --prune-orphans

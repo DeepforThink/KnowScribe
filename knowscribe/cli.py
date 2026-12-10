@@ -10,6 +10,7 @@ from pathlib import Path
 from knowscribe import __version__
 from knowscribe.exporters import (
     SUPPORTED_TARGETS,
+    export_to_knowledge_graph,
     export_vault,
     init_obsidian_vault,
     push_note_to_notion,
@@ -120,6 +121,7 @@ def main() -> None:
     p_run.add_argument("--mode", choices=list(SYNTHESIS_MODES.keys()), default="textbook")
     p_run.add_argument("--max-keyframes", type=int, default=8)
     p_run.add_argument("--no-vlm", action="store_true", help="Skip VLM frame verification (use sharpness only)")
+    p_run.add_argument("--no-graph", action="store_true", help="Skip per-note Concept Relationship Graph generation")
     p_run.add_argument("--local-video", type=Path, default=None, help="Reuse already-downloaded local MP4")
     p_run.add_argument("--export", type=str, default=None, help="Optional export target (notion|logseq|siyuan|anki|mindmap|all)")
     p_run.add_argument("--export-out", type=Path, default=None)
@@ -130,6 +132,13 @@ def main() -> None:
     p_aud.add_argument("note", type=Path)
     p_aud.add_argument("--assets-dir", type=Path, default=None)
     p_aud.add_argument("--prune-orphans", action="store_true")
+
+    # 13. graph (Cross-note Knowledge Relationship Graph: Mermaid + Obsidian .canvas + optional HTML)
+    p_grp = sub.add_parser("graph", help="Generate cross-note Knowledge Graph (Mermaid MD + Obsidian .canvas + optional HTML)")
+    p_grp.add_argument("source", type=Path, help="Vault or series directory containing Markdown notes")
+    p_grp.add_argument("--out-dir", type=Path, default=None, help="Output directory (defaults to source directory)")
+    p_grp.add_argument("--canvas-prefix", type=str, default="", help="Vault-relative folder prefix for Obsidian .canvas file paths")
+    p_grp.add_argument("--no-html", action="store_true", help="Write only 00_Knowledge_Graph.md and 00_Knowledge_Graph.canvas (keep vault clean)")
 
     args = parser.parse_args()
 
@@ -190,6 +199,7 @@ def main() -> None:
             mode=args.mode,
             use_vlm=not args.no_vlm,
             max_keyframes=args.max_keyframes,
+            include_concept_graph=not args.no_graph,
             export_to=args.export,
             export_out=args.export_out,
             cookies_from_browser=args.cookies_from_browser,
@@ -201,6 +211,15 @@ def main() -> None:
         print(json.dumps(res, indent=2, ensure_ascii=False))
         if not res["passed"]:
             raise SystemExit(1)
+    elif args.command == "graph":
+        out_dir = args.out_dir or (args.source.parent if args.source.is_file() else args.source)
+        res = export_to_knowledge_graph(
+            args.source,
+            out_dir,
+            write_html=not args.no_html,
+            canvas_path_prefix=args.canvas_prefix,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

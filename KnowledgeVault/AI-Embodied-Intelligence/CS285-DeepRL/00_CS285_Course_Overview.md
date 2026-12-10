@@ -18,6 +18,7 @@ tags:
 - **Spring 2026 Complete Archive (25 Slides + 5 HWs + 9 Discussion Sections)**: https://rail.eecs.berkeley.edu/deeprlcourse-sp26/
 - **Official YouTube Playlist (Spring 2026, 1-to-1 aligned with `lec-1.pdf`–`lec-25.pdf`)**: https://www.youtube.com/playlist?list=PLKq1TCpsv3Y4
 - **Companion Textbooks**: Sutton & Barto (*Reinforcement Learning: An Introduction*), Szepesvari, Bertsekas
+- **Knowledge Relationship Graph**: [[00_Knowledge_Graph|Mermaid Concept & Prerequisite Graph]] · [[00_Knowledge_Graph.canvas|Obsidian Interactive Canvas]]
 
 ## 2. Full-Course Knowledge Evolution Map
 

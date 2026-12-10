@@ -1,3 +1,3 @@
-"""KnowScribe: Anti-AI-slop, multimodal Course-to-Textbook engine for Obsidian."""
+"""KnowScribe — video courses and instructional series to structured Markdown knowledge bases."""
 
-__version__ = "0.1.0"
+__version__ = "0.4.0"

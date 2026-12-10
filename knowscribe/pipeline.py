@@ -21,6 +21,7 @@ from knowscribe.ingestors.media_fetcher import (
     extract_youtube_id,
     fetch_tier1_youtube_api,
     fetch_tier2_ytdlp_subs,
+    format_jump_label,
     transcribe_audio_cloud_asr,
 )
 from knowscribe.perception.keyframe_extractor import get_ffmpeg_binary
@@ -53,13 +54,6 @@ def load_dotenv_file(env_path: Path | None = None) -> None:
         val = val.strip().strip('"').strip("'")
         if key and val and key not in os.environ:
             os.environ[key] = val
-
-
-def format_jump_label(seconds: float) -> str:
-    total = max(0, int(round(seconds)))
-    h, rem = divmod(total, 3600)
-    m, s = divmod(rem, 60)
-    return f"{h}:{m:02d}:{s:02d}" if h > 0 else f"{m:02d}:{s:02d}"
 
 
 def build_video_jump_url(source_url: str, seconds: float) -> str:

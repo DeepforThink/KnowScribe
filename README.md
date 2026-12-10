@@ -11,7 +11,7 @@
 [![Profiles: 12](https://img.shields.io/badge/Profiles-12%20Domains-10b981?style=flat-square)](profiles/)
 [![GitHub Stars](https://img.shields.io/github/stars/DeepforThink/KnowScribe?style=flat-square&color=f59e0b)](https://github.com/DeepforThink/KnowScribe/stargazers)
 
-[Why KnowScribe](#why-knowscribe) · [Examples](#included-examples) · [Quick Start](#quick-start--deployment) · [Exporters](#multi-app-exporters) · [Architecture](#pipeline--architecture)
+[Why KnowScribe](#why-knowscribe) · [Examples](#included-examples) · [Quick Start](#quick-start--deployment) · [Exporters](#multi-app-exporters) · [Architecture](#architecture)
 
 </div>
 
@@ -190,12 +190,59 @@ Supported targets:
 
 ---
 
-## Pipeline & Architecture
+## Architecture
+
+KnowScribe is structured as a 5-layer decoupled pipeline with **local Obsidian Markdown** as the single source of truth. Upstream ingestion adapts to whether official slides or platform subtitles exist; downstream export adapts the same verified vault to any note or study app.
+
+```mermaid
+flowchart LR
+    subgraph L1["1. Ingestion & Alignment"]
+        A["Course Website / PDFs"] --> C["course_crawler"]
+        B["YouTube / Bilibili / MP4"] --> D["media_fetcher<br/>(Subs -> Cloud ASR)"]
+        B --> D2["local_asr<br/>(sherpa-onnx SenseVoice)"]
+    end
+
+    subgraph L2["2. Dual Perception"]
+        C --> E["slide_processor<br/>(pypdf + pypdfium2)"]
+        E --> F["alignment<br/>(Term & Topic Check)"]
+        D --> F
+        D2 --> G["keyframe_extractor<br/>+ visual_judge (VLM Gate)"]
+        D --> G
+    end
+
+    subgraph L3["3. Domain-Guided Synthesis"]
+        F --> H["insight_miner"]
+        H --> I["note_writer / pipeline<br/>(2-Stage + 4 Modes)"]
+        G --> I
+        P["profiles/*.yaml<br/>(12 Domains)"] --> I
+        M["course_memory.json<br/>+ job_state.json"] <--> I
+    end
+
+    subgraph L4["4. Quality Gate"]
+        I --> Q["auditor<br/>(0 Orphans / ?t= Links / Self-Repair)"]
+    end
+
+    subgraph L5["5. Vault & Multi-App Export"]
+        Q --> V["KnowledgeVault/<br/>(Obsidian Markdown)"]
+        V --> X1["Notion (Bundle + API)"]
+        V --> X2["Logseq / SiYuan / GFM"]
+        V --> X3["Anki TSV & Mindmap"]
+        V --> W["web.py (`knowscribe serve`)"]
+    end
+```
+
+### Layer Breakdown
+
+1. **Ingestion & Alignment (`knowscribe/ingestors/`)** — `course_crawler` discovers official PDFs and playlists; `media_fetcher` and `local_asr` handle YouTube captions, `yt-dlp` subtitles, Cloud ASR, or offline `sherpa-onnx` SenseVoiceSmall; `alignment` flags semester or topic mismatches before writing.
+2. **Dual Perception (`knowscribe/perception/`)** — Slide-backed courses skip video downloads and render vector PDFs via `pypdfium2` (`slide_processor`). Real-video series sample frames around semantic timestamps with `imageio-ffmpeg` (`keyframe_extractor`), pick the sharpest candidate, and pass it through a Vision LLM gate (`visual_judge`) that rejects talking heads or blur and deletes unused files.
+3. **Domain-Guided Synthesis (`knowscribe/synthesis/` + `profiles/`)** — 12 YAML profiles decouple discipline-specific visual targets and writing rules from the core engine. Stage 1 plans English headings, notation updates (`course_memory.json`), and visual timestamps; Stage 2 writes each section and formats aspect-ratio-aware tables with clickable `?t=<seconds>` links.
+4. **Checkpointed Orchestrator & Quality Gate (`knowscribe/pipeline.py`, `knowscribe/quality/`)** — `knowscribe run` tracks stage progress in `job_state.json` for resumable runs, then runs `auditor` to verify zero missing embeds, zero orphan PNGs, zero CJK headings, 100% timestamp links, and zero meta-attribution filler (triggering one automatic repair pass if needed).
+5. **Single Source of Truth & Multi-App Exporters (`knowscribe/exporters/`, `knowscribe/web.py`)** — All notes live as portable local Markdown in `KnowledgeVault/` (raw videos and exports stay strictly ignored under `data/` and `exports/`). A shared `export_markdown_tree` core and target registry convert notes to Notion, Logseq, SiYuan, Yuque/Feishu/GitHub, Anki TSV, and Mindmap via CLI or the stdlib Web Studio.
 
 ```text
 knowscribe/
-├── ingestors/     # course_crawler, media_fetcher (3-tier subs/ASR), local_asr (sherpa-onnx), alignment
-├── perception/    # slide_processor (pypdf + pypdfium2), keyframe_extractor (ffmpeg), visual_judge (VLM gate)
+├── ingestors/     # course_crawler, media_fetcher, local_asr (sherpa-onnx), alignment
+├── perception/    # slide_processor (pypdf + pypdfium2), keyframe_extractor, visual_judge (VLM gate)
 ├── synthesis/     # insight_miner, note_writer (2-stage writer + 4 modes), course_memory
 ├── quality/       # auditor (`knowscribe audit`: CJK headings, orphans, ?t= links, slop check)
 ├── exporters/     # obsidian, notion, logseq, siyuan, anki, mindmap, converters, registry
@@ -203,9 +250,6 @@ knowscribe/
 ├── web.py         # stdlib HTTP Web Studio (`knowscribe serve`)
 └── cli.py         # 12 CLI subcommands
 ```
-
-1. **Slide-backed courses** skip video downloads: crawl official PDFs, render vector pages cleanly, fetch subtitles, verify semester alignment (`verify-alignment`), and synthesize with shared `course_memory.json`.
-2. **Real-video series without CC subtitles** cache videos under `.gitignore`d `data/`, extract audio, pull sharpness-filtered keyframes around demonstration timestamps, and attach clickable `?t=<seconds>` links under every frame.
 
 ### Synthesis Modes (`--mode`)
 

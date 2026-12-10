@@ -36,6 +36,14 @@ def format_timestamp(seconds: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d}"
 
 
+def format_jump_label(seconds: float) -> str:
+    """Compact timestamp label (`MM:SS` or `H:MM:SS`) for clickable video links."""
+    total = max(0, int(round(seconds)))
+    h, rem = divmod(total, 3600)
+    m, s = divmod(rem, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h > 0 else f"{m:02d}:{s:02d}"
+
+
 def parse_vtt_to_segments(vtt_path: Path) -> list[dict[str, Any]]:
     """Parse WebVTT into deduplicated timestamped segments."""
     raw = vtt_path.read_text(encoding="utf-8", errors="ignore")

@@ -11,6 +11,7 @@ from typing import Any
 
 import requests
 
+from knowscribe.ingestors.media_fetcher import format_jump_label
 from knowscribe.perception.keyframe_extractor import get_ffmpeg_binary
 
 SENSEVOICE_MODEL_NAME = "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
@@ -83,12 +84,6 @@ def _extract_pcm16_wav(media_path: Path, out_wav: Path) -> Path:
     return out_wav
 
 
-def _format_mmss(seconds: int) -> str:
-    h, rem = divmod(max(0, seconds), 3600)
-    m, s = divmod(rem, 60)
-    return f"{h}:{m:02d}:{s:02d}" if h > 0 else f"{m:02d}:{s:02d}"
-
-
 def transcribe_video_local_asr(
     media_path: Path,
     work_dir: Path,
@@ -132,7 +127,7 @@ def transcribe_video_local_asr(
         text = stream.result.text.strip()
         if text:
             sec = start_idx // sr
-            segments.append({"start": _format_mmss(sec), "start_sec": sec, "text": text})
+            segments.append({"start": format_jump_label(sec), "start_sec": sec, "text": text})
 
     wav_path.unlink(missing_ok=True)
     return segments

@@ -11,7 +11,7 @@
 [![Profiles: 12](https://img.shields.io/badge/领域模板-12%20个学科-10b981?style=flat-square)](profiles/)
 [![GitHub Stars](https://img.shields.io/github/stars/DeepforThink/KnowScribe?style=flat-square&color=f59e0b)](https://github.com/DeepforThink/KnowScribe/stargazers)
 
-[设计初衷](#为什么做-knowscribe) · [内置案例](#仓库内置案例) · [快速开始](#快速开始与部署) · [多软件导出](#多软件导出) · [项目结构](#结构与工作流)
+[设计初衷](#为什么做-knowscribe) · [内置案例](#仓库内置案例) · [快速开始](#快速开始与部署) · [多软件导出](#多软件导出) · [系统架构](#系统架构)
 
 </div>
 
@@ -190,7 +190,54 @@ knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out
 
 ---
 
-## 结构与工作流
+## 系统架构
+
+KnowScribe 采用 **5 层解耦架构**，以本地 Obsidian Markdown 作为唯一事实源（Single Source of Truth）：上游根据视频是否有官方讲义与外挂字幕自动分流，下游通过统一转换内核一键适配到各类笔记和学习软件。
+
+```mermaid
+flowchart LR
+    subgraph L1["1. 多源接入与对齐"]
+        A["课程官网 / PDF 讲义"] --> C["course_crawler"]
+        B["YouTube / B站 / 本地视频"] --> D["media_fetcher<br/>(字幕 / 云端 ASR)"]
+        B --> D2["local_asr<br/>(sherpa-onnx 离线 SenseVoice)"]
+    end
+
+    subgraph L2["2. 双路径视觉感知"]
+        C --> E["slide_processor<br/>(pypdf + pypdfium2)"]
+        E --> F["alignment<br/>(学期与术语对齐)"]
+        D --> F
+        D2 --> G["keyframe_extractor<br/>+ visual_judge (VLM 审图)"]
+        D --> G
+    end
+
+    subgraph L3["3. 领域规则驱动写作"]
+        F --> H["insight_miner"]
+        H --> I["note_writer / pipeline<br/>(两阶段写作 + 4 模式)"]
+        G --> I
+        P["profiles/*.yaml<br/>(12 套学科模板)"] --> I
+        M["course_memory.json<br/>+ job_state.json"] <--> I
+    end
+
+    subgraph L4["4. 自动质检守门"]
+        I --> Q["auditor<br/>(0 孤立图 / ?t= 跳转 / 自修复)"]
+    end
+
+    subgraph L5["5. 本地事实源与多端导出"]
+        Q --> V["KnowledgeVault/<br/>(Obsidian Markdown)"]
+        V --> X1["Notion (导入包 + API)"]
+        V --> X2["Logseq / 思源 / GFM"]
+        V --> X3["Anki 牌组 & 思维导图"]
+        V --> W["web.py (`knowscribe serve`)"]
+    end
+```
+
+### 五层职责说明
+
+1. **多源接入与对齐（`knowscribe/ingestors/`）**：`course_crawler` 抓取官网 PDF 讲义与播放列表；`media_fetcher` 与 `local_asr` 依次兼容平台字幕、`yt-dlp` 字幕、云端 ASR 及本地离线 `sherpa-onnx` SenseVoiceSmall；`alignment` 在写作前拦截跨学期错位。
+2. **双路径视觉感知（`knowscribe/perception/`）**：有官方 PDF 的高校课程不下载视频，直接用 `pypdfium2` 矢量渲染讲义页（`slide_processor`）；无外挂字幕的实拍视频用 `imageio-ffmpeg` 在语义锚点窗口内按边缘清晰度挑帧（`keyframe_extractor`），再送入视觉模型（`visual_judge`）剔除纯口播与模糊帧并自动清理废图。
+3. **领域规则驱动写作（`knowscribe/synthesis/` + `profiles/`）**：12 份 YAML 领域模板把各学科的视觉重点和写作底线与核心代码解耦。Stage 1 规划英文标题、跨集符号表（`course_memory.json`）与关键帧时间点；Stage 2 分节写作，并按横竖屏比例生成带 `?t=秒数` 跳转链接的配图表格。
+4. **断点续传编排与自动质检（`knowscribe/pipeline.py`、`knowscribe/quality/`）**：`knowscribe run` 通过 `job_state.json` 记录各阶段产物支持断点续跑；成稿后由 `auditor` 自动校验零缺图、零孤立 PNG、零中文标题、100% 跳转链接与零转述套话，不通过时触发一轮定向自修复。
+5. **本地事实源与多端导出（`knowscribe/exporters/`、`knowscribe/web.py`）**：永久笔记与精选配图存放在 `KnowledgeVault/`，临时视频与导出产物通过 `.gitignore` 隔离在 `data/` 与 `exports/`。统一转换内核 `export_markdown_tree` 配合注册表分发至 Notion、Logseq、思源、语雀/飞书/GitHub、Anki 与思维导图，既可命令行调用，也可通过标准库 Web Studio 浏览器操作。
 
 ```text
 knowscribe/
@@ -203,9 +250,6 @@ knowscribe/
 ├── web.py         # 标准库 Web 控制台（`knowscribe serve`）
 └── cli.py         # 12 个 CLI 子命令
 ```
-
-1. **有官方 PDF 讲义的课程**：不下载视频，直接渲染矢量讲义并拉取字幕，用 `verify-alignment` 核对学期与内容一致性后写作，并用 `course_memory.json` 维护跨集符号。
-2. **无外挂字幕的实拍教学视频**：视频临时缓存在 `.gitignore` 忽略的 `data/` 下，提取音轨并在演示时间点附近按边缘清晰度挑帧，每张图下方绑定 `?t=秒数` 跳转链接。
 
 ### 写作模式（`--mode`）
 

@@ -7,6 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
+from knowscribe import __version__
 from knowscribe.exporters import (
     SUPPORTED_TARGETS,
     export_vault,
@@ -28,8 +29,9 @@ from knowscribe.web import serve_web_studio
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="knowscribe",
-        description="KnowScribe: Anti-AI-slop, multimodal Course-to-Knowledge engine for Obsidian, Notion, Logseq, SiYuan, Yuque, Feishu, Anki & Mindmap.",
+        description="Turn video courses and instructional series into structured Markdown notes exportable to Obsidian, Notion, Logseq, SiYuan, Anki & Mindmap.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     # 1. init-vault

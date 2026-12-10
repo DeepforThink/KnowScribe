@@ -27,6 +27,7 @@ from typing import Any
 
 import yaml
 
+from knowscribe import __version__
 from knowscribe.exporters import SUPPORTED_TARGETS, export_vault
 from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES
@@ -73,7 +74,7 @@ HTML_PAGE = """<!doctype html>
 </head>
 <body>
   <header>
-    <h1>KnowScribe Web Studio <span class="badge">v0.3.0 · Local-First</span></h1>
+    <h1>KnowScribe Web Studio <span class="badge">v__VERSION__</span></h1>
     <div class="stats" id="stats">Loading vault...</div>
   </header>
   <main>
@@ -293,7 +294,7 @@ def create_server(vault_dir: Path, profiles_dir: Path, host: str = "127.0.0.1", 
             qs = urllib.parse.parse_qs(parsed.query)
 
             if parsed.path == "/":
-                raw = HTML_PAGE.encode("utf-8")
+                raw = HTML_PAGE.replace("__VERSION__", __version__).encode("utf-8")
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(raw)))
@@ -302,7 +303,7 @@ def create_server(vault_dir: Path, profiles_dir: Path, host: str = "127.0.0.1", 
                 return
 
             if parsed.path == "/health":
-                self._send_json({"status": "ok", "version": "0.3.0"})
+                self._send_json({"status": "ok", "version": __version__})
                 return
 
             if parsed.path == "/api/info":

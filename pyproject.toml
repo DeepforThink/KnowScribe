@@ -5,10 +5,20 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "knowscribe"
 version = "0.4.0"
-description = "Anti-AI-slop, multimodal Course-to-Textbook engine — turns video series & official slides into deep study notes with 1-command export to Obsidian, Notion, Logseq, SiYuan, Yuque, Feishu, Anki & Mindmap."
+description = "Turn video courses and instructional series into structured local Markdown notes with verified visuals, clickable video timestamps, and multi-app export."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
+keywords = ["obsidian", "notion", "logseq", "anki", "markdown", "video-notes", "course-notes"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Education",
+    "Topic :: Text Processing :: Markup :: Markdown",
+]
 dependencies = [
     "beautifulsoup4>=4.12",
     "imageio-ffmpeg>=0.5",
@@ -24,6 +34,11 @@ dependencies = [
 
 [project.optional-dependencies]
 asr = ["sherpa-onnx>=1.12"]
+
+[project.urls]
+Homepage = "https://github.com/DeepforThink/KnowScribe"
+Repository = "https://github.com/DeepforThink/KnowScribe"
+Issues = "https://github.com/DeepforThink/KnowScribe/issues"
 
 [project.scripts]
 knowscribe = "knowscribe.cli:main"

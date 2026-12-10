@@ -1,14 +1,34 @@
+<div align="center">
+
 # KnowScribe
+
+**把视频课程和系列教学，整理成可长期复习的本地 Markdown 笔记。**
 
 [English](README.md) | **简体中文**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](pyproject.toml)
-[![GitHub Stars](https://img.shields.io/github/stars/DeepforThink/KnowScribe?style=social)](https://github.com/DeepforThink/KnowScribe/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-3b82f6?style=flat-square)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](pyproject.toml)
+[![Profiles: 12](https://img.shields.io/badge/领域模板-12%20个学科-10b981?style=flat-square)](profiles/)
+[![GitHub Stars](https://img.shields.io/github/stars/DeepforThink/KnowScribe?style=flat-square&color=f59e0b)](https://github.com/DeepforThink/KnowScribe/stargazers)
 
-KnowScribe 用于将视频课程和系列教学整理成本地 Markdown 笔记：自动融合官方讲义或实拍清晰关键帧，并在每张视频截图下方附上点击直达原视频对应秒数的 `?t=秒数` 跳转链接。
+[设计初衷](#为什么做-knowscribe) · [内置案例](#仓库内置案例) · [快速开始](#快速开始与部署) · [多软件导出](#多软件导出) · [项目结构](#结构与工作流)
 
-笔记默认以 Obsidian Markdown 存放在 [`KnowledgeVault/`](KnowledgeVault/)，同时支持一条命令导出到 **Notion**、**Logseq**、**思源笔记**、**语雀 / 飞书 / GitHub Markdown**、**Anki** 以及 **XMind / Markmap 思维导图**。
+</div>
+
+---
+
+## 为什么做 KnowScribe
+
+多数视频总结工具的目标是「**省时间**」：把一小时的视频压成五条要点，方便不看原片。这适合快速刷信息，但真要学懂一门技术、数学或动作技能时，过度压缩恰好会把最关键的部分裁掉——中间推导、前提边界、实拍动作细节，以及老师脱离 PPT 的口头补充。
+
+**KnowScribe** 的目标反过来，优先保证「**学懂与长期复用**」：
+
+| | 常见省流总结工具 | KnowScribe |
+| :--- | :--- | :--- |
+| **输入来源** | 单条视频链接 / 字幕文本 | 官网 PDF 讲义 + 播放列表；无外挂字幕时自动提取完整音轨与视频帧 |
+| **版本核对** | 给什么链接就总结什么 | `verify-alignment` 自动检测学期与内容错位（如 Spring 2026 讲义配 Fall 2023 视频） |
+| **视觉配图** | 纯文字或随机截图 | 矢量渲染讲义图解，或按边缘清晰度抽帧并附带可点击的 `?t=秒数` 原视频跳转链接 |
+| **数据归属** | 锁在网页端 | 本地纯 Markdown（Obsidian 原生），一键导出至 Notion、Logseq、思源、语雀/飞书、Anki 与脑图 |
 
 ---
 

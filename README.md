@@ -1,14 +1,34 @@
+<div align="center">
+
 # KnowScribe
+
+**Turn video courses and instructional series into durable Markdown study notes.**
 
 **English** | [简体中文](README.zh-CN.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](pyproject.toml)
-[![GitHub Stars](https://img.shields.io/github/stars/DeepforThink/KnowScribe?style=social)](https://github.com/DeepforThink/KnowScribe/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-3b82f6?style=flat-square)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](pyproject.toml)
+[![Profiles: 12](https://img.shields.io/badge/Profiles-12%20Domains-10b981?style=flat-square)](profiles/)
+[![GitHub Stars](https://img.shields.io/github/stars/DeepforThink/KnowScribe?style=flat-square&color=f59e0b)](https://github.com/DeepforThink/KnowScribe/stargazers)
 
-KnowScribe turns video courses and instructional channels into structured local Markdown notes, complete with rendered slide figures or sharpness-selected video keyframes and clickable `?t=<seconds>` jump links back to the original explanation.
+[Why KnowScribe](#why-knowscribe) · [Examples](#included-examples) · [Quick Start](#quick-start--deployment) · [Exporters](#multi-app-exporters) · [Architecture](#pipeline--architecture)
 
-Notes are stored as plain Obsidian Markdown in [`KnowledgeVault/`](KnowledgeVault/) and can be exported with one command to **Notion**, **Logseq**, **SiYuan**, **Yuque / Feishu / GitHub Markdown**, **Anki**, and **XMind / Markmap**.
+</div>
+
+---
+
+## Why KnowScribe
+
+Most video summarizers optimize for **brevity**: compress an hour-long lecture into five bullet points so you can skip watching. That works for casual browsing, but when you actually want to learn a technical or physical skill, compression strips out the exact parts that make things click — intermediate math steps, edge-case caveats, visual form demonstrations, and off-slide remarks from the instructor.
+
+**KnowScribe** optimizes for **mastery and long-term review** instead:
+
+| | Typical TL;DR Summarizers | KnowScribe |
+| :--- | :--- | :--- |
+| **Input** | Single video URL / subtitle text | Official course PDFs + playlists, or full audio + video frames when no subtitles exist |
+| **Alignment** | Summarizes whatever URL is pasted | `verify-alignment` flags term/edition mismatches (e.g., Spring 2026 slides vs. Fall 2023 video) |
+| **Visuals** | Text-only or random screenshots | Vector-rendered slide figures, or sharpness-filtered keyframes with clickable `?t=<sec>` jump links |
+| **Ownership** | Trapped in a web viewer | Plain local Markdown in Obsidian, exportable to Notion, Logseq, SiYuan, Yuque/Feishu, Anki & Mindmap |
 
 ---
 
@@ -22,7 +42,7 @@ Clone the repository and open [`KnowledgeVault/`](KnowledgeVault/) in Obsidian, 
 | **Haoren Songsong (好人松松)** | Bilibili 16:9 long-form (no CC subtitles; full audio + frames) | 12/12 videos (~12h) · 88 frames · 134 jump links | [00_Haoren_Songsong_Course_Overview.md](KnowledgeVault/Fitness/Haoren-Songsong-Fitness/00_Haoren_Songsong_Course_Overview.md) |
 | **Tan Chengyi (谭成义)** | Bilibili 9:16 coaching (vlogs filtered, merged by topic) | 56 tutorials → 7 guides (~15h) · 84 frames · 174 jump links | [00_Tan_Chengyi_Training_Overview.md](KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/00_Tan_Chengyi_Training_Overview.md) |
 
-### Sample Visuals from `KnowledgeVault/`
+### Sample Outputs from `KnowledgeVault/`
 
 **Slide-backed university course (CS 285):**
 

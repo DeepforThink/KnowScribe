@@ -39,7 +39,7 @@ from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.pipeline import run_standalone_pipeline
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES
 
-HTML_PAGE = """<!doctype html>
+HTML_PAGE = r"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />

@@ -159,6 +159,16 @@ knowscribe run "https://www.youtube.com/playlist?list=..." \
 knowscribe run-course "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" \
   --profile profiles/academic_math.yaml \
   --out-dir KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --max-lectures 10
+
+# 4. ArXiv 论文 PDF + 讲解视频联合精读编译
+knowscribe run-paper "https://arxiv.org/abs/2410.24164" \
+  --video "https://www.youtube.com/watch?v=..." \
+  --out KnowledgeVault/AI-Embodied-Intelligence/Pi0_Paper_Notes.md
+
+# 5. LLM-Wiki 融合维护与主动复习（跨笔记合并去重、全库巡检、双人复盘播客）
+knowscribe merge note_a.md note_b.md --out KnowledgeVault/Unified_Guide.md
+knowscribe lint KnowledgeVault
+knowscribe podcast KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --out-dir exports/podcast --lang zh
 ```
 
 `knowscribe run` 内置断点续传状态机（`job_state.json`），自动串联：视频/音轨提取 → 平台字幕或本地离线 SenseVoiceSmall 转写 → Stage 1 大纲与关键画面时间点规划 → 视觉模型（VLM）审图与去废帧（`visual_judge.py`）→ Stage 2 写作与 `?t=秒数` 跳转链接生成 → 文末概念关系图（`## Concept Relationship Graph` Mermaid，可用 `--no-graph` 关闭）→ 自动质检与自修复（`knowscribe audit`）。
@@ -251,14 +261,17 @@ flowchart LR
 knowscribe/
 ├── ingestors/     # course_crawler、media_fetcher、local_asr（sherpa-onnx 离线转写）、alignment
 ├── perception/    # slide_processor（pypdf + pypdfium2）、keyframe_extractor、visual_judge（VLM 审图）
-├── synthesis/     # insight_miner、note_writer（两阶段写作 + 4 模式）、course_memory
-├── quality/       # auditor（`knowscribe audit`：中文标题/孤立图/跳转链接/套话质检）
-├── exporters/     # obsidian、notion、logseq、siyuan、anki、mindmap、graph（Mermaid/Canvas/HTML）、converters、registry
+├── synthesis/     # insight_miner、note_writer（两阶段写作 + 4 模式）、course_memory、topic_merger（`knowscribe merge`）
+├── quality/       # auditor（`knowscribe audit`）、linter（`knowscribe lint`：全库断链/孤立图/合并候选巡检）
+├── exporters/     # obsidian、notion、logseq、siyuan、anki、mindmap、graph（Mermaid/Canvas/HTML）、podcast、converters、registry
+├── templates/     # 独立零构建 HTML 模板（`studio.html`、`graph.html`）
 ├── pipeline.py    # 独立断点续传单集编排器（`knowscribe run`）
 ├── batch.py       # 播放列表/合集批量跑与官网课程一键编排（`knowscribe run-course`）
+├── paper.py       # ArXiv 论文 + 讲解视频联合精读编译器（`knowscribe run-paper`）
 ├── diagnostics.py # 环境体检（`knowscribe doctor`）与一行报错修复指引
-├── web.py         # 标准库 Web 控制台（`knowscribe serve`：网页跑任务 + 笔记/图谱/导出）
-└── cli.py         # 15 个 CLI 子命令
+├── utils.py       # 共享内置 ffmpeg、`.env` 与模板加载工具
+├── web.py         # 标准库 Web 控制台（`knowscribe serve`：跑任务 + 浏览 + 图谱 + 交互翻卡自测 + 导出）
+└── cli.py         # 19 个 CLI 子命令
 ```
 
 ### 写作模式（`--mode`）
@@ -303,8 +316,12 @@ knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out
 knowscribe graph KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --canvas-prefix AI-Embodied-Intelligence/CS285-DeepRL --no-html
 knowscribe sync --note KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md --to notion
 knowscribe doctor
+knowscribe lint KnowledgeVault
 knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" --profile profiles/fitness_biomechanics.yaml --out KnowledgeVault/07_Plateau.md --export all
 knowscribe run-course "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" --profile profiles/academic_math.yaml --out-dir KnowledgeVault/CS285
+knowscribe run-paper "2410.24164" --video "https://www.youtube.com/watch?v=..." --out KnowledgeVault/Pi0_Paper.md
+knowscribe merge note1.md note2.md --out KnowledgeVault/Unified.md
+knowscribe podcast KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --out-dir exports/podcast --lang zh
 knowscribe audit KnowledgeVault/07_Plateau.md --assets-dir KnowledgeVault/assets/07_plateau --prune-orphans
 knowscribe serve --vault KnowledgeVault --port 8765
 ```

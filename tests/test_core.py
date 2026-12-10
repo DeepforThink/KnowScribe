@@ -18,16 +18,20 @@ from knowscribe.diagnostics import format_actionable_error, run_doctor
 from knowscribe.exporters import SUPPORTED_TARGETS, export_vault, init_obsidian_vault
 from knowscribe.exporters.graph import build_knowledge_graph, render_graph_html, render_obsidian_canvas
 from knowscribe.exporters.notion import markdown_to_notion_blocks
+from knowscribe.exporters.podcast import export_to_podcast
 from knowscribe.ingestors.alignment import check_material_video_alignment
 from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.ingestors.local_asr import get_sensevoice_candidate_urls
 from knowscribe.ingestors.media_fetcher import extract_youtube_id, format_timestamp
+from knowscribe.paper import extract_arxiv_id, run_paper_pipeline
 from knowscribe.pipeline import build_video_jump_url, generate_concept_graph_section, run_standalone_pipeline
 from knowscribe.quality.auditor import audit_note
+from knowscribe.quality.linter import lint_vault
 from knowscribe.synthesis.course_memory import load_course_memory, update_course_memory
 from knowscribe.synthesis.insight_miner import extract_spoken_anchors
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES, append_wiki_log
-from knowscribe.web import JobManager, _safe_resolve, build_export_zip_bytes, build_vault_summary
+from knowscribe.synthesis.topic_merger import merge_notes_by_topic
+from knowscribe.web import JobManager, _safe_resolve, build_export_zip_bytes, build_quiz_cards, build_vault_summary
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -498,6 +502,155 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
                 jm.submit({"url": "not-a-url"})
             with self.assertRaises(PermissionError):
                 jm.submit({"url": "https://youtu.be/abc12345678", "out": "../../etc/passwd"})
+
+    def test_vault_linter_and_topic_merger(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            v = Path(td) / "Vault"
+            (v / "assets").mkdir(parents=True)
+            (v / "assets" / "ok.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            (v / "assets" / "orphan.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            n1 = v / "01_A.md"
+            n2 = v / "02_B.md"
+            n1.write_text(
+                "---\ntitle: Note A\ntags:\n  - biomechanics\n---\n\n# Note A\n\n## Shoulder Plane Alignment\n\n"
+                "![[assets/ok.png]]\n\nSee [[Missing_Link]].\n",
+                encoding="utf-8",
+            )
+            n2.write_text(
+                "---\ntitle: Note B\ntags:\n  - biomechanics\n---\n\n# Note B\n\n## Shoulder Plane Alignment\n\n"
+                "Independent note with same H2 section.\n",
+                encoding="utf-8",
+            )
+            rep = lint_vault(v)
+            self.assertFalse(rep["passed"])
+            self.assertEqual(len(rep["broken_wikilinks"]), 1)
+            self.assertEqual(len(rep["orphan_pngs"]), 1)
+            self.assertEqual(len(rep["merge_candidates"]), 1)
+
+            fake_client = MagicMock()
+            merged_resp = MagicMock()
+            merged_resp.choices = [
+                MagicMock(
+                    message=MagicMock(
+                        content=(
+                            "# Unified Shoulder Guide\n\n## Shoulder Plane Alignment\n\n"
+                            "![[assets/merged/01_a_ok.png]]\n\n"
+                            "> [!note] Cross-Source Comparison\n> Source A emphasizes 30-degree plane; Source B adds scapular upward rotation.\n"
+                        )
+                    )
+                )
+            ]
+            fake_client.chat.completions.create.return_value = merged_resp
+            out_md = Path(td) / "Out" / "merged.md"
+            mrep = merge_notes_by_topic(
+                [n1, n2],
+                out_md=out_md,
+                topic_title="Unified Shoulder Guide",
+                include_concept_graph=False,
+                llm_client=fake_client,
+                llm_model="mock",
+            )
+            self.assertTrue(mrep["audit"]["passed"])
+            self.assertTrue((Path(td) / "Out" / "wiki_log.md").is_file())
+            self.assertIn("Cross-Source Comparison", out_md.read_text(encoding="utf-8"))
+
+    def test_podcast_generator_and_web_quiz_cards(self) -> None:
+        quiz = build_quiz_cards(ROOT / "KnowledgeVault" / "Fitness" / "Tan-Chengyi-Biomechanics")
+        self.assertGreaterEqual(quiz["count"], 1)
+        self.assertIn("question", quiz["cards"][0])
+
+        with tempfile.TemporaryDirectory() as td:
+            fake_client = MagicMock()
+            pod_resp = MagicMock()
+            pod_resp.choices = [
+                MagicMock(
+                    message=MagicMock(
+                        content=json.dumps(
+                            {
+                                "title": "Back Mechanics Review",
+                                "turns": [
+                                    {"speaker": "A", "text": "Why does pulling too low shift load to upper traps?"},
+                                    {"speaker": "B", "text": "Once the humerus passes chin level, anterior humeral glide takes over."},
+                                ],
+                            }
+                        )
+                    )
+                )
+            ]
+            fake_client.chat.completions.create.return_value = pod_resp
+            out_dir = Path(td) / "pod"
+            res = export_to_podcast(
+                ROOT / "KnowledgeVault" / "Fitness" / "Tan-Chengyi-Biomechanics" / "01_Back_Training_Mastery.md",
+                out_dir,
+                language="en",
+                script_only=True,
+                llm_client=fake_client,
+                llm_model="mock",
+            )
+            self.assertEqual(res["turns_count"], 2)
+            self.assertTrue(Path(res["script_markdown"]).is_file())
+            self.assertTrue(Path(res["script_json"]).is_file())
+
+    def test_arxiv_paper_and_video_joint_compiler(self) -> None:
+        self.assertEqual(extract_arxiv_id("https://arxiv.org/abs/2410.24164v1"), "2410.24164v1")
+        self.assertEqual(extract_arxiv_id("2410.24164"), "2410.24164")
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            fake_pdf = root / "paper.pdf"
+            fake_pdf.write_bytes(b"%PDF-1.4 mock")
+            out_md = root / "vault" / "pi0_paper.md"
+
+            def _fake_extract(pdf: Path, out_json: Path, render_dir: Path | None = None, scale: float = 1.6) -> list[dict[str, object]]:
+                out_json.parent.mkdir(parents=True, exist_ok=True)
+                if render_dir:
+                    render_dir.mkdir(parents=True, exist_ok=True)
+                    (render_dir / "slide_01.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+                    (render_dir / "slide_02.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+                pages = [{"page": 1, "text": "Abstract: Flow matching action expert."}, {"page": 2, "text": "Figure 1 architecture."}]
+                out_json.write_text(json.dumps(pages), encoding="utf-8")
+                return pages
+
+            fake_client = MagicMock()
+            r1, r2 = MagicMock(), MagicMock()
+            r1.choices = [
+                MagicMock(
+                    message=MagicMock(
+                        content=json.dumps(
+                            {
+                                "title_en": "Pi0 Vision-Language-Action Flow Model",
+                                "tags": ["vla", "flow-matching"],
+                                "sections": [
+                                    {"section_title_en": "Architecture and Flow Expert", "paper_pages": [1, 2], "key_visual_pages": [2], "spoken_focus": "action chunking"}
+                                ],
+                            }
+                        )
+                    )
+                )
+            ]
+            r2.choices = [
+                MagicMock(
+                    message=MagicMock(
+                        content="## Architecture and Flow Expert\n\nUses flow matching $\\dot{x}=v_\\theta(x,t)$.\n\n![[assets/pi0_paper/slide_02.png]]\n"
+                    )
+                )
+            ]
+            fake_client.chat.completions.create.side_effect = [r1, r2]
+
+            with patch("knowscribe.paper.extract_pdf_slides", side_effect=_fake_extract):
+                rep = run_paper_pipeline(
+                    "2410.24164",
+                    out_md=out_md,
+                    work_dir=root / "work",
+                    local_pdf=fake_pdf,
+                    include_concept_graph=False,
+                    llm_client=fake_client,
+                    llm_model="mock",
+                )
+            self.assertTrue(rep["audit"]["passed"])
+            # Unused rendered slide_01.png must have been pruned automatically (0 orphans)
+            self.assertFalse((root / "vault" / "assets" / "pi0_paper" / "slide_01.png").exists())
+            self.assertTrue((root / "vault" / "assets" / "pi0_paper" / "slide_02.png").exists())
 
 
 if __name__ == "__main__":

@@ -69,6 +69,13 @@ KnowScribe fuses the strongest patterns from modern open-source PKM & summarizat
 # Build cross-note Mermaid graph + Obsidian .canvas whiteboard for the finished series
 knowscribe graph ./KnowledgeVault/<Domain>/<Series> --canvas-prefix <Domain>/<Series> --no-html
 
+# Run whole-vault LLM-Wiki linter (broken links, orphan notes/PNGs, duplicate merge candidates)
+knowscribe lint ./KnowledgeVault
+
+# Optional: merge related notes with Cross-Source Comparison, or generate dual-host review podcast
+knowscribe merge note1.md note2.md --out ./KnowledgeVault/Unified_Guide.md
+knowscribe podcast ./KnowledgeVault/<Domain>/<Series> --out-dir ./exports/podcast --lang zh
+
 # Export to Notion, Logseq, SiYuan, Yuque/Feishu, Anki, Mindmap, Graph, or ALL at once
 knowscribe export ./KnowledgeVault/<Domain>/<Series> --to all --out ./exports/all
 

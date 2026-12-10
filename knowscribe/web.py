@@ -22,9 +22,12 @@ from knowscribe import __version__
 from knowscribe.batch import is_playlist_url, run_batch_pipeline, run_course_pipeline
 from knowscribe.diagnostics import format_actionable_error, run_doctor
 from knowscribe.exporters import SUPPORTED_TARGETS, build_knowledge_graph, export_vault
+from knowscribe.exporters.anki import extract_flashcards_from_note
+from knowscribe.exporters.converters import collect_markdown_files
 from knowscribe.exporters.graph import render_graph_html
 from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.pipeline import run_standalone_pipeline
+from knowscribe.quality.linter import lint_vault
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES
 from knowscribe.utils import load_template
 
@@ -77,6 +80,20 @@ def build_vault_summary(vault_dir: Path, profiles_dir: Path) -> dict[str, Any]:
         "targets": list(SUPPORTED_TARGETS) + ["github", "yuque", "feishu", "all"],
         "modes": list(SYNTHESIS_MODES.keys()),
     }
+
+
+def build_quiz_cards(source: Path, limit: int = 40) -> dict[str, Any]:
+    """Extract active-recall flashcards from a note or folder for interactive Web Studio quizzing."""
+    mds = [p for p in collect_markdown_files(source) if not p.stem.startswith("00_")]
+    cards: list[dict[str, Any]] = []
+    for md in mds:
+        for front, back, tags in extract_flashcards_from_note(md):
+            cards.append({"question": front, "answer": back, "note": md.name, "tags": tags.split()})
+            if len(cards) >= limit:
+                break
+        if len(cards) >= limit:
+            break
+    return {"source": source.name, "count": len(cards), "cards": cards}
 
 
 def build_export_zip_bytes(source: Path, target: str) -> tuple[str, bytes]:
@@ -287,13 +304,27 @@ def create_server(vault_dir: Path, profiles_dir: Path, host: str = "127.0.0.1", 
                 except Exception as exc:
                     self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
                 return
-            if path in ("/api/graph", "/api/graph.html"):
+            if path == "/api/graph" or path == "/api/graph.html":
                 try:
                     graph = build_knowledge_graph(_safe_resolve(vault_dir, qs.get("source", [""])[0]))
                     if path == "/api/graph":
                         self._send_json(graph)
                     else:
                         self._send_bytes(render_graph_html(graph).encode("utf-8"), "text/html; charset=utf-8")
+                except Exception as exc:
+                    self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+                return
+            if path == "/api/quiz":
+                try:
+                    src = _safe_resolve(vault_dir, qs.get("source", [""])[0])
+                    self._send_json(build_quiz_cards(src))
+                except Exception as exc:
+                    self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+                return
+            if path == "/api/lint":
+                try:
+                    src = _safe_resolve(vault_dir, qs.get("source", [""])[0])
+                    self._send_json(lint_vault(src))
                 except Exception as exc:
                     self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
                 return

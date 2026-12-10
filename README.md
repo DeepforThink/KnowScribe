@@ -159,6 +159,16 @@ knowscribe run "https://www.youtube.com/playlist?list=..." \
 knowscribe run-course "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" \
   --profile profiles/academic_math.yaml \
   --out-dir KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --max-lectures 10
+
+# 4. ArXiv paper PDF + explainer video joint deep-read
+knowscribe run-paper "https://arxiv.org/abs/2410.24164" \
+  --video "https://www.youtube.com/watch?v=..." \
+  --out KnowledgeVault/AI-Embodied-Intelligence/Pi0_Paper_Notes.md
+
+# 5. LLM-Wiki maintenance & active review (merge, lint, dual-host podcast)
+knowscribe merge note_a.md note_b.md --out KnowledgeVault/Unified_Guide.md
+knowscribe lint KnowledgeVault
+knowscribe podcast KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --out-dir exports/podcast --lang zh
 ```
 
 `knowscribe run` executes a checkpointed pipeline (`job_state.json`): download/audio extraction → platform captions or local offline SenseVoiceSmall ASR → Stage 1 outline & timestamp planning → Vision LLM frame verification (`visual_judge.py`, auto-rejects talking heads/blur and prunes orphans) → Stage 2 note writing with clickable `?t=` links → per-note `## Concept Relationship Graph` (Mermaid `flowchart LR`, disable via `--no-graph`) → automated quality audit & self-repair (`knowscribe audit`).
@@ -251,14 +261,17 @@ flowchart LR
 knowscribe/
 ├── ingestors/     # course_crawler, media_fetcher, local_asr (sherpa-onnx), alignment
 ├── perception/    # slide_processor (pypdf + pypdfium2), keyframe_extractor, visual_judge (VLM gate)
-├── synthesis/     # insight_miner, note_writer (2-stage writer + 4 modes), course_memory
-├── quality/       # auditor (`knowscribe audit`: CJK headings, orphans, ?t= links, slop check)
-├── exporters/     # obsidian, notion, logseq, siyuan, anki, mindmap, graph (Mermaid/Canvas/HTML), converters, registry
+├── synthesis/     # insight_miner, note_writer (2-stage + 4 modes), course_memory, topic_merger (`knowscribe merge`)
+├── quality/       # auditor (`knowscribe audit`), linter (`knowscribe lint`: broken links, orphans, merge candidates)
+├── exporters/     # obsidian, notion, logseq, siyuan, anki, mindmap, graph (Mermaid/Canvas/HTML), podcast, converters, registry
+├── templates/     # standalone zero-build HTML templates (`studio.html`, `graph.html`)
 ├── pipeline.py    # standalone checkpointed single-video orchestrator (`knowscribe run`)
 ├── batch.py       # playlist/collection batch runner & official course orchestrator (`knowscribe run-course`)
+├── paper.py       # ArXiv PDF + explainer video joint compiler (`knowscribe run-paper`)
 ├── diagnostics.py # `knowscribe doctor` environment check & 1-line actionable error hints
-├── web.py         # stdlib HTTP Web Studio (`knowscribe serve`: Run Pipeline + Vault + Graph + Export)
-└── cli.py         # 15 CLI subcommands
+├── utils.py       # shared bundled ffmpeg, `.env`, and HTML template helpers
+├── web.py         # stdlib HTTP Web Studio (`knowscribe serve`: Run Pipeline + Vault + Graph + Active-Recall Quiz + Export)
+└── cli.py         # 19 CLI subcommands
 ```
 
 ### Synthesis Modes (`--mode`)
@@ -303,8 +316,12 @@ knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out
 knowscribe graph KnowledgeVault/AI-Embodied-Intelligence/CS285-DeepRL --canvas-prefix AI-Embodied-Intelligence/CS285-DeepRL --no-html
 knowscribe sync --note KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md --to notion
 knowscribe doctor
+knowscribe lint KnowledgeVault
 knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" --profile profiles/fitness_biomechanics.yaml --out KnowledgeVault/07_Plateau.md --export all
 knowscribe run-course "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" --profile profiles/academic_math.yaml --out-dir KnowledgeVault/CS285
+knowscribe run-paper "2410.24164" --video "https://www.youtube.com/watch?v=..." --out KnowledgeVault/Pi0_Paper.md
+knowscribe merge note1.md note2.md --out KnowledgeVault/Unified.md
+knowscribe podcast KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --out-dir exports/podcast --lang zh
 knowscribe audit KnowledgeVault/07_Plateau.md --assets-dir KnowledgeVault/assets/07_plateau --prune-orphans
 knowscribe serve --vault KnowledgeVault --port 8765
 ```

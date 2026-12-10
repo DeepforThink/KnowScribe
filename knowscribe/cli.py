@@ -19,14 +19,18 @@ from knowscribe.exporters import (
     push_note_to_notion,
     push_note_to_siyuan,
 )
+from knowscribe.exporters.podcast import export_to_podcast
 from knowscribe.ingestors.alignment import check_files_alignment
 from knowscribe.ingestors.course_crawler import crawl_course_page, save_manifest
 from knowscribe.ingestors.media_fetcher import fetch_transcript_resilient, save_transcript
+from knowscribe.paper import run_paper_pipeline
 from knowscribe.perception.keyframe_extractor import extract_best_frame_at
 from knowscribe.perception.slide_processor import extract_pdf_slides
 from knowscribe.pipeline import run_standalone_pipeline
 from knowscribe.quality.auditor import audit_note
+from knowscribe.quality.linter import lint_vault
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES, run_two_stage_synthesis
+from knowscribe.synthesis.topic_merger import merge_notes_by_topic
 from knowscribe.web import serve_web_studio
 
 
@@ -163,6 +167,40 @@ def build_parser() -> argparse.ArgumentParser:
     # 15. doctor (First-run readiness check with 1-line fixes)
     p_doc = sub.add_parser("doctor", help="Check local dependencies, offline ASR cache, and .env API setup")
     p_doc.add_argument("--json", action="store_true", help="Output raw JSON diagnostics")
+
+    # 16. lint (Whole-vault Karpathy LLM-Wiki health check)
+    p_lint = sub.add_parser("lint", help="Whole-vault LLM-Wiki linter (broken links, orphan notes/PNGs, merge candidates)")
+    p_lint.add_argument("vault", type=Path, help="Vault or series directory to lint")
+    p_lint.add_argument("--json", action="store_true", help="Output raw JSON report")
+
+    # 17. merge (Cross-note topic deduplication & comparison compiler)
+    p_mrg = sub.add_parser("merge", help="Merge & deduplicate multiple related notes into one Topic-Mastery Handbook")
+    p_mrg.add_argument("sources", nargs="+", type=Path, help="2+ Markdown notes or a folder of notes")
+    p_mrg.add_argument("--out", type=Path, required=True, help="Output merged Markdown handbook path")
+    p_mrg.add_argument("--title", type=str, default=None, help="Optional English handbook title")
+    p_mrg.add_argument("--profile", type=Path, default=None, help="Optional YAML domain profile")
+    p_mrg.add_argument("--into-existing", action="store_true", help="Incrementally merge new notes into an existing --out handbook")
+    p_mrg.add_argument("--no-graph", action="store_true", help="Skip concept relationship graph section")
+
+    # 18. podcast (Dual-host active-review podcast script & MP3 synthesizer)
+    p_pod = sub.add_parser("podcast", help="Generate a NotebookLM-style dual-host review script & MP3 audio from notes")
+    p_pod.add_argument("source", type=Path, help="Markdown note or series directory")
+    p_pod.add_argument("--out-dir", type=Path, required=True, help="Output directory for script & MP3")
+    p_pod.add_argument("--lang", choices=["zh", "en"], default="zh")
+    p_pod.add_argument("--minutes", type=int, default=5, help="Target review duration in minutes")
+    p_pod.add_argument("--script-only", action="store_true", help="Generate script (.md + .json) without TTS MP3 synthesis")
+
+    # 19. run-paper (ArXiv PDF + Explainer Video joint compiler)
+    p_pap = sub.add_parser("run-paper", help="Fuse an ArXiv/local PDF paper with an optional explainer video into one mastery note")
+    p_pap.add_argument("paper", help="ArXiv URL/ID (e.g. 2410.24164) or placeholder when passing --pdf")
+    p_pap.add_argument("--video", type=str, default=None, help="Optional YouTube or Bilibili explainer video URL")
+    p_pap.add_argument("--pdf", type=Path, default=None, help="Optional local paper PDF file")
+    p_pap.add_argument("--out", type=Path, required=True, help="Output Markdown note path")
+    p_pap.add_argument("--work-dir", type=Path, default=Path("data/runs/paper"))
+    p_pap.add_argument("--profile", type=Path, default=None)
+    p_pap.add_argument("--max-pages", type=int, default=18)
+    p_pap.add_argument("--no-graph", action="store_true")
+    p_pap.add_argument("--cookies-from-browser", type=str, default=None)
     return parser
 
 
@@ -306,6 +344,62 @@ def _dispatch(args: argparse.Namespace) -> None:
         print(json.dumps(res, indent=2, ensure_ascii=False))
     elif args.command == "doctor":
         _handle_doctor(args)
+    elif args.command == "lint":
+        rep = lint_vault(args.vault)
+        if args.json:
+            print(json.dumps(rep, indent=2, ensure_ascii=False))
+        else:
+            status = "PASS" if rep["passed"] else f"FAIL ({rep['hard_error_count']} hard errors)"
+            print(f"KnowScribe Lint — {status} ({rep['notes_scanned']} notes, {rep['pngs_scanned']} PNGs)")
+            for key, label in (
+                ("cjk_headings", "CJK headings"),
+                ("missing_embeds", "Missing images"),
+                ("orphan_pngs", "Orphan PNGs"),
+                ("broken_wikilinks", "Broken wikilinks"),
+                ("slop_hits", "Style slop warnings"),
+                ("orphan_notes", "Unlinked notes"),
+            ):
+                if rep[key]:
+                    print(f"  [{label}: {len(rep[key])}]")
+                    for item in rep[key][:10]:
+                        print(f"    - {item}")
+            if rep["merge_candidates"]:
+                print(f"  [Merge candidates: {len(rep['merge_candidates'])} shared H2 sections]")
+        if not rep["passed"]:
+            raise SystemExit(1)
+    elif args.command == "merge":
+        res = merge_notes_by_topic(
+            args.sources,
+            out_md=args.out,
+            topic_title=args.title,
+            profile_path=args.profile,
+            into_existing=args.into_existing,
+            include_concept_graph=not args.no_graph,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.command == "podcast":
+        res = export_to_podcast(
+            args.source,
+            args.out_dir,
+            language=args.lang,
+            duration_min=args.minutes,
+            script_only=args.script_only,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.command == "run-paper":
+        res = run_paper_pipeline(
+            args.paper,
+            out_md=args.out,
+            work_dir=args.work_dir,
+            video_url=args.video,
+            local_pdf=args.pdf,
+            profile_path=args.profile,
+            max_pages=args.max_pages,
+            include_concept_graph=not args.no_graph,
+            cookies_from_browser=args.cookies_from_browser,
+            progress_cb=_print_progress,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
 
 
 def main() -> None:

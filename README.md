@@ -141,6 +141,22 @@ docker compose up -d
 
 Uses [`render.yaml`](render.yaml) to deploy the Web Studio (vault browser, course crawler, and multi-app ZIP exporter).
 
+### Standalone One-Command CLI (`knowscribe run`, No Agent Needed)
+
+Install with optional offline ASR (`sherpa-onnx` + `SenseVoiceSmall` int8, runs locally without a cloud Whisper key) and run any Bilibili or YouTube video end-to-end:
+
+```bash
+pip install -e ".[asr]"
+cp .env.example .env   # set LLM_API_KEY, LLM_BASE_URL, LLM_MODEL (plus optional VLM_MODEL)
+
+knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" \
+  --profile profiles/fitness_biomechanics.yaml \
+  --out KnowledgeVault/Fitness/07_Plateau.md \
+  --export all
+```
+
+`knowscribe run` executes a checkpointed pipeline (`job_state.json`): download/audio extraction → platform captions or local offline SenseVoiceSmall ASR → Stage 1 outline & timestamp planning → Vision LLM frame verification (`visual_judge.py`, auto-rejects talking heads/blur and prunes orphans) → Stage 2 note writing with clickable `?t=` links → automated quality audit & self-repair (`knowscribe audit`).
+
 ### AI Coding Agent Skill
 
 For Antigravity, Claude Code, Codex, or Cursor, install [`skills/knowscribe/SKILL.md`](skills/knowscribe/SKILL.md):
@@ -178,12 +194,14 @@ Supported targets:
 
 ```text
 knowscribe/
-├── ingestors/     # course_crawler (PDF/playlists), media_fetcher (3-tier subs/ASR), alignment (term check)
-├── perception/    # slide_processor (pypdf + pypdfium2), keyframe_extractor (sharpness filter via ffmpeg)
-├── synthesis/     # insight_miner, note_writer (2-stage writer + 4 modes), course_memory (notation state)
+├── ingestors/     # course_crawler, media_fetcher (3-tier subs/ASR), local_asr (sherpa-onnx), alignment
+├── perception/    # slide_processor (pypdf + pypdfium2), keyframe_extractor (ffmpeg), visual_judge (VLM gate)
+├── synthesis/     # insight_miner, note_writer (2-stage writer + 4 modes), course_memory
+├── quality/       # auditor (`knowscribe audit`: CJK headings, orphans, ?t= links, slop check)
 ├── exporters/     # obsidian, notion, logseq, siyuan, anki, mindmap, converters, registry
+├── pipeline.py    # standalone checkpointed orchestrator (`knowscribe run`)
 ├── web.py         # stdlib HTTP Web Studio (`knowscribe serve`)
-└── cli.py         # 10 CLI subcommands
+└── cli.py         # 12 CLI subcommands
 ```
 
 1. **Slide-backed courses** skip video downloads: crawl official PDFs, render vector pages cleanly, fetch subtitles, verify semester alignment (`verify-alignment`), and synthesize with shared `course_memory.json`.
@@ -217,6 +235,8 @@ knowscribe keyframe --video data/video.mp4 --timestamp 182 --out KnowledgeVault/
 knowscribe synthesize --profile profiles/academic_math.yaml --mode textbook --slides-json data/lec4_slides.json --transcript-json data/lec4_transcript.json --out KnowledgeVault/04_RL_Basics.md --memory KnowledgeVault/course_memory.json --assets-prefix assets/lec04
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out exports/all
 knowscribe sync --note KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md --to notion
+knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" --profile profiles/fitness_biomechanics.yaml --out KnowledgeVault/07_Plateau.md --export all
+knowscribe audit KnowledgeVault/07_Plateau.md --assets-dir KnowledgeVault/assets/07_plateau --prune-orphans
 knowscribe serve --vault KnowledgeVault --port 8765
 ```
 

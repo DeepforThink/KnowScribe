@@ -16,6 +16,7 @@ from typing import Any
 from openai import OpenAI
 
 from knowscribe.exporters import export_vault
+from knowscribe.ingestors.local_asr import is_local_asr_available, transcribe_video_local_asr
 from knowscribe.ingestors.media_fetcher import (
     extract_youtube_id,
     fetch_tier1_youtube_api,
@@ -39,8 +40,9 @@ BVID_RE = re.compile(r"(BV[0-9A-Za-z]{10})")
 
 def load_dotenv_file(env_path: Path | None = None) -> None:
     """Minimal zero-dependency `.env` loader (does not overwrite existing env vars)."""
-    candidate = env_path or Path(".env")
-    if not candidate.is_file():
+    candidates = [env_path] if env_path else [Path(".env"), Path(__file__).resolve().parent.parent / ".env"]
+    candidate = next((c for c in candidates if c and c.is_file()), None)
+    if candidate is None:
         return
     for line in candidate.read_text(encoding="utf-8").splitlines():
         s = line.strip()
@@ -211,9 +213,16 @@ def transcribe_video_resilient(
         tr_path.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
         return res
 
-    # 2. Split local audio into parallel chunks
-    chunks = split_audio_chunks(video_path, work_dir / "audio_chunks", chunk_sec=chunk_sec)
+    # 2. Prefer local offline SenseVoiceSmall (sherpa-onnx) when no Cloud ASR key is set
     use_cloud_asr = bool(os.getenv("ASR_API_KEY"))
+    if not use_cloud_asr and is_local_asr_available():
+        all_segs = transcribe_video_local_asr(video_path, work_dir)
+        res = {"source": "tier3_local_sherpa_sensevoice", "segments": all_segs}
+        tr_path.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+        return res
+
+    # 3. Fallback: Split local audio into parallel chunks for Cloud ASR or Multimodal Audio LLM
+    chunks = split_audio_chunks(video_path, work_dir / "audio_chunks", chunk_sec=chunk_sec)
 
     def _run_chunk(idx_chunk: tuple[int, Path]) -> list[dict[str, Any]]:
         idx, cpath = idx_chunk
@@ -276,6 +285,13 @@ def _format_visual_markdown(frames: list[dict[str, Any]], *, assets_prefix: str,
         )
         i += 1
     return "\n\n".join(blocks)
+
+
+def normalize_obsidian_latex(markdown: str) -> str:
+    """Convert `\\[ ... \\]` and `\\( ... \\)` to Obsidian-native `$$ ... $$` and `$ ... $`."""
+    text = re.sub(r"\\\[\s*\n?(.*?)\n?\s*\\\]", lambda m: f"$$\n{m.group(1).strip()}\n$$", markdown, flags=re.S)
+    text = re.sub(r"\\\(\s*(.*?)\s*\\\)", lambda m: f"${m.group(1).strip()}$", text)
+    return text
 
 
 def _save_state(state_path: Path, state: dict[str, Any]) -> None:
@@ -493,6 +509,11 @@ Output STRICT JSON:
 DOMAIN RULES ({profile['name']}):
 {json.dumps(profile.get('writing_rules', {}), ensure_ascii=False)}
 
+ADDITIONAL CLI FIDELITY RULES:
+- Faithfully preserve EVERY concrete number, ratio, food swap, gram weight, calorie equivalence, and practical rule-of-thumb from the transcript (do NOT dilute or lecture against the source's empirical rules with excessive meta-disclaimers).
+- Use Obsidian-native LaTeX only (`$...$` inline, `$$...$$` display) — NEVER use `\\(...\\)` or `\\[...\\]`.
+- NEVER refer to "the video" in prose (forbidden: "视频中", "视频提到", "视频给出", "视频用"). Write directly as a standalone reference manual.
+
 MUST PRESERVE THESE TECHNICAL POINTS:
 {json.dumps(sec.get('must_preserve_points', []), ensure_ascii=False)}
 
@@ -513,7 +534,7 @@ PRE-VERIFIED VISUAL BLOCKS (if non-empty, embed these EXACT Markdown tables verb
             sec_text = sec_text + "\n\n" + visual_md
         parts.append(sec_text)
 
-    out_md.write_text("\n\n".join(parts).rstrip() + "\n", encoding="utf-8")
+    out_md.write_text(normalize_obsidian_latex("\n\n".join(parts).rstrip()) + "\n", encoding="utf-8")
     if "written" not in state["stages"]:
         state["stages"].append("written")
     _save_state(state_path, state)
@@ -542,7 +563,7 @@ Return the full repaired Markdown only (no code fences):
             messages=[{"role": "user", "content": repair_prompt}],
             temperature=0.1,
         )
-        repaired = rep.choices[0].message.content.strip()
+        repaired = normalize_obsidian_latex(rep.choices[0].message.content.strip())
         if repaired.startswith("---"):
             out_md.write_text(repaired + "\n", encoding="utf-8")
         report = audit_note(

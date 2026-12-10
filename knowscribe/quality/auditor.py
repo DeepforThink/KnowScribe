@@ -11,6 +11,10 @@ from knowscribe.exporters.converters import IMAGE_EMBED_RE, parse_frontmatter, s
 SLOP_PATTERNS = (
     "本视频介绍了",
     "本期视频介绍了",
+    "视频中",
+    "视频提到",
+    "视频给出",
+    "视频用",
     "UP主认为",
     "UP主说",
     "UP主强调",

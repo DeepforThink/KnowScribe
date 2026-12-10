@@ -141,6 +141,22 @@ docker compose up -d
 
 仓库包含 [`render.yaml`](render.yaml)，可直接部署 Web 控制台、课程爬虫与多软件 ZIP 导出服务。
 
+### 独立命令行一键全流程（`knowscribe run`，无需 AI Agent）
+
+安装可选离线语音转写扩展（`sherpa-onnx` + 量化 `SenseVoiceSmall`，本地 CPU 直接跑，不依赖云端 Whisper 接口），一条命令完成无字幕视频总结：
+
+```bash
+pip install -e ".[asr]"
+cp .env.example .env   # 配置 LLM_API_KEY、LLM_BASE_URL、LLM_MODEL（及可选 VLM_MODEL）
+
+knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" \
+  --profile profiles/fitness_biomechanics.yaml \
+  --out KnowledgeVault/Fitness/07_Plateau.md \
+  --export all
+```
+
+`knowscribe run` 内置断点续传状态机（`job_state.json`），自动串联：视频/音轨提取 → 平台字幕或本地离线 SenseVoiceSmall 转写 → Stage 1 大纲与关键画面时间点规划 → 视觉模型（VLM）审图与去废帧（`visual_judge.py`）→ Stage 2 写作与 `?t=秒数` 跳转链接生成 → 自动质检与自修复（`knowscribe audit`）。
+
 ### 作为 AI 编程助手 Skill 使用
 
 支持 Antigravity、Claude Code、Codex 与 Cursor，运行以下命令将 [`skills/knowscribe/SKILL.md`](skills/knowscribe/SKILL.md) 装入本地技能目录：
@@ -178,12 +194,14 @@ knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out
 
 ```text
 knowscribe/
-├── ingestors/     # course_crawler（抓讲义/列表）、media_fetcher（三层字幕/ASR）、alignment（学期对齐）
-├── perception/    # slide_processor（pypdf + pypdfium2）、keyframe_extractor（ffmpeg 清晰度抽帧）
-├── synthesis/     # insight_miner、note_writer（两阶段写作 + 4 模式）、course_memory（跨集符号表）
+├── ingestors/     # course_crawler、media_fetcher、local_asr（sherpa-onnx 离线转写）、alignment
+├── perception/    # slide_processor（pypdf + pypdfium2）、keyframe_extractor、visual_judge（VLM 审图）
+├── synthesis/     # insight_miner、note_writer（两阶段写作 + 4 模式）、course_memory
+├── quality/       # auditor（`knowscribe audit`：中文标题/孤立图/跳转链接/套话质检）
 ├── exporters/     # obsidian、notion、logseq、siyuan、anki、mindmap、converters、registry
+├── pipeline.py    # 独立断点续传编排器（`knowscribe run`）
 ├── web.py         # 标准库 Web 控制台（`knowscribe serve`）
-└── cli.py         # 10 个 CLI 子命令
+└── cli.py         # 12 个 CLI 子命令
 ```
 
 1. **有官方 PDF 讲义的课程**：不下载视频，直接渲染矢量讲义并拉取字幕，用 `verify-alignment` 核对学期与内容一致性后写作，并用 `course_memory.json` 维护跨集符号。
@@ -217,6 +235,8 @@ knowscribe keyframe --video data/video.mp4 --timestamp 182 --out KnowledgeVault/
 knowscribe synthesize --profile profiles/academic_math.yaml --mode textbook --slides-json data/lec4_slides.json --transcript-json data/lec4_transcript.json --out KnowledgeVault/04_RL_Basics.md --memory KnowledgeVault/course_memory.json --assets-prefix assets/lec04
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out exports/all
 knowscribe sync --note KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_Training_Mastery.md --to notion
+knowscribe run "https://www.bilibili.com/video/BV1ww4m1q7vU/" --profile profiles/fitness_biomechanics.yaml --out KnowledgeVault/07_Plateau.md --export all
+knowscribe audit KnowledgeVault/07_Plateau.md --assets-dir KnowledgeVault/assets/07_plateau --prune-orphans
 knowscribe serve --vault KnowledgeVault --port 8765
 ```
 

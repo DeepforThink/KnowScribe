@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import io
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 import yaml
@@ -15,6 +17,8 @@ from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.ingestors.media_fetcher import extract_youtube_id, format_timestamp
 from knowscribe.synthesis.course_memory import load_course_memory, update_course_memory
 from knowscribe.synthesis.insight_miner import extract_spoken_anchors
+from knowscribe.synthesis.note_writer import SYNTHESIS_MODES, append_wiki_log
+from knowscribe.web import _safe_resolve, build_export_zip_bytes, build_vault_summary
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -22,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 class TestKnowScribeCore(unittest.TestCase):
     def test_all_domain_profiles_valid(self) -> None:
         profiles = sorted((ROOT / "profiles").glob("*.yaml"))
-        self.assertGreaterEqual(len(profiles), 5)
+        self.assertGreaterEqual(len(profiles), 12)
         for p in profiles:
             data = yaml.safe_load(p.read_text(encoding="utf-8"))
             self.assertIn("id", data)
@@ -185,6 +189,30 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
             export_vault(src, "github", out)
             txt = (out / "n.md").read_text(encoding="utf-8")
             self.assertIn('<img src="assets/a.png" alt="a" width="260" />', txt)
+
+    def test_synthesis_modes_and_wiki_log(self) -> None:
+        self.assertEqual(set(SYNTHESIS_MODES.keys()), {"textbook", "wisdom", "wiki-ingest", "feynman"})
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "wiki_log.md"
+            append_wiki_log(log, note_name="01_Test.md", title="Test Note", mode="wiki-ingest", motivation="Added core delta")
+            content = log.read_text(encoding="utf-8")
+            self.assertIn("[[01_Test\\|Test Note]]", content)
+            self.assertIn("`wiki-ingest`", content)
+
+    def test_web_studio_helpers_and_path_safety(self) -> None:
+        info = build_vault_summary(ROOT / "KnowledgeVault", ROOT / "profiles")
+        self.assertGreaterEqual(info["note_count"], 40)
+        self.assertGreaterEqual(len(info["profiles"]), 12)
+        with self.assertRaises(PermissionError):
+            _safe_resolve(ROOT / "KnowledgeVault", "../../etc/passwd")
+
+        sample_dir = ROOT / "KnowledgeVault" / "Fitness" / "Tan-Chengyi-Biomechanics"
+        zip_name, payload = build_export_zip_bytes(sample_dir, "notion")
+        self.assertTrue(zip_name.endswith("_notion_knowscribe.zip"))
+        with zipfile.ZipFile(io.BytesIO(payload), "r") as zf:
+            names = zf.namelist()
+            self.assertIn("00_Tan_Chengyi_Training_Overview.md", names)
+            self.assertTrue(any(n.endswith(".png") for n in names))
 
 
 if __name__ == "__main__":

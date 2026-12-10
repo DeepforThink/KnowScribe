@@ -1,0 +1,30 @@
+id: medicine_clinical
+name: "Medicine, Physiology & Clinical Diagnostics"
+description: "Mechanism-first clinical & biomedical notes: pathophysiology cascades, differential diagnosis trees, imaging/ECG anchors, and red-flag triage."
+vault_subdir: "Medicine-Clinical"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Anatomical pathways, physiological feedback loops, and signaling cascades"
+    - "Diagnostic imaging, ECG waveforms, histology slides, and physical exam maneuvers"
+    - "Differential diagnosis decision trees and clinical staging tables"
+    - "Normal vs. Pathological side-by-side comparison visuals"
+  prefer_official_slides: true
+  semantic_keyframe_window_sec: 3
+
+writing_rules:
+  tone: "Rigorous attending physician / USMLE-grade medical educator. Mechanism-driven, structured, and strictly evidence-graded."
+  headings: "English headings for all sections (include standard clinical/anatomical terms)."
+  section_skeleton:
+    - "Pathophysiology & Core Mechanism (Etiology -> Cellular/Organ Cascade -> Clinical Manifestation)"
+    - "Clinical Presentation & Diagnostic Criteria (Key symptoms, labs, imaging hallmarks)"
+    - "Differential Diagnosis & Distinguishing Clues (Comparison table)"
+    - "Management Protocol & Red Flags (First-line vs. escalation, contraindications)"
+    - "High-Yield Clinical Vignettes & Misconceptions"
+  anti_ai_slop_constraints:
+    - "Never invent drug dosages, clinical cutoffs, or guideline numbers not present in the source."
+    - "Explicitly distinguish textbook classic presentation vs. atypical real-world presentation."
+    - "Never repeatedly write '医生说/主讲人强调'; keep attribution strictly in YAML frontmatter."
+    - "Every real-video diagnostic/exam keyframe MUST include a clickable `[▶ MM:SS](...?t=<sec>)` timestamp jump link."

@@ -1,0 +1,15 @@
+services:
+  knowscribe:
+    build: .
+    container_name: knowscribe-studio
+    ports:
+      - "8765:8765"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./KnowledgeVault:/app/KnowledgeVault
+      - ./profiles:/app/profiles
+      - ./data:/app/data
+      - ./exports:/app/exports
+    restart: unless-stopped

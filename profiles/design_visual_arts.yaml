@@ -1,0 +1,28 @@
+id: design_visual_arts
+name: "Photography, Filmmaking, UI/UX & Visual Design"
+description: "Visual-craft breakdowns: lighting setups, composition geometry, color-grading pipelines, UI hierarchy, and Before-vs-After parameter comparisons."
+vault_subdir: "Design-Visual-Arts"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Before vs. After editing, lighting, framing, or UI redesign comparisons"
+    - "Lighting diagrams, camera placement maps, focal-length comparisons, and waveform/vectorscope meters"
+    - "Color-grading node graphs, curve adjustments, and typography/grid spacing overlays"
+  prefer_official_slides: false
+  semantic_keyframe_window_sec: 2
+
+writing_rules:
+  tone: "Senior DP / design director breaking down visual craft into repeatable optical, perceptual, and parameter-level rules."
+  headings: "English headings for all sections."
+  section_skeleton:
+    - "Visual Principle & Perceptual Psychology (Why the eye moves where it moves)"
+    - "Technical Parameters & Setup (Focal length, aperture, key/fill ratio, grid tokens, curves)"
+    - "Before vs. After Breakdown (Paired visual keyframes with exact adjustments)"
+    - "Common Amateur Mistakes & Quick Fixes"
+  anti_ai_slop_constraints:
+    - "Forbidden vague aesthetic cliches ('更有高级感', '画面更舒服', '质感拉满') unless tied to concrete contrast, lighting ratio, focal length, or spacing specs."
+    - "Always pair visual critiques with real Before/After or Wrong/Right frames."
+    - "Never repeatedly attribute statements to the creator in prose; keep source in frontmatter."
+    - "Every visual frame MUST carry a clickable `[▶ MM:SS](...?t=<sec>)` jump link."

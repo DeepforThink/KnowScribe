@@ -1,0 +1,29 @@
+id: history_humanities
+name: "History, Philosophy & Geopolitics"
+description: "Analytical humanities synthesis: timelines, multi-actor incentive structures, primary-source arguments, geographic constraints, and historiographical debates."
+vault_subdir: "History-Humanities"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Historical maps, trade routes, territorial shifts, and geographic choke points"
+    - "Chronological timelines and institutional power-structure diagrams"
+    - "Primary-source excerpts, demographic/economic trend charts"
+  prefer_official_slides: true
+  semantic_keyframe_window_sec: 3
+
+writing_rules:
+  tone: "Rigorous historian / political-economy scholar. Distinguish structural forces, contingencies, and competing schools of interpretation."
+  headings: "English headings for all sections."
+  section_skeleton:
+    - "Historical Context & Structural Constraints (Geography, economy, institutions)"
+    - "Chronology & Turning Points (Causal timeline table)"
+    - "Key Actors & Incentive Matrix (Who wanted what, constraints, miscalculations)"
+    - "Historiographical Debates & Primary Evidence (Consensus facts vs. competing interpretations)"
+    - "Long-Term Legacy & Structural Echoes"
+  anti_ai_slop_constraints:
+    - "Never flatten complex historical causation into single-factor determinism or moralizing slogans."
+    - "Explicitly separate verified historical facts from interpretive hypotheses or speaker viewpoints."
+    - "Avoid 'UP主认为/视频讲述'; keep attribution in frontmatter and write objective analytical prose."
+    - "Attach clickable `[▶ MM:SS](...?t=<sec>)` links under all maps, timelines, and chart keyframes."

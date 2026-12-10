@@ -1,0 +1,28 @@
+id: law_jurisprudence
+name: "Law, Case Analysis & Statutory Reasoning"
+description: "IRAC/FIRAC structured legal analysis: statutes, legal elements, judicial reasoning, counterarguments, and jurisdictional boundaries."
+vault_subdir: "Law-Jurisprudence"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Statutory clause comparisons, amendment diffs, and legal element matrices"
+    - "Transaction/liability relationship diagrams (parties, obligations, burden of proof)"
+    - "Procedural timelines and court hierarchy charts"
+  prefer_official_slides: true
+  semantic_keyframe_window_sec: 3
+
+writing_rules:
+  tone: "Sharp appellate clerk / bar-exam instructor. Precise legal definitions, exact statutory citations, zero loose paraphrases."
+  headings: "English headings for all sections (keep exact statutory/doctrine names)."
+  section_skeleton:
+    - "Core Legal Issue & Statutory Basis (Exact article/clause citations & jurisdiction)"
+    - "Constitutive Elements & Burden of Proof (Checklist table with exceptions)"
+    - "Case Application & Judicial Reasoning (IRAC: Issue -> Rule -> Application -> Conclusion)"
+    - "Borderline Cases, Counterarguments & Minority Views"
+  anti_ai_slop_constraints:
+    - "Always preserve jurisdiction and effective statute version (e.g., PRC Civil Code vs. US Common Law)."
+    - "Never blur mandatory rules vs. dispositive defaults or criminal vs. civil liability standards."
+    - "Never repeatedly attribute prose with '老师说/UP主指出'; keep source attribution in frontmatter only."
+    - "Include clickable `[▶ MM:SS](...?t=<sec>)` links on all key case-breakdown visuals."

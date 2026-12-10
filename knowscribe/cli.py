@@ -19,7 +19,8 @@ from knowscribe.ingestors.course_crawler import crawl_course_page, save_manifest
 from knowscribe.ingestors.media_fetcher import fetch_transcript_resilient, save_transcript
 from knowscribe.perception.keyframe_extractor import extract_best_frame_at
 from knowscribe.perception.slide_processor import extract_pdf_slides
-from knowscribe.synthesis.note_writer import run_two_stage_synthesis
+from knowscribe.synthesis.note_writer import SYNTHESIS_MODES, run_two_stage_synthesis
+from knowscribe.web import serve_web_studio
 
 
 def main() -> None:
@@ -75,6 +76,7 @@ def main() -> None:
     p_syn.add_argument("--out", type=Path, required=True)
     p_syn.add_argument("--memory", type=Path, required=True)
     p_syn.add_argument("--assets-prefix", type=str, default="assets")
+    p_syn.add_argument("--mode", choices=list(SYNTHESIS_MODES.keys()), default="textbook")
 
     # 8. export (Multi-App Universal Exporter)
     p_exp = sub.add_parser(
@@ -96,6 +98,13 @@ def main() -> None:
     p_sync.add_argument("--notion-parent", type=str, default=None, help="Notion parent page ID (or NOTION_PARENT_PAGE_ID)")
     p_sync.add_argument("--siyuan-notebook", type=str, default=None, help="SiYuan notebook ID (or SIYUAN_NOTEBOOK_ID)")
     p_sync.add_argument("--siyuan-path", type=str, default=None, help="Target document path inside SiYuan notebook")
+
+    # 10. serve (Zero-dependency Local / Docker / Cloud Web Studio)
+    p_srv = sub.add_parser("serve", help="Launch KnowScribe Web Studio (Vault browser + 1-click multi-app ZIP export)")
+    p_srv.add_argument("--vault", type=Path, default=Path("KnowledgeVault"))
+    p_srv.add_argument("--profiles", type=Path, default=Path("profiles"))
+    p_srv.add_argument("--host", type=str, default="127.0.0.1")
+    p_srv.add_argument("--port", type=int, default=8765)
 
     args = parser.parse_args()
 
@@ -132,8 +141,9 @@ def main() -> None:
             out_md=args.out,
             memory_path=args.memory,
             assets_prefix=args.assets_prefix,
+            mode=args.mode,
         )
-        print(f"Generated study note -> {args.out}")
+        print(f"Generated study note ({args.mode} mode) -> {args.out}")
     elif args.command == "export":
         report = export_vault(args.source, args.to, args.out)
         print(json.dumps(report, indent=2, ensure_ascii=False))
@@ -143,6 +153,8 @@ def main() -> None:
         else:
             res = push_note_to_siyuan(args.note, notebook_id=args.siyuan_notebook, doc_path=args.siyuan_path)
         print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.command == "serve":
+        serve_web_studio(args.vault, args.profiles, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":

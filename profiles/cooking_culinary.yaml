@@ -1,0 +1,28 @@
+id: cooking_culinary
+name: "Culinary Science & Precision Cooking"
+description: "Food-science driven cooking manuals: heat transfer, Maillard & emulsion chemistry, exact ratios/temperatures, visual doneness cues, and failure recovery."
+vault_subdir: "Cooking-Culinary"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Visual doneness checkpoints (oil ripple, fond color, sauce nap viscosity, crumb/crust texture)"
+    - "Knife-work angles, wok/pan heat zones, and plating cross-sections"
+    - "Wrong vs. Right state comparisons (broken vs. stable emulsion, steamed vs. seared crust)"
+  prefer_official_slides: false
+  semantic_keyframe_window_sec: 2
+
+writing_rules:
+  tone: "Food scientist and head chef writing a zero-ambiguity kitchen playbook. Exact temperatures, ratios, and sensory cues only."
+  headings: "English headings for all sections."
+  section_skeleton:
+    - "Culinary Science Principle (Heat transfer, moisture control, Maillard/gelatinization/emulsion)"
+    - "Exact Ingredients, Ratios & Prep Specs (Weight in grams + substitution rules)"
+    - "Step-by-Step Execution with Visual & Auditory Cues (Exact heat level, temp, time)"
+    - "Failure Modes: Wrong vs. Right Checkpoints & Rescue Fixes"
+  anti_ai_slop_constraints:
+    - "Replace vague quantities ('少许', '适量', '火候刚好') with concrete weights, ratios, or explicit sensory indicators (smoke point, sound change, color)."
+    - "Explain WHY each step works chemically/physically so cooks can adapt across stoves and ingredients."
+    - "Never repeatedly write '大厨说/UP主强调'; keep attribution in frontmatter only."
+    - "Every visual doneness keyframe MUST carry a clickable `[▶ MM:SS](...?t=<sec>)` jump link."

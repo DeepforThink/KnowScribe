@@ -1,0 +1,28 @@
+id: hardware_electronics
+name: "Hardware, Circuits, Robotics & Embedded Systems"
+description: "Engineering bench manuals for electronics & robotics: schematics, pinouts, oscilloscope waveforms, mechanical tolerances, and hardware safety boundaries."
+vault_subdir: "Hardware-Electronics"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Circuit schematics, PCB layouts, wiring pinouts, and block diagrams"
+    - "Oscilloscope / logic-analyzer waveforms and signal-integrity traces"
+    - "CAD assemblies, kinematic linkages, and physical bench probing setups"
+  prefer_official_slides: true
+  semantic_keyframe_window_sec: 2
+
+writing_rules:
+  tone: "Senior electrical/robotics systems engineer writing an unambiguous bench-reproducible design and debug reference."
+  headings: "English headings for all sections."
+  section_skeleton:
+    - "System Architecture & Signal/Power Flow"
+    - "Key Component Specs, Pinouts & Electrical Math (Exact voltages, currents, impedances, PWM/bus timings)"
+    - "Bench Setup, Bring-Up & Measurement Waveforms (Visual keyframe grounded)"
+    - "Failure Modes, Magic-Smoke Risks & Debugging Checklist"
+  anti_ai_slop_constraints:
+    - "Always preserve exact units (V, mA, kOhm, uF, MHz, Nm), logic levels (3.3V vs 5V), and polarity/ESD warnings."
+    - "Never omit pull-up/pull-down resistors, decoupling caps, ground-return paths, or timing constraints mentioned in the source."
+    - "Never repeatedly attribute prose with 'UP主指出/视频演示'; write directly as an engineering spec."
+    - "Every schematic/oscilloscope/bench keyframe MUST include a clickable `[▶ MM:SS](...?t=<sec>)` jump link."

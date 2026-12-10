@@ -13,8 +13,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/DeepforThink/KnowScribe?style=flat-square&color=3b82f6" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/多软件导出-Obsidian%20%7C%20Notion%20%7C%20Logseq%20%7C%20思源笔记%20%7C%20语雀%20%7C%20Anki%20%7C%20脑图-7c3aed?style=flat-square" alt="多软件导出">
-  <img src="https://img.shields.io/badge/内置真实案例-93期视频%20%7C%20235张核验配图-10b981?style=flat-square" alt="内置真实案例">
-  <img src="https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-0ea5e9?style=flat-square" alt="Agent Skill 开箱即用">
+  <img src="https://img.shields.io/badge/领域模板-12%20套内置学科-10b981?style=flat-square" alt="12 套领域模板">
+  <img src="https://img.shields.io/badge/一键部署-Docker%20%7C%20Render%20%7C%20Web%20Studio-0ea5e9?style=flat-square" alt="一键部署">
+  <img src="https://img.shields.io/badge/Agent%20Skill-v2.0%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-8b5cf6?style=flat-square" alt="Agent Skill v2.0">
 </p>
 
 <p align="center">
@@ -161,11 +162,21 @@ knowscribe sync --note KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_T
 
 ---
 
-## 🤖 AI 编程助手开箱即用（Agent Skill）
+## 🤖 AI 编程助手开箱即用（Agent Skill v2.0）
 
-除了直接跑 Python CLI，仓库还内置了通用的 **Agent Skill（[`skills/knowscribe/SKILL.md`](skills/knowscribe/SKILL.md)）**，让任何使用 **Antigravity、Claude Code、Cursor、Codex、Windsurf** 的开发者开箱即用：
-- **Antigravity**：将 `skills/knowscribe/` 复制到 `~/.gemini/antigravity/skills/knowscribe/` 或项目 `.agent/skills/`；
-- **Claude Code / Cursor / Codex**：将 `skills/knowscribe/SKILL.md` 放入对应技能/规则目录，直接把大学课程网址、YouTube 播放列表或 B 站 UP 主主页丢给 Agent，即可自动复现本仓库同款 100% 精听 + 清晰关键帧 + `?t=秒数` 跳转链接 + 多软件导出流水线。
+KnowScribe 的通用技能包（[`skills/knowscribe/SKILL.md`](skills/knowscribe/SKILL.md)）吸收了开源社区最成熟的四大知识沉淀范式——**Obsidian 官方 Skills**（Bases 兼容 YAML 属性）、**Karpathy LLM-Wiki / `claude-obsidian`**（跨视频滚雪球式概念图谱 + `wiki_log.md`）、**Fabric（`extract_wisdom`）**与 **费曼主动回忆法**，内置 **4 种可切换总结模式**（`--mode textbook | wisdom | wiki-ingest | feynman`）：
+
+```bash
+# 一键自动安装到本机已有的 Antigravity / Claude Code / Codex：
+bash scripts/install-skill.sh
+```
+
+| 总结模式 (`--mode`) | 吸收方法论 | 最适用场景 |
+| :--- | :--- | :--- |
+| `textbook` *(默认)* | Berkeley CS 285 `RL-notes` | 大学课程、解剖力学、源码拆解——零跳步推导与深度手册 |
+| `wisdom` | Daniel Miessler Fabric (`extract_wisdom`) | 播客、人物访谈、演讲——凝练论点、反常识洞察、可执行习惯与引用书单 |
+| `wiki-ingest` | Karpathy LLM-Wiki / `claude-obsidian` | 长期复利型第二大脑——自动融入既有概念节点、补齐双向链接并追加 `wiki_log.md` |
+| `feynman` | 费曼学习法 + Anki 主动回忆 | 备考与快速内化——第一性原理心智模型、❌/✅ 误区对照表 + Anki 自测题 |
 
 ---
 
@@ -221,69 +232,76 @@ KnowScribe/
 
 ---
 
-## 🧩 可扩展领域模板
+## 🧩 12 套内置领域专家模板
 
-不同学科的“本质”与“关键画面”截然不同。只需在 [`profiles/`](profiles/) 中新增或编辑 YAML 即可无缝适配新领域：
+不同学科的“本质”与“关键画面”截然不同。无需改动一行代码，直接选择或扩展 [`profiles/`](profiles/) 下的 YAML 模板：
 
-| 模板文件 | 适用领域 | 视觉关注重点 | 严禁跳过的领域底线细节 |
+| 分类 | 模板文件 | 视觉关注重点 | 严禁跳过的领域底线细节 |
 | :--- | :--- | :--- | :--- |
-| [`academic_math.yaml`](profiles/academic_math.yaml) | AI / 具身智能 / 数理理论 | 推导板书、架构图、实验曲线 | 无跳步推导、统一符号表、隐藏假设与记号歧义 |
-| [`code_engineering.yaml`](profiles/code_engineering.yaml) | 代码工程与开源项目 | 系统架构、张量 Shape、Debug 现场 | 模块抽象边界、关键参数默认值、可复现命令与坑点 |
-| [`fitness_biomechanics.yaml`](profiles/fitness_biomechanics.yaml) | 健身解剖、动作与康复 | 3D 解剖、力矩曲线、**正误对比帧 + `?t=秒数` 跳转** | 阻力力臂、发力 Cue、代偿机理、零转述腔 |
-| [`finance_investing.yaml`](profiles/finance_investing.yaml) | 股市、宏观与估值分析 | K线量价形态、财报表格、周期曲线 | 底层因果传导链、严分 `[事实]` 与 `[观点]`、失效边界 |
-| [`music_theory.yaml`](profiles/music_theory.yaml) | 乐理、和声与视唱练耳 | 五线谱、钢琴键位/指板、五度圈 | 罗马数字级数 + 具体音名双标、声部进行与听觉张力 |
+| **数理 AI** | [`academic_math.yaml`](profiles/academic_math.yaml) | 推导板书、架构图、实验曲线 | 无跳步推导、统一符号表、隐藏假设与记号歧义 |
+| **代码工程** | [`code_engineering.yaml`](profiles/code_engineering.yaml) | 系统架构、张量 Shape、Debug 现场 | 模块抽象边界、关键参数默认值、可复现命令与坑点 |
+| **硬件电路** | [`hardware_electronics.yaml`](profiles/hardware_electronics.yaml) | 原理图、引脚定义、示波器波形 | 精确电压/电流/频率单位、逻辑电平、上拉电阻与防烧板警示 |
+| **健身动作** | [`fitness_biomechanics.yaml`](profiles/fitness_biomechanics.yaml) | 3D 解剖、力矩曲线、**正误对比帧** | 阻力力臂、发力 Cue、代偿机理、`?t=秒数` 跳转与零转述腔 |
+| **临床医学** | [`medicine_clinical.yaml`](profiles/medicine_clinical.yaml) | 病理生理通路、影像/心电图、分诊树 | 病因→机制→症状级联、鉴别诊断、危急红旗征与循证分级 |
+| **金融投资** | [`finance_investing.yaml`](profiles/finance_investing.yaml) | K线量价形态、财报表格、周期曲线 | 底层因果传导链、严分 `[事实]` 与 `[观点]`、失效边界 |
+| **法学判例** | [`law_jurisprudence.yaml`](profiles/law_jurisprudence.yaml) | 法条修订对照、权责关系图、诉讼时间线 | IRAC/FIRAC 构成要件、精确法条引用、法域边界与抗辩观点 |
+| **历史人文** | [`history_humanities.yaml`](profiles/history_humanities.yaml) | 历史疆域地图、时间轴、一手史料 | 多方博弈动机矩阵、共识史实 vs. 史学流派争议 |
+| **外语学习** | [`language_learning.yaml`](profiles/language_learning.yaml) | 发音口型/音标/音调曲线、句式对照 | 词义细微辨析、口语/职场/书面语域、中式误译 vs. 地道表达 |
+| **乐理和声** | [`music_theory.yaml`](profiles/music_theory.yaml) | 五线谱、钢琴键位/指板、五度圈 | 罗马数字级数 + 具体音名双标、声部进行与听觉张力 |
+| **视觉设计** | [`design_visual_arts.yaml`](profiles/design_visual_arts.yaml) | 布光图、调色节点、**前后对比帧** | 焦段/光比/对比度/栅格参数，严禁“高级感/质感拉满”空话 |
+| **科学烹饪** | [`cooking_culinary.yaml`](profiles/cooking_culinary.yaml) | 火候成色、美拉德/乳化状态检查帧 | 精确克重/油温/比例、传热与化学原理、翻车补救方案 |
 
 ---
 
-## 🚀 快速开始
+## 🚀 一键部署与快速开始
 
-无需安装 Docker、Homebrew 或 Poppler——纯 Python 3.10+ 环境，内置 `pypdfium2` 与 `imageio-ffmpeg` 二进制。
+支持 **4 种零门槛部署方式**（零 Node/前端编译依赖、零 Homebrew、零 Poppler）：
 
-### 1. 安装
+| 部署方式 | 一键命令 / 按钮 | 适用场景 |
+| :--- | :--- | :--- |
+| **1. 本机一键安装 + Web 控制台** | `bash scripts/install.sh && source .venv/bin/activate && knowscribe serve` | Mac / Linux / WSL 个人电脑，同时享受本地 Obsidian Vault + 视频抽帧 + `http://127.0.0.1:8765` Web Studio |
+| **2. Docker Compose 一键部署** | `docker compose up -d` | 群晖/Unraid NAS、Linux 服务器或免配环境，启动即用 `http://localhost:8765` |
+| **3. Render 一键云端部署** | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/DeepforThink/KnowScribe) | 2 分钟托管在线 Web Studio、知识库浏览与多软件一键打包导出（基于 [`render.yaml`](render.yaml)） |
+| **4. AI 助手技能一键安装** | `bash scripts/install-skill.sh` | 自动将 KnowScribe Skill 装入 Antigravity / Claude Code / Codex |
+
+### 本地一键启动（无需 API 密钥即可体验 Web Studio 与多软件导出）
 
 ```bash
 git clone https://github.com/DeepforThink/KnowScribe.git
 cd KnowScribe
+bash scripts/install.sh
 
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e .
+# 启动零依赖 Web 控制台（支持浏览器预览全部笔记、12套模板、课程爬虫与一键打包下载 6 种软件格式 ZIP）：
+source .venv/bin/activate && knowscribe serve
 ```
 
-### 2. 配置 `.env`（运行自动写作或 API 直推时按需填写）
-
-```bash
-cp .env.example .env
-```
-
-支持任意 OpenAI 兼容模型（**Google Gemini**、**DeepSeek**、**通义千问 DashScope**、**OpenAI** 或 **100% 免费离线本地 Ollama**），以及可选的 `NOTION_TOKEN` / `SIYUAN_API_TOKEN` 直推配置。
-
-### 3. 一键试跑多软件导出或端到端课程总结
+### 命令行快捷示例
 
 ```bash
 # 零 API 密钥立即体验：把仓库内置的谭成义 7 篇手册一键导出为 Notion / Logseq / 思源 / Anki / 脑图！
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out ./exports/tan_demo
 
-# 或针对任意大学课程运行完整流水线：
+# 或针对任意大学课程运行完整流水线（支持 textbook / wisdom / wiki-ingest / feynman 四种模式）：
 knowscribe crawl --url "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" --out data/manifest.json
 knowscribe extract-slides --pdf data/lec-4.pdf --out-json data/lec4_slides.json --render-dir KnowledgeVault/assets/lec04
 knowscribe fetch-transcript --url "https://www.youtube.com/watch?v=FcpIul7rAEE" --work-dir data/lec4_audio --out-json data/lec4_transcript.json
 knowscribe verify-alignment --slides-json data/lec4_slides.json --transcript-json data/lec4_transcript.json --slides-hint "deeprlcourse-sp26/lec-4.pdf"
-knowscribe synthesize --profile profiles/academic_math.yaml --slides-json data/lec4_slides.json --transcript-json data/lec4_transcript.json --out KnowledgeVault/04_RL_Basics.md --memory KnowledgeVault/course_memory.json --assets-prefix assets/lec04
+knowscribe synthesize --profile profiles/academic_math.yaml --mode textbook --slides-json data/lec4_slides.json --transcript-json data/lec4_transcript.json --out KnowledgeVault/04_RL_Basics.md --memory KnowledgeVault/course_memory.json --assets-prefix assets/lec04
 ```
 
 <details>
-<summary>📋 全部 CLI 子命令速查（9 个命令）</summary>
+<summary>📋 全部 CLI 子命令速查（10 个命令）</summary>
 
 | 命令 | 功能说明 |
 | :--- | :--- |
+| `knowscribe serve [--vault <dir>] [--port 8765]` | 启动零依赖 Web Studio（知识库浏览 + 12 模板查阅 + 课程爬虫 + 多软件一键导出 ZIP） |
 | `knowscribe init-vault --vault <dir>` | 初始化带标准英文领域目录的 Obsidian Vault |
 | `knowscribe crawl --url <url> --out <json>` | 爬取课程官网 Slides、习题课、作业与视频列表 |
 | `knowscribe extract-slides --pdf <pdf> --out-json <json> --render-dir <dir>` | 提取 PDF 文本并高清渲染 PNG（`pypdfium2`） |
 | `knowscribe fetch-transcript --url <url> --work-dir <dir> --out-json <json>` | 三层容错字幕/纯音频 ASR 抓取（支持 `--cookies-from-browser`） |
 | `knowscribe verify-alignment --slides-json <json> --transcript-json <json>` | 自动校验讲义与视频的学期一致性及关键词重合度 |
 | `knowscribe keyframe --video <mp4> --timestamp <sec> --out <png>` | 在语义锚点时间窗内挑选最清晰无模糊的视频关键帧 |
-| `knowscribe synthesize --profile <yaml> ...` | 两阶段人类流深度写作并更新 `course_memory.json` |
+| `knowscribe synthesize --profile <yaml> --mode <textbook\|wisdom\|wiki-ingest\|feynman> ...` | 两阶段人类流写作并更新 `course_memory.json` / `wiki_log.md` |
 | `knowscribe export <source> --to <target> --out <dir>` | 一键导出至 `notion` / `logseq` / `siyuan` / `anki` / `mindmap` / `markdown` / `yuque` / `feishu` / `github` / `all` |
 | `knowscribe sync --note <md> --to <notion\|siyuan>` | 通过 REST/HTTP API 将单篇笔记直推至 Notion 或本地思源笔记 |
 
@@ -301,8 +319,8 @@ python -m unittest discover -s tests -v
 
 - [x] **v0.1.0** — 核心模块化流水线（官网发现、三层音频兜底、对齐校验、清晰度优选抽帧、两阶段人类流写作、跨集记忆）+ 5 套领域模板
 - [x] **v0.2.0** — **三大全量实测 Showcase**（CS 285 25/25 全课、好人松松 12/12 全频道、谭成义 56 期 → 7 篇体系手册）+ **多软件生态一键导出引擎**（Obsidian / Notion / Logseq / 思源笔记 / 语雀 / 飞书 / Anki / 脑图）+ `?t=秒数` 视频跳转链接 + 通用 AI Agent Skill (`SKILL.md`)
-- [ ] **v0.3.0** — 全自动多模态 VLM 视觉批处理管线 + MCP Server 封装
-- [ ] **v0.4.0** — 极简本地 Web 控制台（选领域模板、选目标笔记软件、贴课程/频道链接、实时预览）
+- [x] **v0.3.0** — **12 套内置领域模板** + **4 种总结模式**（`textbook` / Fabric `wisdom` / Karpathy `wiki-ingest` / `feynman`）+ **Agent Skill v2.0** + **一键部署体系**（零依赖 Web Studio `knowscribe serve`、`Dockerfile` + `docker-compose.yml`、Render 云端蓝图与一键安装脚本）
+- [ ] **v0.4.0** — 全自动多模态 VLM 视觉批处理管线 + 原生 MCP Server 封装
 - [ ] **社区多领域案例库** — 金融 K线因果链与乐理五线谱笔记（欢迎提交 PR！）
 
 ---

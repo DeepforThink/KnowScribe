@@ -1,0 +1,29 @@
+id: language_learning
+name: "Foreign Language Mastery & Linguistics"
+description: "High-retention language acquisition notes: phonetics/IPA, grammar nuance contrasts, native collocation chunks, register, and L1-interference traps."
+vault_subdir: "Language-Learning"
+title_language: "en"
+body_language: "zh-CN"
+
+visual_extraction:
+  priority_targets:
+    - "Articulation / mouth-position diagrams, pitch-accent contours, and intonation curves"
+    - "Side-by-side grammar comparison tables and sentence-structure trees"
+    - "Authentic dialogue screenshots with highlighted collocations and register tags"
+  prefer_official_slides: true
+  semantic_keyframe_window_sec: 2
+
+writing_rules:
+  tone: "Bilingual applied linguist writing an immediately usable field manual. Prioritize native nuance over dictionary glosses."
+  headings: "English headings for all sections."
+  section_skeleton:
+    - "Core Pattern, Pronunciation & Pitch/Stress (Include IPA or pitch-accent markers)"
+    - "Semantic Nuance & Synonym Contrasts (When X sounds natural vs. when Y sounds awkward)"
+    - "High-Frequency Chunks & Register Ladder (Casual Spoken vs. Workplace vs. Formal Written)"
+    - "L1-Interference Traps: Wrong vs. Native Expressions (Paired correction table)"
+    - "Active Recall Sentence Drills (Anki-ready Q&A pairs)"
+  anti_ai_slop_constraints:
+    - "Never give bare word-for-word translations without context, register, and collocation."
+    - "Always show concrete contrast pairs explaining WHY a literal translation fails."
+    - "Never repeatedly write '老师讲到/本视频教了'; write directly as a reference grammar & usage guide."
+    - "Attach `[▶ MM:SS](...?t=<sec>)` links so learners can replay exact native pronunciation."

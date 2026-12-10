@@ -13,8 +13,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/DeepforThink/KnowScribe?style=flat-square&color=3b82f6" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/Exporters-Obsidian%20%7C%20Notion%20%7C%20Logseq%20%7C%20SiYuan%20%7C%20Anki%20%7C%20Mindmap-7c3aed?style=flat-square" alt="Multi-App Exporters">
-  <img src="https://img.shields.io/badge/Live%20Showcases-93%20Videos%20%7C%20235%20Verified%20Visuals-10b981?style=flat-square" alt="Live Showcases">
-  <img src="https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-0ea5e9?style=flat-square" alt="Agent Skill Ready">
+  <img src="https://img.shields.io/badge/Domain%20Profiles-12%20Built--in-10b981?style=flat-square" alt="12 Domain Profiles">
+  <img src="https://img.shields.io/badge/Deploy-1--Click%20Docker%20%7C%20Render%20%7C%20Web%20Studio-0ea5e9?style=flat-square" alt="1-Click Deploy">
+  <img src="https://img.shields.io/badge/Agent%20Skill-v2.0%20Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor-8b5cf6?style=flat-square" alt="Agent Skill Ready">
 </p>
 
 <p align="center">
@@ -161,13 +162,21 @@ knowscribe sync --note KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics/01_Back_T
 
 ---
 
-## 🤖 Plug-and-Play for AI Coding Agents
+## 🤖 Plug-and-Play for AI Coding Agents (Skill v2.0)
 
-Want to run the exact same **100%-audio + keyframe-verified + anti-AI-slop** workflow directly inside **Antigravity, Claude Code, Cursor, Codex, or Windsurf**?
+KnowScribe's Agent Skill ([`skills/knowscribe/SKILL.md`](skills/knowscribe/SKILL.md)) synthesizes the best patterns from **`obsidianmd/obsidian-skills`** (Bases-compatible YAML), **Karpathy's LLM-Wiki / `claude-obsidian`** (compounding concept graphs + `wiki_log.md`), **Daniel Miessler's Fabric (`extract_wisdom`)**, and **Feynman Active Recall** into **4 selectable synthesis modes** (`--mode textbook | wisdom | wiki-ingest | feynman`):
 
-KnowScribe ships with a ready-to-use Agent Skill at [`skills/knowscribe/SKILL.md`](skills/knowscribe/SKILL.md):
-- **Antigravity**: Copy `skills/knowscribe/` into `~/.gemini/antigravity/skills/knowscribe/` (or your workspace `.agent/skills/`).
-- **Claude Code / Cursor / Codex**: Drop `skills/knowscribe/SKILL.md` into your skills/rules directory and point your agent to any course URL, YouTube playlist, or Bilibili channel.
+```bash
+# 1-command auto-install into Antigravity, Claude Code & Codex:
+bash scripts/install-skill.sh
+```
+
+| Synthesis Mode (`--mode`) | Inspired By | Best Used For |
+| :--- | :--- | :--- |
+| `textbook` *(default)* | Berkeley CS 285 `RL-notes` | University courses, anatomy, systems engineering — zero-skip derivations & mechanics |
+| `wisdom` | Fabric `extract_wisdom` | Podcasts, founder interviews, essays — crisp thesis, counter-intuitive ideas, habits & references |
+| `wiki-ingest` | Karpathy LLM-Wiki / `claude-obsidian` | Growing a permanent second brain — updates linked concept notes + appends `wiki_log.md` |
+| `feynman` | Feynman Technique + Anki | Exam prep & rapid mastery — mental models, ❌/✅ misconceptions table + Anki Q&As |
 
 ---
 
@@ -223,69 +232,75 @@ KnowScribe/
 
 ---
 
-## 🧩 Domain Profiles
+## 🧩 12 Built-in Domain Profiles
 
 Different disciplines have completely different **essences** and **visual anchors**. Drop a YAML file into [`profiles/`](profiles/) to adapt KnowScribe without touching code:
 
-| Profile | Target Domain | Visual Focus | What It Refuses to Skip |
+| Category | Profile | Visual Focus | What It Refuses to Skip |
 | :--- | :--- | :--- | :--- |
-| [`academic_math.yaml`](profiles/academic_math.yaml) | AI / Embodied RL / Math | Diagrams, proofs, architectures | Zero-skip derivations, notation consistency, subtle assumptions |
-| [`code_engineering.yaml`](profiles/code_engineering.yaml) | Codebases & Systems | Architecture, tensor shapes, debug logs | Abstraction boundaries, CLI flags, edge cases, exact shapes |
-| [`fitness_biomechanics.yaml`](profiles/fitness_biomechanics.yaml) | Strength, Anatomy & Rehab | 3D anatomy, torque curves, **Wrong vs. Right frames + `?t=sec` links** | Moment arms, coaching cues, compensation mechanics, zero speaker-attribution slop |
-| [`finance_investing.yaml`](profiles/finance_investing.yaml) | Markets, Macro & Valuation | K-line structures, financial tables, curves | Causal transmission chains, `[Fact]` vs `[Opinion]`, invalidation bounds |
-| [`music_theory.yaml`](profiles/music_theory.yaml) | Harmony & Ear Training | Staff notation, keyboard/fretboard, circle of 5ths | Dual Roman numeral + pitch spellings, voice-leading, ear tension/resolution |
+| **STEM & AI** | [`academic_math.yaml`](profiles/academic_math.yaml) | Diagrams, proofs, architectures | Zero-skip derivations, notation consistency, subtle assumptions |
+| **Software** | [`code_engineering.yaml`](profiles/code_engineering.yaml) | Architecture, tensor shapes, debug logs | Abstraction boundaries, CLI flags, edge cases, exact shapes |
+| **Hardware** | [`hardware_electronics.yaml`](profiles/hardware_electronics.yaml) | Schematics, pinouts, oscilloscope traces | Exact units (`V/mA/MHz`), logic levels, pull-ups, safety margins |
+| **Fitness** | [`fitness_biomechanics.yaml`](profiles/fitness_biomechanics.yaml) | 3D anatomy, torque curves, **Wrong vs. Right frames** | Moment arms, coaching cues, compensation mechanics, `?t=sec` links |
+| **Medicine** | [`medicine_clinical.yaml`](profiles/medicine_clinical.yaml) | Pathophysiology, imaging/ECG, triage trees | Mechanism cascades, differential diagnosis, red flags, evidence grade |
+| **Finance** | [`finance_investing.yaml`](profiles/finance_investing.yaml) | K-line structures, financial tables, curves | Causal transmission chains, `[Fact]` vs `[Opinion]`, invalidation bounds |
+| **Law** | [`law_jurisprudence.yaml`](profiles/law_jurisprudence.yaml) | Statutory diffs, liability maps, timelines | IRAC/FIRAC elements, exact statute citations, jurisdictional bounds |
+| **History** | [`history_humanities.yaml`](profiles/history_humanities.yaml) | Historical maps, timelines, primary sources | Multi-actor incentives, consensus facts vs. historiographical schools |
+| **Languages** | [`language_learning.yaml`](profiles/language_learning.yaml) | IPA/pitch-accent charts, grammar tables | Nuance contrasts, register ladders, L1-interference Wrong vs. Native |
+| **Music** | [`music_theory.yaml`](profiles/music_theory.yaml) | Staff notation, keyboard/fretboard, circle of 5ths | Dual Roman numeral + pitch spellings, voice-leading, ear tension |
+| **Visual Arts** | [`design_visual_arts.yaml`](profiles/design_visual_arts.yaml) | Lighting maps, node graphs, **Before vs. After** | Focal length, contrast/key-fill ratio, grid tokens — zero vague fluff |
+| **Culinary** | [`cooking_culinary.yaml`](profiles/cooking_culinary.yaml) | Doneness color/texture checkpoints, heat zones | Exact grams/temps/ratios, Maillard/emulsion science, rescue fixes |
 
 ---
 
-## 🚀 Quick Start
+## 🚀 One-Click Deploy & Quick Start
 
-Zero Docker, zero Homebrew, zero Poppler required — pure Python 3.10+ with bundled `pypdfium2` and `imageio-ffmpeg`.
+Choose whichever deployment style fits your workflow — **zero Node/React build, zero Homebrew, zero Poppler**:
 
-### 1. Install
+| Deployment Option | Command / Click | Best For |
+| :--- | :--- | :--- |
+| **1. Local 1-Command Setup + Web Studio** | `bash scripts/install.sh && source .venv/bin/activate && knowscribe serve` | Mac / Linux / WSL users wanting full Obsidian + local video/Bilibili pipeline + Web UI at `http://127.0.0.1:8765` |
+| **2. 1-Command Docker Compose** | `docker compose up -d` | Synology/Unraid NAS, home servers, or instant isolated Web Studio on `http://localhost:8765` |
+| **3. 1-Click Cloud Deploy (Render)** | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/DeepforThink/KnowScribe) | Hosted Web Studio, Vault Browser & 1-click Multi-App ZIP Exporter (via [`render.yaml`](render.yaml)) |
+| **4. 1-Command Agent Skill Install** | `bash scripts/install-skill.sh` | Antigravity, Claude Code & Codex users running KnowScribe natively inside their coding agent |
+
+### Manual Install & CLI Usage
 
 ```bash
 git clone https://github.com/DeepforThink/KnowScribe.git
 cd KnowScribe
-
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e .
+bash scripts/install.sh
 ```
 
-### 2. Configure `.env` (Optional for Synthesis / Direct API Sync)
+> **Tip**: Run `knowscribe serve` to open the **KnowScribe Web Studio** (`http://127.0.0.1:8765`) for 1-click ZIP exports to Notion, Logseq, SiYuan, Yuque/Feishu, Anki & Mindmap, Vault browsing, 12-profile inspection, and course URL crawling — no API key needed for browsing & exporting!
+
+### CLI End-to-End Examples
 
 ```bash
-cp .env.example .env
-```
-
-Works with any OpenAI-compatible provider (**Google Gemini**, **DeepSeek**, **Qwen DashScope**, **OpenAI**, or **100% Free Local Ollama**), plus optional `NOTION_TOKEN` / `SIYUAN_API_TOKEN` for direct API sync.
-
-### 3. Run End-to-End or Export Immediately
-
-```bash
-# Instant test: export included Tan Chengyi showcase to Notion, Logseq, SiYuan, Anki & Mindmap!
+# Instant test (no API key needed): export included Tan Chengyi showcase to ALL 6 apps!
 knowscribe export KnowledgeVault/Fitness/Tan-Chengyi-Biomechanics --to all --out ./exports/tan_demo
 
-# Or run the full course pipeline on any university course:
+# Or synthesize a lecture in textbook / wisdom / wiki-ingest / feynman mode:
 knowscribe crawl --url "https://rail.eecs.berkeley.edu/deeprlcourse-sp26/" --out data/manifest.json
 knowscribe extract-slides --pdf data/lec-4.pdf --out-json data/lec4_slides.json --render-dir KnowledgeVault/assets/lec04
 knowscribe fetch-transcript --url "https://www.youtube.com/watch?v=FcpIul7rAEE" --work-dir data/lec4_audio --out-json data/lec4_transcript.json
 knowscribe verify-alignment --slides-json data/lec4_slides.json --transcript-json data/lec4_transcript.json --slides-hint "deeprlcourse-sp26/lec-4.pdf"
-knowscribe synthesize --profile profiles/academic_math.yaml --slides-json data/lec4_slides.json --transcript-json data/lec4_transcript.json --out KnowledgeVault/04_RL_Basics.md --memory KnowledgeVault/course_memory.json --assets-prefix assets/lec04
+knowscribe synthesize --profile profiles/academic_math.yaml --mode textbook --slides-json data/lec4_slides.json --transcript-json data/lec4_transcript.json --out KnowledgeVault/04_RL_Basics.md --memory KnowledgeVault/course_memory.json --assets-prefix assets/lec04
 ```
 
 <details>
-<summary>📋 Full CLI Command Reference (9 Subcommands)</summary>
+<summary>📋 Full CLI Command Reference (10 Subcommands)</summary>
 
 | Command | Purpose |
 | :--- | :--- |
+| `knowscribe serve [--vault <dir>] [--port 8765]` | Launch zero-dependency KnowScribe Web Studio (Vault browser + 1-click ZIP exporter + Crawler) |
 | `knowscribe init-vault --vault <dir>` | Create a pre-configured Obsidian Vault with English domain folders |
 | `knowscribe crawl --url <url> --out <json>` | Scrape official course website for slides, sections, homeworks & videos |
 | `knowscribe extract-slides --pdf <pdf> --out-json <json> --render-dir <dir>` | Extract PDF text + render crisp PNGs (`pypdfium2`) |
 | `knowscribe fetch-transcript --url <url> --work-dir <dir> --out-json <json>` | 3-Tier transcript & audio-ASR fetcher (supports `--cookies-from-browser`) |
 | `knowscribe verify-alignment --slides-json <json> --transcript-json <json>` | Check semester/edition consistency & keyword overlap before synthesis |
 | `knowscribe keyframe --video <mp4> --timestamp <sec> --out <png>` | Extract sharpest non-blurred frame around a semantic demonstration moment |
-| `knowscribe synthesize --profile <yaml> ...` | Run two-stage human-flow writer + update `course_memory.json` |
+| `knowscribe synthesize --profile <yaml> --mode <textbook\|wisdom\|wiki-ingest\|feynman> ...` | Run two-stage human-flow writer + update `course_memory.json` / `wiki_log.md` |
 | `knowscribe export <source> --to <target> --out <dir>` | Export notes/vault to `notion`, `logseq`, `siyuan`, `anki`, `mindmap`, `markdown`/`yuque`/`feishu`/`github`, or `all` |
 | `knowscribe sync --note <md> --to <notion\|siyuan>` | Push a note directly via Notion REST API or local SiYuan Kernel HTTP API |
 
@@ -303,8 +318,8 @@ python -m unittest discover -s tests -v
 
 - [x] **v0.1.0** — Core modular pipeline (`crawl`, `extract-slides`, 3-tier `fetch-transcript`, `verify-alignment`, `keyframe`, 2-stage human-flow `synthesize`, `course_memory`) + 5 Domain Profiles
 - [x] **v0.2.0** — **Full Production Showcases** (CS 285 25/25 lectures, Haoren Songsong 12/12 videos, Tan Chengyi 56 core videos → 7 handbooks) + **Multi-App Exporter Hub** (Obsidian, Notion, Logseq, SiYuan, Yuque/Feishu/GFM, Anki TSV, XMind/Markmap) + Clickable `?t=sec` video jump links + Plug-and-play `SKILL.md` for AI Coding Agents
-- [ ] **v0.3.0** — Automated multimodal VLM vision-loop CLI (feed rendered formulas & fitness form frames directly into Vision LLMs in batch mode) + MCP Server wrapper
-- [ ] **v0.4.0** — Lightweight local Web UI (pick profile & target app, paste course/channel URL, watch progress & preview diffs)
+- [x] **v0.3.0** — **12 Built-in Domain Profiles** + **4 Synthesis Modes** (`textbook`, Fabric `wisdom`, Karpathy `wiki-ingest`, `feynman`) + **Skill v2.0** + **1-Click Deployment** (Zero-dependency Web Studio `knowscribe serve`, `Dockerfile` + `docker-compose.yml`, `render.yaml`, `scripts/install.sh` & `scripts/install-skill.sh`)
+- [ ] **v0.4.0** — Automated multimodal VLM vision-loop batch runner + native MCP Server wrapper
 - [ ] **Community Showcases** — Finance K-line causal breakdowns & Music Theory sheet-music notes (PRs welcome!)
 
 ---

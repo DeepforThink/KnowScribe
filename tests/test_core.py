@@ -3,18 +3,23 @@
 from __future__ import annotations
 
 import io
+import json
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import yaml
+from PIL import Image
 
 from knowscribe.exporters import SUPPORTED_TARGETS, export_vault, init_obsidian_vault
 from knowscribe.exporters.notion import markdown_to_notion_blocks
 from knowscribe.ingestors.alignment import check_material_video_alignment
 from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.ingestors.media_fetcher import extract_youtube_id, format_timestamp
+from knowscribe.pipeline import build_video_jump_url, run_standalone_pipeline
+from knowscribe.quality.auditor import audit_note
 from knowscribe.synthesis.course_memory import load_course_memory, update_course_memory
 from knowscribe.synthesis.insight_miner import extract_spoken_anchors
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES, append_wiki_log
@@ -213,6 +218,111 @@ Wider grip requires shallower pull depth to avoid anterior humeral glide and upp
             names = zf.namelist()
             self.assertIn("00_Tan_Chengyi_Training_Overview.md", names)
             self.assertTrue(any(n.endswith(".png") for n in names))
+
+    def test_auditor_detects_violations_and_prunes_orphans(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            assets = root / "assets" / "demo"
+            assets.mkdir(parents=True)
+            (assets / "used.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            (assets / "orphan.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            note = root / "note.md"
+            note.write_text(
+                "---\ntitle: Test\n---\n\n# Valid Title\n\n## 中文标题违规\n\n本视频介绍了基础动作。\n\n![[assets/demo/used.png|260]]\n",
+                encoding="utf-8",
+            )
+            rep = audit_note(note, assets_dir=assets, prune_orphans=True)
+            self.assertFalse(rep["passed"])
+            self.assertEqual(len(rep["cjk_headings"]), 1)
+            self.assertEqual(rep["missing_timestamp_links"], 1)
+            self.assertIn("本视频介绍了", rep["slop_hits"])
+            self.assertEqual(rep["pruned_orphans"], ["orphan.png"])
+            self.assertFalse((assets / "orphan.png").exists())
+
+    def test_standalone_cli_pipeline_mocked_end_to_end(self) -> None:
+        self.assertEqual(
+            build_video_jump_url("https://www.bilibili.com/video/BV128bX6eExV/", 125),
+            "https://www.bilibili.com/video/BV128bX6eExV/?t=125",
+        )
+        self.assertEqual(
+            build_video_jump_url("https://www.youtube.com/watch?v=GKoKNYaBvM0", 90),
+            "https://youtu.be/GKoKNYaBvM0?t=90",
+        )
+
+        def _fake_extract(video_path: Path, ts: float, out_png: Path, window_sec: float = 2.0, samples: int = 5) -> Path:
+            out_png.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (360, 640), color=(30, 80, 120)).save(out_png)
+            return out_png
+
+        fake_client = MagicMock()
+        s1_payload = {
+            "title_en": "Dumbbell Lateral Raise Mechanics",
+            "one_line_summary_zh": "胸廓吸气撑满与肩胛平面侧平举力学拆解。",
+            "new_notations": {},
+            "sections": [
+                {
+                    "section_title_en": "Thoracic Bracing and Scapular Plane",
+                    "start_sec": 0,
+                    "end_sec": 240,
+                    "must_preserve_points": ["吸气撑满胸廓不下泄", "手腕中立避免上斜方代偿"],
+                    "keyframes": [
+                        {"timestamp_sec": 95, "slug": "right_braced", "label_en": "✅ Braced Lateral Raise", "visual_goal": "side raise form"}
+                    ],
+                }
+            ],
+        }
+        vlm_verdict = {"keep": True, "score": 9, "reason": "clear side raise", "caption_zh": "肩胛平面侧平举，胸廓撑满无耸肩", "retry_offset_sec": None}
+        s2_md = (
+            "## Thoracic Bracing and Scapular Plane\n\n"
+            "侧平举时应先吸气撑满胸廓并维持中立手腕，在肩胛平面内平稳外展。\n\n"
+            "| ✅ Braced Lateral Raise |\n"
+            "| :---: |\n"
+            "| ![[assets/test_note/right_braced.png\\|260]] |\n"
+            "| [▶ 01:35](https://www.bilibili.com/video/BV128bX6eExV/?t=95) 肩胛平面侧平举，胸廓撑满无耸肩 |"
+        )
+        r1, rv, r2 = MagicMock(), MagicMock(), MagicMock()
+        r1.choices = [MagicMock(message=MagicMock(content=json.dumps(s1_payload, ensure_ascii=False)))]
+        rv.choices = [MagicMock(message=MagicMock(content=json.dumps(vlm_verdict, ensure_ascii=False)))]
+        r2.choices = [MagicMock(message=MagicMock(content=s2_md))]
+        fake_client.chat.completions.create.side_effect = [r1, rv, r2]
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            work_dir = root / "work"
+            work_dir.mkdir()
+            fake_mp4 = work_dir / "video.mp4"
+            fake_mp4.write_bytes(b"0" * 200_000)
+            (work_dir / "transcript.json").write_text(
+                json.dumps(
+                    {
+                        "source": "mock",
+                        "segments": [
+                            {"start": "00:15", "start_sec": 15, "text": "侧平举的核心在于吸气撑满胸廓，避免耸肩代偿。"},
+                            {"start": "01:35", "start_sec": 95, "text": "手腕保持中立，在肩胛平面内向两侧送出哑铃。"},
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            out_md = root / "vault" / "test_note.md"
+            with patch("knowscribe.perception.visual_judge.extract_best_frame_at", side_effect=_fake_extract):
+                res = run_standalone_pipeline(
+                    source_url="https://www.bilibili.com/video/BV128bX6eExV/",
+                    profile_path=ROOT / "profiles" / "fitness_biomechanics.yaml",
+                    out_md=out_md,
+                    work_dir=work_dir,
+                    local_video=fake_mp4,
+                    llm_client=fake_client,
+                    vlm_client=fake_client,
+                    export_to="anki",
+                    export_out=root / "exports" / "anki",
+                )
+            self.assertTrue(res["audit"]["passed"])
+            self.assertEqual(res["audit"]["embed_count"], 1)
+            self.assertEqual(res["audit"]["timestamp_link_count"], 1)
+            self.assertEqual(res["audit"]["orphan_pngs"], [])
+            self.assertTrue(Path(res["export"]["deck_file"]).exists())
 
 
 if __name__ == "__main__":

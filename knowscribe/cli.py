@@ -19,6 +19,8 @@ from knowscribe.ingestors.course_crawler import crawl_course_page, save_manifest
 from knowscribe.ingestors.media_fetcher import fetch_transcript_resilient, save_transcript
 from knowscribe.perception.keyframe_extractor import extract_best_frame_at
 from knowscribe.perception.slide_processor import extract_pdf_slides
+from knowscribe.pipeline import run_standalone_pipeline
+from knowscribe.quality.auditor import audit_note
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES, run_two_stage_synthesis
 from knowscribe.web import serve_web_studio
 
@@ -106,6 +108,27 @@ def main() -> None:
     p_srv.add_argument("--host", type=str, default="127.0.0.1")
     p_srv.add_argument("--port", type=int, default=8765)
 
+    # 11. run (Standalone agent-free end-to-end pipeline)
+    p_run = sub.add_parser("run", help="Run full agent-free pipeline: video -> audio/ASR -> VLM frame gate -> note -> audit")
+    p_run.add_argument("url", help="Bilibili / YouTube video URL")
+    p_run.add_argument("--profile", type=Path, required=True, help="Path to YAML domain profile")
+    p_run.add_argument("--out", type=Path, required=True, help="Output Markdown note path")
+    p_run.add_argument("--work-dir", type=Path, default=Path("data/runs/latest"))
+    p_run.add_argument("--assets-dir", type=Path, default=None)
+    p_run.add_argument("--mode", choices=list(SYNTHESIS_MODES.keys()), default="textbook")
+    p_run.add_argument("--max-keyframes", type=int, default=8)
+    p_run.add_argument("--no-vlm", action="store_true", help="Skip VLM frame verification (use sharpness only)")
+    p_run.add_argument("--local-video", type=Path, default=None, help="Reuse already-downloaded local MP4")
+    p_run.add_argument("--export", type=str, default=None, help="Optional export target (notion|logseq|siyuan|anki|mindmap|all)")
+    p_run.add_argument("--export-out", type=Path, default=None)
+    p_run.add_argument("--cookies-from-browser", type=str, default=None)
+
+    # 12. audit (Automated quality gate on any note)
+    p_aud = sub.add_parser("audit", help="Audit a Markdown note for CJK headings, missing/orphan images, jump links, and slop")
+    p_aud.add_argument("note", type=Path)
+    p_aud.add_argument("--assets-dir", type=Path, default=None)
+    p_aud.add_argument("--prune-orphans", action="store_true")
+
     args = parser.parse_args()
 
     if args.command == "init-vault":
@@ -155,6 +178,27 @@ def main() -> None:
         print(json.dumps(res, indent=2, ensure_ascii=False))
     elif args.command == "serve":
         serve_web_studio(args.vault, args.profiles, host=args.host, port=args.port)
+    elif args.command == "run":
+        res = run_standalone_pipeline(
+            source_url=args.url,
+            profile_path=args.profile,
+            out_md=args.out,
+            work_dir=args.work_dir,
+            assets_dir=args.assets_dir,
+            mode=args.mode,
+            use_vlm=not args.no_vlm,
+            max_keyframes=args.max_keyframes,
+            export_to=args.export,
+            export_out=args.export_out,
+            cookies_from_browser=args.cookies_from_browser,
+            local_video=args.local_video,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+    elif args.command == "audit":
+        res = audit_note(args.note, assets_dir=args.assets_dir, prune_orphans=args.prune_orphans)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        if not res["passed"]:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

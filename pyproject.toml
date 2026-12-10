@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "knowscribe"
-version = "0.1.0"
-description = "Anti-AI-slop, multimodal Course-to-Textbook engine for Obsidian — turns lecture series + official slides/handouts into deep, human-flow study notes."
+version = "0.2.0"
+description = "Anti-AI-slop, multimodal Course-to-Textbook engine — turns video series & official slides into deep study notes with 1-command export to Obsidian, Notion, Logseq, SiYuan, Yuque, Feishu, Anki & Mindmap."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

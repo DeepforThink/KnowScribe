@@ -35,6 +35,8 @@ ANTI-TEMPLATE / HUMAN-FLOW WRITING RULES (STRICT):
 5. Preserve the instructor's spoken pedagogical gold (real-world analogies, "why naive X breaks", live caveats, trade-offs) woven smoothly into the exposition.
 6. Embed slide/video images SPARSELY and PURPOSEFULLY — only where a visual diagram, architecture plot, form comparison, chart, or sheet music genuinely communicates what text/LaTeX cannot.
 7. All titles and section headings MUST be in clean English; prose in clear Chinese with natural technical terms kept in English (e.g., off-policy, sample efficiency, covariate shift).
+8. NEVER repeatedly attribute statements to the speaker in body prose (avoid "XX说 / XX强调 / XX给出 / UP主认为 / 本视频介绍了"). Keep creator attribution strictly in YAML frontmatter / source header, and write the body directly as objective subject-matter prose.
+9. When embedding real video keyframes (non-slide videos), ALWAYS place a clickable timestamp jump link directly beneath each image (e.g., `[▶ 03:02](https://www.bilibili.com/video/BV.../?t=182)` or `[▶ 12:30](https://youtu.be/...?t=750)`).
 """
 
 

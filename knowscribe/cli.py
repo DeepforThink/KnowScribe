@@ -4,9 +4,16 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
-from knowscribe.exporters.obsidian import init_obsidian_vault
+from knowscribe.exporters import (
+    SUPPORTED_TARGETS,
+    export_vault,
+    init_obsidian_vault,
+    push_note_to_notion,
+    push_note_to_siyuan,
+)
 from knowscribe.ingestors.alignment import check_files_alignment
 from knowscribe.ingestors.course_crawler import crawl_course_page, save_manifest
 from knowscribe.ingestors.media_fetcher import fetch_transcript_resilient, save_transcript
@@ -18,7 +25,7 @@ from knowscribe.synthesis.note_writer import run_two_stage_synthesis
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="knowscribe",
-        description="KnowScribe: Anti-AI-slop, multimodal Course-to-Textbook engine for Obsidian.",
+        description="KnowScribe: Anti-AI-slop, multimodal Course-to-Knowledge engine for Obsidian, Notion, Logseq, SiYuan, Yuque, Feishu, Anki & Mindmap.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -69,6 +76,27 @@ def main() -> None:
     p_syn.add_argument("--memory", type=Path, required=True)
     p_syn.add_argument("--assets-prefix", type=str, default="assets")
 
+    # 8. export (Multi-App Universal Exporter)
+    p_exp = sub.add_parser(
+        "export",
+        help=f"Export Obsidian notes/vault to other apps ({', '.join(SUPPORTED_TARGETS)}, github, yuque, feishu, all)",
+    )
+    p_exp.add_argument("source", type=Path, help="Path to a Markdown note or Obsidian Vault folder")
+    p_exp.add_argument(
+        "--to",
+        required=True,
+        help="Target app: notion | logseq | siyuan | anki | mindmap | markdown | github | yuque | feishu | all",
+    )
+    p_exp.add_argument("--out", type=Path, required=True, help="Output directory")
+
+    # 9. sync (Direct API push to Notion or SiYuan Note)
+    p_sync = sub.add_parser("sync", help="Push a Markdown note directly to Notion or local SiYuan Note API")
+    p_sync.add_argument("--note", type=Path, required=True, help="Path to the Markdown note to push")
+    p_sync.add_argument("--to", choices=["notion", "siyuan"], required=True)
+    p_sync.add_argument("--notion-parent", type=str, default=None, help="Notion parent page ID (or NOTION_PARENT_PAGE_ID)")
+    p_sync.add_argument("--siyuan-notebook", type=str, default=None, help="SiYuan notebook ID (or SIYUAN_NOTEBOOK_ID)")
+    p_sync.add_argument("--siyuan-path", type=str, default=None, help="Target document path inside SiYuan notebook")
+
     args = parser.parse_args()
 
     if args.command == "init-vault":
@@ -94,9 +122,8 @@ def main() -> None:
         extract_best_frame_at(args.video, args.timestamp, args.out, window_sec=args.window)
         print(f"Saved sharpest keyframe -> {args.out}")
     elif args.command == "verify-alignment":
-        import json as _json
         report = check_files_alignment(args.slides_json, args.transcript_json, slides_source_hint=args.slides_hint)
-        print(_json.dumps(report, indent=2, ensure_ascii=False))
+        print(json.dumps(report, indent=2, ensure_ascii=False))
     elif args.command == "synthesize":
         run_two_stage_synthesis(
             profile_path=args.profile,
@@ -107,6 +134,15 @@ def main() -> None:
             assets_prefix=args.assets_prefix,
         )
         print(f"Generated study note -> {args.out}")
+    elif args.command == "export":
+        report = export_vault(args.source, args.to, args.out)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+    elif args.command == "sync":
+        if args.to == "notion":
+            res = push_note_to_notion(args.note, parent_page_id=args.notion_parent)
+        else:
+            res = push_note_to_siyuan(args.note, notebook_id=args.siyuan_notebook, doc_path=args.siyuan_path)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

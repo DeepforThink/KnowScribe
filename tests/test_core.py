@@ -1,4 +1,4 @@
-"""Core unit tests for KnowScribe."""
+"""Core unit tests for KnowScribe (pipeline + multi-app exporters)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,8 @@ from pathlib import Path
 
 import yaml
 
-from knowscribe.exporters.obsidian import init_obsidian_vault
+from knowscribe.exporters import SUPPORTED_TARGETS, export_vault, init_obsidian_vault
+from knowscribe.exporters.notion import markdown_to_notion_blocks
 from knowscribe.ingestors.alignment import check_material_video_alignment
 from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.ingestors.media_fetcher import extract_youtube_id, format_timestamp
@@ -96,6 +97,94 @@ class TestKnowScribeCore(unittest.TestCase):
             mem = load_course_memory(mem_path)
             self.assertEqual(mem["notation_table"]["pi"], "policy")
             self.assertEqual(len(mem["completed_lectures"]), 1)
+
+    def test_multi_app_exporters_all_targets(self) -> None:
+        sample_md = """---
+title: "Sample Biomechanics Note"
+coach: "Demo Coach"
+tags:
+  - fitness
+  - biomechanics
+---
+
+# Sample Biomechanics Note
+
+See also [[00_Overview|Overview]] and formula $\\tau = F \\cdot d_\\perp$.
+
+> [!tip] Key Principle
+> Keep scapular plane alignment around 30 degrees.
+
+## Vertical Pulling Mechanics
+
+### Wide-Grip Inverse Depth Rule
+
+Wider grip requires shallower pull depth to avoid anterior humeral glide and upper-trap compensation.
+
+| ❌ Over-Pulling to Chest | ✅ Chin-Level Stop |
+| :---: | :---: |
+| ![[assets/demo/wrong.png\\|260]] | ![[assets/demo/right.png\\|260]] |
+| [▶ 03:02](https://www.bilibili.com/video/BV14QKF6FEkP/?t=182) Wrong form | [▶ 06:22](https://www.bilibili.com/video/BV14QKF6FEkP/?t=382) Right form |
+"""
+        with tempfile.TemporaryDirectory() as td:
+            src_dir = Path(td) / "VaultSample"
+            img_dir = src_dir / "assets" / "demo"
+            img_dir.mkdir(parents=True)
+            (img_dir / "wrong.png").write_bytes(b"\x89PNG\r\n\x1a\nfake")
+            (img_dir / "right.png").write_bytes(b"\x89PNG\r\n\x1a\nfake")
+            (src_dir / "01_Sample.md").write_text(sample_md, encoding="utf-8")
+
+            out_root = Path(td) / "exports"
+            summary = export_vault(src_dir, "all", out_root)
+            self.assertEqual(set(summary["results"].keys()), set(SUPPORTED_TARGETS))
+
+            # 1. Standard Markdown (Yuque / Feishu / Typora)
+            md_text = (out_root / "markdown" / "01_Sample.md").read_text(encoding="utf-8")
+            self.assertNotIn("![[", md_text)
+            self.assertIn("![wrong](assets/demo/wrong.png)", md_text)
+            self.assertIn("[Overview](00_Overview.md)", md_text)
+            self.assertIn("?t=182", md_text)
+            self.assertTrue((out_root / "markdown" / "assets" / "demo" / "wrong.png").exists())
+
+            # 2. Notion offline bundle + API block conversion
+            notion_text = (out_root / "notion" / "01_Sample.md").read_text(encoding="utf-8")
+            self.assertIn("`#fitness`", notion_text)
+            self.assertIn("![](", notion_text.replace("![wrong](", "![]("))
+            blocks = markdown_to_notion_blocks(sample_md)
+            self.assertTrue(any(b["type"] == "heading_2" for b in blocks))
+
+            # 3. Logseq graph
+            logseq_page = (out_root / "logseq" / "pages" / "01_Sample.md").read_text(encoding="utf-8")
+            self.assertIn("title:: Sample Biomechanics Note", logseq_page)
+            self.assertIn("![](../assets/demo_wrong.png)", logseq_page.replace("![wrong](", "![]("))
+            self.assertTrue((out_root / "logseq" / "assets" / "demo_wrong.png").exists())
+
+            # 4. SiYuan package
+            self.assertTrue((out_root / "siyuan" / "01_Sample.md").exists())
+            self.assertTrue((out_root / "siyuan" / "assets" / "demo" / "right.png").exists())
+
+            # 5. Anki TSV deck
+            anki_deck = Path(summary["results"]["anki"]["deck_file"]).read_text(encoding="utf-8")
+            self.assertIn("#separator:tab", anki_deck)
+            self.assertGreaterEqual(summary["results"]["anki"]["cards_generated"], 2)
+
+            # 6. Mindmap (Markdown + HTML)
+            mm_md = Path(summary["results"]["mindmap"]["markdown_file"])
+            mm_html = Path(summary["results"]["mindmap"]["html_file"])
+            self.assertTrue(mm_md.exists() and mm_html.exists())
+            self.assertIn("Wide-Grip Inverse Depth Rule", mm_md.read_text(encoding="utf-8"))
+            self.assertIn("markmap-autoloader", mm_html.read_text(encoding="utf-8"))
+
+    def test_github_html_width_export_and_agent_skill_present(self) -> None:
+        self.assertTrue((ROOT / "skills" / "knowscribe" / "SKILL.md").exists())
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "n.md"
+            (Path(td) / "assets").mkdir()
+            (Path(td) / "assets" / "a.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            src.write_text("# T\n\n![[assets/a.png|260]]\n", encoding="utf-8")
+            out = Path(td) / "gh"
+            export_vault(src, "github", out)
+            txt = (out / "n.md").read_text(encoding="utf-8")
+            self.assertIn('<img src="assets/a.png" alt="a" width="260" />', txt)
 
 
 if __name__ == "__main__":

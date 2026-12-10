@@ -263,6 +263,18 @@ knowscribe/
 内置 12 份 YAML 配置文件，按学科约定视觉抽取重点和写作底线：
 `academic_math`、`code_engineering`、`hardware_electronics`、`fitness_biomechanics`、`medicine_clinical`、`finance_investing`、`law_jurisprudence`、`history_humanities`、`language_learning`、`music_theory`、`design_visual_arts`、`cooking_culinary`。
 
+### 单集成本参考（`knowscribe run`）
+
+基于真实 16 分钟无字幕视频（`BV1ww4m1q7vU`，6 张 VLM 审图、5 节写作）实测：**约 25k input + 7.7k output tokens**（本地离线 `sherpa-onnx` 语音转写与 `auditor` 质检均为 ¥0）。一集 60 分钟长课约消耗 **45k–55k input + 10k–14k output tokens**。
+
+| 模型配置方案 | 16 分钟单集 | 60 分钟长课 | 整门课（12–25 集） |
+| :--- | :---: | :---: | :---: |
+| **性价比组合**（DeepSeek 写稿 + Qwen-VL / 硅基流动审图 + 本地 ASR） | ¥0.05 – ¥0.12 | ¥0.15 – ¥0.25 | 约 ¥3 – ¥6 |
+| **单 Key 均衡**（Gemini 2.5 Flash 通吃 LLM + VLM） | 约 ¥0.20（免费额度内 ¥0） | 约 ¥0.33 | 约 ¥4 – ¥8 |
+| **旗舰模型**（GPT / Claude Sonnet 档位） | ¥1.1 – ¥1.5 | ¥2.0 – ¥2.8 | 约 ¥30 – ¥65 |
+
+> 提示：`.env` 支持把 `LLM_MODEL`（写稿）和 `VLM_MODEL`（审图）分开配置，审图用轻量视觉模型即可进一步降低开销。
+
 <details>
 <summary>CLI 命令速查</summary>
 

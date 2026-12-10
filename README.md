@@ -263,6 +263,18 @@ knowscribe/
 12 built-in YAML profiles control visual targets and domain writing rules without changing code:
 `academic_math`, `code_engineering`, `hardware_electronics`, `fitness_biomechanics`, `medicine_clinical`, `finance_investing`, `law_jurisprudence`, `history_humanities`, `language_learning`, `music_theory`, `design_visual_arts`, `cooking_culinary`.
 
+### Typical Cost (`knowscribe run`)
+
+Measured from a real 16-minute no-subtitle video (`BV1ww4m1q7vU`, 6 VLM-verified frames, 5 sections): **~25k input + ~7.7k output tokens** (local offline `sherpa-onnx` ASR and `auditor` cost \$0). A 60-minute lecture typically uses **~45–55k input + ~10–14k output tokens**.
+
+| Model Setup | 16-min Video | 60-min Lecture | Full Course (12–25 eps) |
+| :--- | :---: | :---: | :---: |
+| **Budget** (DeepSeek writer + Qwen-VL / SiliconFlow VLM + local ASR) | ~\$0.01 (¥0.05–0.12) | ~\$0.02–0.03 (¥0.15–0.25) | ~\$0.40–0.85 (¥3–6) |
+| **Single-Key Fast** (Gemini 2.5 Flash LLM + VLM) | ~\$0.03 (free tier: \$0) | ~\$0.05 | ~\$0.60–1.10 |
+| **Flagship** (GPT-4o / Claude Sonnet class) | ~\$0.15–0.20 | ~\$0.28–0.38 | ~\$4–9 |
+
+> Tip: `.env` lets you set `LLM_MODEL` and `VLM_MODEL` independently, so you can pair a cheap vision model for frame filtering with your preferred writer model.
+
 <details>
 <summary>CLI Command Reference</summary>
 

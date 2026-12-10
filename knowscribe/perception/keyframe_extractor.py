@@ -1,10 +1,4 @@
-"""
-Semantic Anchor Video Keyframe Extractor
-----------------------------------------
-Extracts high-clarity video frames around concept/demonstration timestamps
-(essential for fitness form comparisons, sheet music, live coding, K-line charts,
-and handwritten blackboard derivations) using bundled imageio-ffmpeg.
-"""
+"""Extract the sharpest non-blurred video frame around a target timestamp via imageio-ffmpeg."""
 
 from __future__ import annotations
 

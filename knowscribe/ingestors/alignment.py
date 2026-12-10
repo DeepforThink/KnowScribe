@@ -1,15 +1,4 @@
-"""
-Slide-to-Video & Term Alignment Checker
----------------------------------------
-Prevents a classic, silent failure mode when building course notes:
-pairing a newer semester's slides (e.g., CS 285 Spring 2026 with Flow Matching & pi0)
-with an older semester's video playlist (e.g., Fall 2023) because a course webpage
-left an outdated link.
-
-Checks two dimensions before synthesis:
-  1. Term / Year Consistency (e.g., "Spring 2026" vs "Fall 2023")
-  2. Content Keyword Overlap between slide text and video title + transcript
-"""
+"""Check term and keyword alignment between course slides and lecture videos."""
 
 from __future__ import annotations
 

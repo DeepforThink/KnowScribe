@@ -1,17 +1,4 @@
-"""
-Human-Flow Two-Stage Note Writer (Anti-AI-Slop + Multi-Mode Knowledge Distillation)
------------------------------------------------------------------------------------
-Combines four proven knowledge-engineering methodologies into one unified engine:
-  1. `textbook`    — Human-flow Berkeley CS 285 RL-notes style (zero-skip derivations,
-                     natural cadence, sparse verified visuals).
-  2. `wisdom`      — Inspired by Daniel Miessler's Fabric (`extract_wisdom`): crisp thesis,
-                     counter-intuitive ideas, actionable SOPs/habits, cited references.
-  3. `wiki-ingest` — Inspired by Karpathy's LLM Wiki & `claude-obsidian`: compounds new
-                     sources into an interconnected concept graph with Bases-friendly YAML
-                     and cross-note `[[wikilinks]]`.
-  4. `feynman`     — Active-recall & misconception-first synthesis: mental model,
-                     Misconception vs. Reality contrasts, and Anki-ready self-test Q&A.
-"""
+"""Two-stage study note synthesizer supporting textbook, wisdom, wiki-ingest, and feynman modes."""
 
 from __future__ import annotations
 

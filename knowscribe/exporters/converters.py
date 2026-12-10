@@ -1,11 +1,12 @@
-"""Shared Obsidian-Markdown parsing and conversion primitives for KnowScribe exporters."""
+"""Shared Obsidian-Markdown conversion primitives and generic tree exporter."""
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import yaml
 
@@ -20,10 +21,9 @@ def parse_frontmatter(markdown: str) -> tuple[dict[str, Any], str]:
     m = FRONTMATTER_RE.match(markdown)
     if not m:
         return {}, markdown
-    raw_yaml = m.group(1)
     body = markdown[m.end() :]
     try:
-        meta = yaml.safe_load(raw_yaml) or {}
+        meta = yaml.safe_load(m.group(1)) or {}
         if not isinstance(meta, dict):
             meta = {}
     except yaml.YAMLError:
@@ -33,13 +33,11 @@ def parse_frontmatter(markdown: str) -> tuple[dict[str, Any], str]:
 
 def split_obsidian_target(raw: str) -> tuple[str, str | None]:
     """Parse Obsidian `target|alias` (handling escaped `\\|` inside Markdown tables)."""
-    if "\\|" in raw:
-        left, right = raw.split("\\|", 1)
-        return left.strip(), right.strip()
-    if "|" in raw:
-        left, right = raw.split("|", 1)
-        return left.strip(), right.strip()
-    return raw.strip(), None
+    sep = "\\|" if "\\|" in raw else ("|" if "|" in raw else None)
+    if sep is None:
+        return raw.strip(), None
+    left, right = raw.split(sep, 1)
+    return left.strip(), right.strip()
 
 
 def copy_referenced_assets(
@@ -49,22 +47,18 @@ def copy_referenced_assets(
     *,
     preserve_subpath: bool = True,
 ) -> dict[str, Path]:
-    """Copy every image referenced via `![[...]]` into `dest_assets_root` and return mapping."""
+    """Copy every image referenced via `![[...]]` into `dest_assets_root`."""
     copied: dict[str, Path] = {}
     for m in IMAGE_EMBED_RE.finditer(body):
         target, _ = split_obsidian_target(m.group(1))
         src_img = (source_md.parent / target).resolve()
-        if not src_img.exists() or not src_img.is_file():
+        if not src_img.is_file():
             continue
         if preserve_subpath:
-            rel_target = Path(target)
-            # Strip leading "assets/" so we don't double-nest assets/assets/
-            parts = rel_target.parts
-            if parts and parts[0] == "assets":
-                rel_target = Path(*parts[1:]) if len(parts) > 1 else Path(src_img.name)
+            parts = Path(target).parts
+            rel_target = Path(*parts[1:]) if parts and parts[0] == "assets" and len(parts) > 1 else Path(src_img.name)
             dest_img = dest_assets_root / rel_target
         else:
-            # Flatten with parent folder prefix to avoid filename collisions
             dest_img = dest_assets_root / f"{src_img.parent.name}_{src_img.name}"
         dest_img.parent.mkdir(parents=True, exist_ok=True)
         if not dest_img.exists():
@@ -92,19 +86,13 @@ def convert_obsidian_embeds_to_markdown(
     return IMAGE_EMBED_RE.sub(_repl, body)
 
 
-def convert_obsidian_wikilinks(
-    body: str,
-    *,
-    mode: str = "relative_md",
-) -> str:
-    """Convert `[[Target|Label]]` into standard Markdown links or plain text."""
+def convert_obsidian_wikilinks(body: str, *, mode: str = "relative_md") -> str:
+    """Convert `[[Target|Label]]` into standard relative Markdown links or plain text."""
 
     def _repl(m: re.Match[str]) -> str:
         target, alias = split_obsidian_target(m.group(1))
         clean_target = target.split("#", 1)[0].strip()
-        anchor = ""
-        if "#" in target:
-            anchor = "#" + target.split("#", 1)[1].strip().lower().replace(" ", "-")
+        anchor = "#" + target.split("#", 1)[1].strip().lower().replace(" ", "-") if "#" in target else ""
         label = alias or Path(clean_target).name.replace("_", " ")
         if mode == "plain":
             return label
@@ -117,32 +105,74 @@ def convert_obsidian_wikilinks(
 
 
 def convert_obsidian_callouts(body: str) -> str:
-    """Convert Obsidian `> [!tip] Title` callouts into clean portable blockquotes."""
-    icon_map = {
-        "info": "ℹ️",
-        "tip": "💡",
-        "important": "❗",
-        "warning": "⚠️",
-        "caution": "🚨",
-        "note": "📝",
-        "question": "❓",
-        "example": "🧪",
-    }
+    """Convert Obsidian `> [!tip] Title` callouts into portable blockquotes."""
     out_lines: list[str] = []
     for line in body.splitlines():
         m = CALLOUT_HEADER_RE.match(line)
         if m:
-            kind = m.group(1).lower()
-            title = m.group(2).strip() or kind.capitalize()
-            icon = icon_map.get(kind, "📌")
-            out_lines.append(f"> **{icon} {title}**")
+            title = m.group(2).strip() or m.group(1).capitalize()
+            out_lines.append(f"> **{title}**")
         else:
             out_lines.append(line)
     return "\n".join(out_lines)
 
 
 def collect_markdown_files(source: Path) -> list[Path]:
-    """Return sorted list of `.md` files from either a single file or a directory tree."""
+    """Return sorted `.md` files from a single file or directory tree."""
     if source.is_file():
         return [source]
     return sorted(p for p in source.rglob("*.md") if not any(part.startswith(".") for part in p.parts))
+
+
+def export_markdown_tree(
+    source: Path,
+    out_dir: Path,
+    *,
+    target: str,
+    use_html_width: bool = False,
+    keep_frontmatter: bool = True,
+    header_builder: Callable[[dict[str, Any]], str] | None = None,
+) -> dict[str, int | str]:
+    """Export Obsidian notes and referenced assets into a portable Markdown folder."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    md_files = collect_markdown_files(source)
+    base_root = source.parent if source.is_file() else source
+
+    notes_exported = 0
+    assets_copied = 0
+
+    for md_path in md_files:
+        dest_md = out_dir / md_path.relative_to(base_root)
+        dest_md.parent.mkdir(parents=True, exist_ok=True)
+
+        raw = md_path.read_text(encoding="utf-8")
+        meta, body = parse_frontmatter(raw)
+
+        copied_map = copy_referenced_assets(md_path, body, dest_md.parent / "assets", preserve_subpath=True)
+        assets_copied += len(copied_map)
+        rel_map = {
+            orig: os.path.relpath(dest_img, dest_md.parent).replace("\\", "/")
+            for orig, dest_img in copied_map.items()
+        }
+
+        converted = convert_obsidian_embeds_to_markdown(body, rel_map, use_html_width=use_html_width)
+        converted = convert_obsidian_wikilinks(converted, mode="relative_md")
+        converted = convert_obsidian_callouts(converted)
+
+        if header_builder is not None:
+            prefix = header_builder(meta)
+            final_text = prefix + converted.lstrip("\n")
+        elif keep_frontmatter and meta:
+            final_text = raw[: len(raw) - len(body)] + converted
+        else:
+            final_text = converted.lstrip("\n")
+
+        dest_md.write_text(final_text.rstrip() + "\n", encoding="utf-8")
+        notes_exported += 1
+
+    return {
+        "target": target,
+        "out_dir": str(out_dir),
+        "notes_exported": notes_exported,
+        "assets_copied": assets_copied,
+    }

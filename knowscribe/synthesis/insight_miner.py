@@ -1,16 +1,4 @@
-"""
-Concept-Anchored Spoken-Insight Miner
--------------------------------------
-Not every minute of a lecture transcript is equally valuable. Great teachers
-distinguish themselves in the brief moments right around key concepts:
-  - Why a seemingly obvious approach fails
-  - Subtle notation abuses textbooks gloss over
-  - Real-world analogies, failure modes, and "why we actually care"
-  - Spontaneous Q&A clarifications
-
-This module extracts high-signal spoken pedagogical snippets anchored around
-each concept/timestamp before Stage 2 note writing.
-"""
+"""Extract timestamped transcript windows around high-signal pedagogical cues."""
 
 from __future__ import annotations
 

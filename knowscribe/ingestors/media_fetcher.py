@@ -1,13 +1,4 @@
-"""
-Resilient 3-Tier Audio & Transcript Fetcher
--------------------------------------------
-Guarantees 100% spoken lecture coverage even under YouTube HTTP 429 rate-limits
-or videos without platform subtitles (common on Bilibili and local recordings):
-
-  Tier 1: youtube-transcript-api (fast, polite timedtext API; avoids yt-dlp 429s)
-  Tier 2: yt-dlp throttled subtitle download (--sleep-requests / browser cookies)
-  Tier 3: Audio-only stream download + ASR transcription (OpenAI-compat SenseVoice / Whisper)
-"""
+"""Three-tier transcript and audio fallback fetcher (YouTube API -> yt-dlp subs -> audio ASR)."""
 
 from __future__ import annotations
 

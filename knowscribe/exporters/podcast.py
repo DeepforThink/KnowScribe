@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -19,6 +20,11 @@ from knowscribe.utils import get_ffmpeg_binary, load_dotenv_file
 VOICE_PAIRS: dict[str, tuple[str, str]] = {
     "zh": ("zh-CN-YunxiNeural", "zh-CN-XiaoxiaoNeural"),
     "en": ("en-US-AndrewNeural", "en-US-AvaNeural"),
+}
+OPENAI_TTS_VOICES: tuple[str, str] = ("onyx", "nova")
+MACOS_SAY_VOICES: dict[str, tuple[str, str]] = {
+    "zh": ("Tingting", "Meijia"),
+    "en": ("Ralph", "Samantha"),
 }
 
 
@@ -122,22 +128,97 @@ async def _render_edge_tts_clips(turns: list[dict[str, str]], tmp_dir: Path, voi
     return clips
 
 
-def synthesize_podcast_audio(script: dict[str, Any], out_mp3: Path, *, language: str = "zh") -> Path:
-    """Synthesize a dual-host MP3 audio review using `edge-tts` + bundled `ffmpeg`."""
-    try:
-        import edge_tts  # noqa: F401
-    except ImportError as exc:
-        raise RuntimeError(
-            'Optional TTS engine `edge-tts` is not installed.\n'
-            'Fix: install with `pip install -e ".[podcast]"` (or re-run with `--script-only` to generate the script without MP3).'
-        ) from exc
+def _render_openai_tts_clips(turns: list[dict[str, str]], tmp_dir: Path) -> list[Path]:
+    api_key = os.getenv("TTS_API_KEY") or os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise RuntimeError("No TTS_API_KEY or LLM_API_KEY configured.")
+    base_url = os.getenv("TTS_BASE_URL") or os.getenv("LLM_BASE_URL") or "https://api.openai.com/v1"
+    model = os.getenv("TTS_MODEL") or "tts-1"
+    client = OpenAI(api_key=api_key, base_url=base_url)
 
+    clips: list[Path] = []
+    for idx, turn in enumerate(turns):
+        voice = OPENAI_TTS_VOICES[0] if turn["speaker"] == "A" else OPENAI_TTS_VOICES[1]
+        clip_path = tmp_dir / f"turn_{idx:03d}.mp3"
+        resp = client.audio.speech.create(model=model, voice=voice, input=turn["text"], response_format="mp3")
+        clip_path.write_bytes(resp.read())
+        if clip_path.stat().st_size < 200:
+            raise RuntimeError("OpenAI-compatible TTS returned empty audio.")
+        clips.append(clip_path)
+    return clips
+
+
+def _render_macos_say_clips(turns: list[dict[str, str]], tmp_dir: Path, language: str) -> list[Path]:
+    if not shutil.which("say"):
+        raise RuntimeError("macOS `say` binary not available on this OS.")
+    voices = MACOS_SAY_VOICES.get(language, MACOS_SAY_VOICES["en"])
+    ffmpeg = get_ffmpeg_binary()
+    clips: list[Path] = []
+    for idx, turn in enumerate(turns):
+        voice = voices[0] if turn["speaker"] == "A" else voices[1]
+        aiff_path = tmp_dir / f"turn_{idx:03d}.aiff"
+        mp3_path = tmp_dir / f"turn_{idx:03d}.mp3"
+        r1 = subprocess.run(["say", "-v", voice, "-o", str(aiff_path), turn["text"]], capture_output=True, text=True, check=False)
+        if r1.returncode != 0 or not aiff_path.is_file():
+            # Fallback to default system voice if secondary voice isn't installed
+            r1 = subprocess.run(["say", "-o", str(aiff_path), turn["text"]], capture_output=True, text=True, check=False)
+        if r1.returncode != 0 or not aiff_path.is_file():
+            raise RuntimeError(f"macOS say failed: {r1.stderr[-200:]}")
+        r2 = subprocess.run(
+            [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(aiff_path), "-ar", "24000", "-ac", "1", "-b:a", "128k", str(mp3_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if r2.returncode != 0 or not mp3_path.is_file() or mp3_path.stat().st_size < 200:
+            raise RuntimeError(f"FFmpeg convert failed: {r2.stderr[-200:]}")
+        clips.append(mp3_path)
+    return clips
+
+
+def synthesize_podcast_audio(script: dict[str, Any], out_mp3: Path, *, language: str = "zh") -> tuple[Path, str]:
+    """Synthesize a dual-host MP3 audio review with 3-tier TTS fallback (edge-tts -> OpenAI TTS -> macOS say)."""
+    load_dotenv_file()
     voices = VOICE_PAIRS.get(language, VOICE_PAIRS["en"])
     out_mp3.parent.mkdir(parents=True, exist_ok=True)
+    backend_used = ""
 
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        clips = asyncio.run(_render_edge_tts_clips(script["turns"], tmp, voices))
+        clips: list[Path] = []
+        errors: list[str] = []
+
+        # Tier 1: edge-tts (if installed)
+        try:
+            import edge_tts  # noqa: F401
+            clips = asyncio.run(_render_edge_tts_clips(script["turns"], tmp, voices))
+            backend_used = "edge-tts"
+        except Exception as exc:
+            errors.append(f"edge-tts: {exc}")
+
+        # Tier 2: OpenAI-compatible Cloud TTS API
+        if not clips:
+            try:
+                clips = _render_openai_tts_clips(script["turns"], tmp)
+                backend_used = f"openai-tts ({os.getenv('TTS_MODEL') or 'tts-1'})"
+            except Exception as exc:
+                errors.append(f"openai-tts: {exc}")
+
+        # Tier 3: macOS native offline `say`
+        if not clips:
+            try:
+                clips = _render_macos_say_clips(script["turns"], tmp, language)
+                backend_used = "macos-say (offline)"
+            except Exception as exc:
+                errors.append(f"macos-say: {exc}")
+
+        if not clips:
+            raise RuntimeError(
+                "No TTS backend succeeded:\n"
+                + "\n".join(f"  - {e}" for e in errors)
+                + '\nFix: install `pip install -e ".[podcast]"` (Python 3.10-3.14), set `TTS_API_KEY`/`TTS_MODEL` in `.env`, or use `--script-only`.'
+            )
+
         concat_list = tmp / "concat.txt"
         concat_list.write_text("\n".join(f"file '{c.as_posix()}'" for c in clips) + "\n", encoding="utf-8")
         cmd = [
@@ -161,7 +242,7 @@ def synthesize_podcast_audio(script: dict[str, Any], out_mp3: Path, *, language:
         res = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if res.returncode != 0 or not out_mp3.is_file():
             raise RuntimeError(f"Podcast MP3 merge failed: {res.stderr[-300:]}")
-    return out_mp3
+    return out_mp3, backend_used
 
 
 def export_to_podcast(
@@ -200,8 +281,9 @@ def export_to_podcast(
     json_path.write_text(json.dumps(script, ensure_ascii=False, indent=2), encoding="utf-8")
 
     audio_path: str | None = None
+    tts_backend: str | None = None
     if not script_only:
-        mp3 = synthesize_podcast_audio(script, out_dir / f"{slug}_podcast.mp3", language=language)
+        mp3, tts_backend = synthesize_podcast_audio(script, out_dir / f"{slug}_podcast.mp3", language=language)
         audio_path = str(mp3)
 
     return {
@@ -210,4 +292,5 @@ def export_to_podcast(
         "script_markdown": str(md_path),
         "script_json": str(json_path),
         "audio_mp3": audio_path,
+        "tts_backend": tts_backend,
     }

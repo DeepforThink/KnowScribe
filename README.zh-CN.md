@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" width="96" alt="KnowScribe 图标" />
+
 # KnowScribe
 
 **把视频课程和系列教学，整理成可长期复习的本地 Markdown 笔记。**

@@ -29,7 +29,7 @@ from knowscribe.ingestors.course_crawler import crawl_course_page
 from knowscribe.pipeline import run_standalone_pipeline
 from knowscribe.quality.linter import lint_vault
 from knowscribe.synthesis.note_writer import SYNTHESIS_MODES
-from knowscribe.utils import load_template
+from knowscribe.utils import TEMPLATES_DIR, load_template
 
 
 def _safe_resolve(root: Path, rel: str) -> Path:
@@ -269,6 +269,11 @@ def create_server(vault_dir: Path, profiles_dir: Path, host: str = "127.0.0.1", 
                 raw = load_template("studio.html").replace("__VERSION__", __version__).encode("utf-8")
                 self._send_bytes(raw, "text/html; charset=utf-8")
                 return
+            if path in ("/favicon.png", "/favicon.ico"):
+                fav = TEMPLATES_DIR / "favicon.png"
+                if fav.is_file():
+                    self._send_bytes(fav.read_bytes(), "image/png")
+                    return
             if path == "/health":
                 self._send_json({"status": "ok", "version": __version__})
                 return

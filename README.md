@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" width="96" alt="KnowScribe Logo" />
+
 # KnowScribe
 
 **Turn video courses and instructional series into durable Markdown study notes.**

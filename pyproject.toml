@@ -49,4 +49,4 @@ knowscribe = "knowscribe.cli:main"
 include = ["knowscribe*"]
 
 [tool.setuptools.package-data]
-knowscribe = ["templates/*.html"]
+knowscribe = ["templates/*.html", "templates/*.png"]
